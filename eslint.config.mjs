@@ -23,6 +23,7 @@ const testFiles = [
   '**/*.spec.{js,jsx,ts,tsx}',
   '**/*.stories.{js,jsx,ts,tsx}',
   'src/testUtils.tsx',
+  'src/mocks/**/*',
   'fec.config.js',
   '*.mjs',
   'run/**/*.{js,mjs}',
