@@ -14,9 +14,16 @@ import {
 } from './playwright/support/playwright-constants';
 
 /**
- * Load environment variables from playwright.env.json
+ * Load environment variables from playwright.env.json.
+ * PLAYWRIGHT_ENV_FILE (absolute or relative) overrides the default repo-root path so
+ * the QE executor can point tests at a per-run working copy.
+ * An explicit override that cannot be read is a hard error; the implicit default
+ * file remains optional so Playwright can still start with shell-only env.
  */
-const envPath = path.resolve(__dirname, ENV_CONFIG_PATH);
+const explicitEnvFile = process.env.PLAYWRIGHT_ENV_FILE;
+const envPath = explicitEnvFile
+  ? path.resolve(explicitEnvFile)
+  : path.resolve(__dirname, ENV_CONFIG_PATH);
 if (fs.existsSync(envPath)) {
   const envConfig = JSON.parse(fs.readFileSync(envPath, 'utf8'));
   // Set environment variables from the JSON file (only if not already set by shell)
@@ -31,6 +38,8 @@ if (fs.existsSync(envPath)) {
       process.env[key] = String(envConfig[key]);
     }
   });
+} else if (explicitEnvFile) {
+  throw new Error(`PLAYWRIGHT_ENV_FILE not found or unreadable: ${envPath}`);
 }
 
 /**
