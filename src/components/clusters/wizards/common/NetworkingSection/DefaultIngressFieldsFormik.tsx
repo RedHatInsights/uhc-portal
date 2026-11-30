@@ -14,6 +14,7 @@ import {
 
 import {
   checkRouteSelectors,
+  MAX_OPENSHIFT_ROUTE_HOSTNAME_LENGTH,
   validateExcludeNamespaceSelectorKey,
   validateExcludeNamespaceSelectorValue,
   validateTlsHostname,
@@ -236,10 +237,14 @@ export const DefaultIngressFieldsFormik: React.FC<DefaultIngressFieldsFormikProp
               label="Console hostname"
               aria-label="Console hostname"
               validate={(value: string) =>
-                validateTlsHostname(value, {
-                  clusterRoutesHostname: values?.consoleHostname,
-                  clusterRoutesTlsSecretRef: values?.consoleTlsSecretRef,
-                })
+                validateTlsHostname(
+                  value,
+                  {
+                    clusterRoutesHostname: values?.consoleHostname,
+                    clusterRoutesTlsSecretRef: values?.consoleTlsSecretRef,
+                  },
+                  MAX_OPENSHIFT_ROUTE_HOSTNAME_LENGTH,
+                )
               }
               helpText="Custom hostname for the OpenShift web console."
               showHelpTextOnError={false}
@@ -276,10 +281,14 @@ export const DefaultIngressFieldsFormik: React.FC<DefaultIngressFieldsFormikProp
               label="Downloads hostname"
               aria-label="Downloads hostname"
               validate={(value: string) =>
-                validateTlsHostname(value, {
-                  clusterRoutesHostname: values?.downloadsHostname,
-                  clusterRoutesTlsSecretRef: values?.downloadsTlsSecretRef,
-                })
+                validateTlsHostname(
+                  value,
+                  {
+                    clusterRoutesHostname: values?.downloadsHostname,
+                    clusterRoutesTlsSecretRef: values?.downloadsTlsSecretRef,
+                  },
+                  MAX_OPENSHIFT_ROUTE_HOSTNAME_LENGTH,
+                )
               }
               helpText="Custom hostname for the downloads route."
               showHelpTextOnError={false}
