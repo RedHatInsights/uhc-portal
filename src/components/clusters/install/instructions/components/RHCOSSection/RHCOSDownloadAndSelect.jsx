@@ -1,20 +1,24 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 
-import { FormSelect, FormSelectOption, Split, SplitItem } from '@patternfly/react-core';
+import {
+  MenuToggle,
+  Select,
+  SelectList,
+  SelectOption,
+  Split,
+  SplitItem,
+} from '@patternfly/react-core';
 
 import { architectureOptions, tools } from '../../../../../../common/installLinks.mjs';
 import DownloadButton from '../DownloadButton';
 
 const RHCOSDownloadAndSelect = ({ token, pendoID, rhcosDownloads }) => {
-  const [selection, setSelection] = React.useState({ selection: 'x86' });
+  const [isOpen, setIsOpen] = React.useState(false);
+  const [selection, setSelection] = React.useState('x86');
 
-  const options = [
-    { value: 'Select architecture', label: 'Select architecture', disabled: true },
-    ...architectureOptions.map(({ value, label }) => ({ value, label, disabled: false })),
-  ];
-
-  const onChange = (selection) => setSelection({ selection });
+  const selectedLabel =
+    architectureOptions.find(({ value }) => value === selection)?.label ?? 'Select architecture';
 
   const downloadButtons = () => {
     const rhcosDownloadsArray = Array.isArray(rhcosDownloads) ? rhcosDownloads : [rhcosDownloads];
@@ -38,23 +42,41 @@ const RHCOSDownloadAndSelect = ({ token, pendoID, rhcosDownloads }) => {
     return buttons;
   };
 
+  const toggle = (toggleRef) => (
+    <MenuToggle
+      ref={toggleRef}
+      onClick={() => setIsOpen(!isOpen)}
+      isExpanded={isOpen}
+      isFullWidth
+      aria-label="select-arch-dropdown"
+      className="form-select-menu-toggle"
+    >
+      {selectedLabel}
+    </MenuToggle>
+  );
+
   return (
     <Split hasGutter className="os-based-download">
       <SplitItem key="select-arch">
-        <FormSelect
-          value={selection}
-          onChange={(_event, selection) => onChange(selection)}
-          aria-label="select-arch-dropdown"
+        <Select
+          isOpen={isOpen}
+          selected={selection}
+          onSelect={(_event, value) => {
+            setSelection(value);
+            setIsOpen(false);
+          }}
+          onOpenChange={setIsOpen}
+          toggle={toggle}
+          shouldFocusToggleOnSelect
         >
-          {options.map((option) => (
-            <FormSelectOption
-              isDisabled={option.disabled}
-              key={`arch.${option.value}`}
-              value={option.value}
-              label={option.label}
-            />
-          ))}
-        </FormSelect>
+          <SelectList>
+            {architectureOptions.map(({ value, label }) => (
+              <SelectOption key={`arch.${value}`} value={value}>
+                {label}
+              </SelectOption>
+            ))}
+          </SelectList>
+        </Select>
       </SplitItem>
       <SplitItem key="download-buttons">
         <Split hasGutter>{downloadButtons()}</Split>

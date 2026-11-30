@@ -18,8 +18,12 @@ describe('<DownloadsCategoryDropdown />', () => {
     await checkAccessibility(container);
   });
 
-  it('has expected number of options', () => {
-    render(<DownloadsCategoryDropdown selectedCategory="DEV" setCategory={setCategory} />);
+  it('has expected number of options', async () => {
+    const { user } = render(
+      <DownloadsCategoryDropdown selectedCategory="DEV" setCategory={setCategory} />,
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Select category' }));
 
     expect(screen.getAllByRole('option')).toHaveLength(downloadsCategories().length);
   });

@@ -13,12 +13,14 @@ describe('<KMSKeyLocationComboBox />', () => {
     jest.clearAllMocks();
   });
   const defaultProps = {
-    input: { onChange },
+    input: { onChange, value: 'us-east-1' },
     kmsRegionsArray,
   };
   describe('when location needs to be fetched', () => {
     it('renders correctly', async () => {
-      const { container } = render(<DisconnectedKMSKeyLocationComboBox {...defaultProps} />);
+      const { container, user } = render(<DisconnectedKMSKeyLocationComboBox {...defaultProps} />);
+
+      await user.click(screen.getByRole('button', { name: 'KMS location' }));
 
       expect(screen.getByRole('option', { name: 'us-east-1' })).toBeInTheDocument();
       expect(screen.getByRole('option', { name: 'global' })).toBeInTheDocument();
