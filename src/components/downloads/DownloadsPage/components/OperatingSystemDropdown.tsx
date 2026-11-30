@@ -39,6 +39,7 @@ const OperatingSystemDropdown = ({
       isFullWidth
       aria-label="Select OS dropdown"
       data-testid={`os-dropdown-${tool}`}
+      className="form-select-menu-toggle"
     >
       {selectedLabel}
     </MenuToggle>

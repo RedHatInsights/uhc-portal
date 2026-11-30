@@ -47,6 +47,7 @@ const ArchitectureDropdown = ({
       isFullWidth
       aria-label="Select architecture dropdown"
       data-testid={`arch-dropdown-${tool}`}
+      className="form-select-menu-toggle"
     >
       {selectedLabel}
     </MenuToggle>
