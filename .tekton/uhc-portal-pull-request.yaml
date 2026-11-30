@@ -203,7 +203,14 @@ spec:
   - name: e2e-hcc-env-url
     value: https://console.dev.redhat.com
   pipelineRef:
-    name: docker-build-v2
+    resolver: git
+    params:
+    - name: url
+      value: https://github.com/RedHatInsights/konflux-pipelines
+    - name: revision
+      value: RHCLOUD-50476-post-build-smoke
+    - name: pathInRepo
+      value: pipelines/platform-ui/docker-build-run-all-tests-v2.yaml
   taskRunTemplate:
     serviceAccountName: build-pipeline-uhc-portal
   # extend the pipeline tasks' specs
