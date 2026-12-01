@@ -28,10 +28,6 @@ interface GcpVpcNameSelectFieldProps {
   placeholder: string;
   emptyPlaceholder: string;
   label: string;
-  credentials: string;
-  region: string;
-  hasDependencies: boolean;
-  matchesDependencies: boolean;
   helperText?: string;
 }
 
@@ -117,6 +113,8 @@ export const GcpVpcNameSelectField = ({
   const toggle = (toggleRef: React.Ref<MenuToggleElement>) => (
     <MenuToggle
       ref={toggleRef}
+      name={input.name}
+      onBlur={input.onBlur}
       onClick={() => setIsOpen(!isOpen)}
       isExpanded={isOpen}
       isDisabled={!hasItems}

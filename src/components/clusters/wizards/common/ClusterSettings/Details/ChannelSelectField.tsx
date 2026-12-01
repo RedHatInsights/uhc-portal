@@ -75,13 +75,16 @@ export const ChannelSelectField = ({ clusterVersion }: ChannelSelectFieldProps) 
         shouldFocusToggleOnSelect
       >
         <SelectList>
-          {hasChannels
-            ? versionChannels?.map((channel: string) => (
+          {hasChannels ? (
+            <>
+              <SelectOption value="">Select a channel</SelectOption>
+              {versionChannels?.map((channel: string) => (
                 <SelectOption key={channel} value={channel}>
                   {channel}
                 </SelectOption>
-              ))
-            : null}
+              ))}
+            </>
+          ) : null}
         </SelectList>
       </Select>
     </FormGroup>

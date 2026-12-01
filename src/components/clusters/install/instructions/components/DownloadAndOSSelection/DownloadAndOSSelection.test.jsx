@@ -35,11 +35,11 @@ describe('<DownloadAndOSSelection />', () => {
   it('is accessible', async () => {
     const { container } = render(<DownloadAndOSSelection tool={tools.X86INSTALLER} {...props} />);
 
-    const osDropdown = screen.getByRole('combobox', { name: 'Select OS dropdown' });
+    const osDropdown = screen.getByRole('button', { name: 'Select OS dropdown' });
     expect(osDropdown).toBeInTheDocument();
     expect(osDropdown).not.toBeDisabled();
 
-    const architectureDropdown = screen.getByRole('combobox', {
+    const architectureDropdown = screen.getByRole('button', {
       name: 'Select architecture dropdown',
     });
     expect(architectureDropdown).toBeInTheDocument();

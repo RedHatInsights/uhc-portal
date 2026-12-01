@@ -50,7 +50,10 @@ const OperatingSystemDropdown = ({
       isOpen={isOpen}
       selected={OS ?? undefined}
       onSelect={(_event, selection) => {
-        setOS(String(selection));
+        const nextOS = String(selection);
+        if (nextOS !== OS) {
+          setOS(nextOS);
+        }
         setIsOpen(false);
       }}
       onOpenChange={setIsOpen}

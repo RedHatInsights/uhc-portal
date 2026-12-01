@@ -25,10 +25,6 @@ interface GcpVpcSubnetSelectFieldProps {
   placeholder: string;
   emptyPlaceholder: string;
   label: string;
-  credentials: string;
-  region: string;
-  hasDependencies: boolean;
-  matchesDependencies: boolean;
   helperText?: string;
 }
 
@@ -100,6 +96,8 @@ export const GcpVpcSubnetSelectField = ({
   const toggle = (toggleRef: React.Ref<MenuToggleElement>) => (
     <MenuToggle
       ref={toggleRef}
+      name={input.name}
+      onBlur={input.onBlur}
       onClick={() => setIsOpen(!isOpen)}
       isExpanded={isOpen}
       isDisabled={!hasItems}
