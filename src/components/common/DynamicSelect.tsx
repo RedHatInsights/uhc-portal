@@ -143,6 +143,8 @@ const DynamicSelect = ({
   const toggle = (toggleRef: React.Ref<MenuToggleElement>) => (
     <MenuToggle
       ref={toggleRef}
+      name={input.name}
+      onBlur={input.onBlur}
       onClick={() => setIsOpen(!isOpen)}
       isExpanded={isOpen}
       isDisabled={isDisabled}

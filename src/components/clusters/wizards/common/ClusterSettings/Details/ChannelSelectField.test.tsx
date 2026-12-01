@@ -1,6 +1,7 @@
 import React from 'react';
 import { Formik } from 'formik';
 
+import { FieldId } from '~/components/clusters/wizards/common';
 import { checkAccessibility, render, screen } from '~/testUtils';
 import { Version } from '~/types/clusters_mgmt.v1';
 
@@ -52,9 +53,25 @@ describe('<ChannelSelectField />', () => {
 
     await user.click(screen.getByRole('button', { name: 'Channel' }));
 
+    expect(screen.getByRole('option', { name: 'Select a channel' })).toBeInTheDocument();
     expect(screen.getByRole('option', { name: 'candidate-4.19' })).toBeInTheDocument();
     expect(screen.getByRole('option', { name: 'candidate-4.20' })).toBeInTheDocument();
     expect(screen.getByRole('option', { name: 'fast-4.19' })).toBeInTheDocument();
+  });
+
+  it('allows clearing the selected channel', async () => {
+    const { user } = render(
+      <Formik initialValues={{ [FieldId.VersionChannel]: 'fast-4.19' }} onSubmit={() => {}}>
+        <ChannelSelectField clusterVersion={defaultVersion} />
+      </Formik>,
+    );
+
+    expect(screen.getByRole('button', { name: 'Channel' })).toHaveTextContent('fast-4.19');
+
+    await user.click(screen.getByRole('button', { name: 'Channel' }));
+    await user.click(screen.getByRole('option', { name: 'Select a channel' }));
+
+    expect(screen.getByRole('button', { name: 'Channel' })).toHaveTextContent('Select a channel');
   });
 
   it('renders popover hint', () => {

@@ -76,8 +76,11 @@ export const CloudRegionSelectField = ({
         isOpen={isOpen}
         selected={field.value}
         onSelect={(_event, selection) => {
-          setFieldValue(field.name, String(selection));
-          handleCloudRegionChange?.();
+          const nextRegion = String(selection);
+          if (nextRegion !== field.value) {
+            setFieldValue(field.name, nextRegion);
+            handleCloudRegionChange?.();
+          }
           setIsOpen(false);
         }}
         onOpenChange={setIsOpen}
