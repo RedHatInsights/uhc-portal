@@ -92,7 +92,7 @@ type CreateROSAWizardConnectedProps = {
   createCluster: (clusterRequest: Cluster, upgradeSchedule: UpgradePolicy) => void;
 };
 
-type CreateROSAWizardInternalProps = {
+type CreateROSAWizardInternalProps = CreateROSAWizardConnectedProps & {
   onActiveStepIdChange: (id: string | number) => void;
   isHypershiftEnabled: boolean;
   isHcpLogForwardingEnabled: boolean;
@@ -101,21 +101,6 @@ type CreateROSAWizardInternalProps = {
   privateLinkSelected: boolean;
   configureProxySelected: boolean;
   selectedAWSAccountID: string;
-  getOrganizationAndQuota: () => void;
-  organization: PromiseReducerState<OrganizationState>;
-  machineTypes: PromiseReducerState;
-  cloudProviders: PromiseReducerState;
-  getMachineTypes: () => void;
-  getCloudProviders: () => void;
-  getInstallableVersionsResponse: PromiseReducerState;
-  clearInstallableVersions: () => void;
-  getUserRoleResponse: PromiseReducerState;
-  createClusterResponse: CreatedClusterState;
-  getUserRole: () => void;
-  resetResponse: () => void;
-  isErrorModalOpen: boolean;
-  openModal: (modalName: string) => void;
-  createCluster: (clusterRequest: Cluster, upgradeSchedule: UpgradePolicy) => void;
 };
 
 type CreateROSAWizardProps = CreateROSAWizardConnectedProps & {
@@ -139,6 +124,9 @@ const title = (
   <PageTitle title="Create a ROSA Cluster" breadcrumbs={<Breadcrumbs path={breadcrumbs} />} />
 );
 
+const getStepName = (wizardStepId: string | number = ''): string | undefined =>
+  stepNameById[Number(wizardStepId)];
+
 const trackWizardNavigation = (
   track: Track,
   event: TrackEvent,
@@ -147,7 +135,7 @@ const trackWizardNavigation = (
   track(event, {
     resourceType: ocmResourceType.MOA,
     customProperties: {
-      step_name: stepNameById[currentStepId as keyof typeof stepNameById],
+      step_name: getStepName(currentStepId),
     },
   });
 };
@@ -272,7 +260,7 @@ const CreateROSAWizardInternal = ({
     track(event, {
       resourceType: ocmResourceType.MOA,
       customProperties: {
-        step_name: stepNameById[stepIdForTrack as keyof typeof stepNameById],
+        step_name: getStepName(stepIdForTrack),
       },
     });
 
@@ -541,24 +529,7 @@ const CreateROSAWizardInternal = ({
   );
 };
 
-function CreateROSAWizard({
-  onActiveStepIdChange,
-  getOrganizationAndQuota,
-  organization,
-  machineTypes,
-  cloudProviders,
-  getMachineTypes,
-  getCloudProviders,
-  getInstallableVersionsResponse,
-  clearInstallableVersions,
-  getUserRoleResponse,
-  createClusterResponse,
-  getUserRole,
-  resetResponse,
-  isErrorModalOpen,
-  openModal,
-  createCluster,
-}: CreateROSAWizardProps) {
+function CreateROSAWizard({ onActiveStepIdChange, ...connectedProps }: CreateROSAWizardProps) {
   usePreventBrowserNav();
   const {
     values: {
@@ -576,29 +547,15 @@ function CreateROSAWizard({
   return (
     <AppPage title="Create OpenShift ROSA Cluster">
       <CreateROSAWizardInternal
+        {...connectedProps}
         onActiveStepIdChange={onActiveStepIdChange}
         isHypershiftEnabled={isHypershiftEnabled}
         isHcpLogForwardingEnabled={isHcpLogForwardingEnabled}
         isHypershiftSelected={isHypershiftSelected}
-        installToVPCSelected={!!installToVPCSelected}
-        privateLinkSelected={!!privateLinkSelected}
-        configureProxySelected={!!configureProxySelected}
-        selectedAWSAccountID={(selectedAWSAccountID as string) ?? ''}
-        getOrganizationAndQuota={getOrganizationAndQuota}
-        organization={organization}
-        machineTypes={machineTypes}
-        cloudProviders={cloudProviders}
-        getMachineTypes={getMachineTypes}
-        getCloudProviders={getCloudProviders}
-        getInstallableVersionsResponse={getInstallableVersionsResponse}
-        clearInstallableVersions={clearInstallableVersions}
-        getUserRoleResponse={getUserRoleResponse}
-        createClusterResponse={createClusterResponse}
-        getUserRole={getUserRole}
-        resetResponse={resetResponse}
-        isErrorModalOpen={isErrorModalOpen}
-        openModal={openModal}
-        createCluster={createCluster}
+        installToVPCSelected={Boolean(installToVPCSelected)}
+        privateLinkSelected={Boolean(privateLinkSelected)}
+        configureProxySelected={Boolean(configureProxySelected)}
+        selectedAWSAccountID={String(selectedAWSAccountID ?? '')}
       />
     </AppPage>
   );
