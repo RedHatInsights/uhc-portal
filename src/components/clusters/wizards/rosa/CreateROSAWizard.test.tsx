@@ -3,6 +3,7 @@ import { Formik } from 'formik';
 
 import { trackEvents } from '~/common/analytics';
 import { SpotInterruptionMode } from '~/components/clusters/common/SpotInterruptionHandling/spotInterruptionHandlingConstants';
+import { useFormState } from '~/components/clusters/wizards/hooks';
 import { mockUseChrome, render, screen } from '~/testUtils';
 
 import * as useClusterWizardResetStepsHook from '../hooks/useClusterWizardResetStepsHook';
@@ -13,10 +14,99 @@ import { stepId } from './rosaWizardConstants';
 
 type CreateROSAWizardInternalProps = React.ComponentProps<typeof CreateROSAWizardInternal>;
 
+const mockNavigate = jest.fn();
+
 jest.mock('~/common/routing', () => ({
   ...jest.requireActual('~/common/routing'),
   Navigate: jest.fn(({ to }: { to: string }) => `Redirected to "${to}"`),
+  useNavigate: () => mockNavigate,
 }));
+
+jest.mock('./formValidators', () => ({
+  rosaWizardFormValidator: jest.fn(() => ({})),
+}));
+
+jest.mock('@patternfly/react-core', () => {
+  const actual = jest.requireActual('@patternfly/react-core');
+  const { stepId: rosaStepId } = jest.requireActual('./rosaWizardConstants');
+
+  return {
+    ...actual,
+    useWizardContext: jest.fn(() => ({
+      goToNextStep: jest.fn(),
+      goToPrevStep: jest.fn(),
+      close: jest.fn(),
+      activeStep: { id: 'mockStepId' },
+      steps: [],
+      setStep: jest.fn(),
+      goToStepById: jest.fn(),
+    })),
+    // Avoid mounting heavy step screens; only expose navigation callbacks + footer.
+    Wizard: ({
+      onStepChange,
+      onClose,
+      footer,
+    }: {
+      onStepChange: (
+        event: unknown,
+        currentStep: { id: number },
+        prevStep: { id: number },
+        scope: unknown,
+      ) => void;
+      onClose: () => void;
+      footer: React.ReactNode;
+    }) => (
+      <div>
+        <button
+          type="button"
+          data-testid="mock-wizard-next"
+          onClick={() =>
+            onStepChange(
+              {},
+              { id: rosaStepId.CLUSTER_SETTINGS__DETAILS },
+              { id: rosaStepId.CONTROL_PLANE },
+              actual.WizardStepChangeScope.Next,
+            )
+          }
+        >
+          next
+        </button>
+        <button
+          type="button"
+          data-testid="mock-wizard-back"
+          onClick={() =>
+            onStepChange(
+              {},
+              { id: rosaStepId.CONTROL_PLANE },
+              { id: rosaStepId.CLUSTER_SETTINGS__DETAILS },
+              actual.WizardStepChangeScope.Back,
+            )
+          }
+        >
+          back
+        </button>
+        <button
+          type="button"
+          data-testid="mock-wizard-link"
+          onClick={() =>
+            onStepChange(
+              {},
+              { id: rosaStepId.REVIEW_AND_CREATE },
+              { id: rosaStepId.CONTROL_PLANE },
+              'link-nav',
+            )
+          }
+        >
+          link
+        </button>
+        <button type="button" data-testid="mock-wizard-close" onClick={onClose}>
+          close
+        </button>
+        {footer}
+      </div>
+    ),
+  };
+});
 
 const isWizardParentStepSpy = jest.spyOn(
   useClusterWizardResetStepsHook,
@@ -215,6 +305,132 @@ describe('CreateROSAWizardInternal', () => {
 
     // Assert
     expect(getOrganizationAndQuota).toHaveBeenCalled();
+  });
+
+  it('tracks wizard next navigation when the step changes forward', async () => {
+    // Arrange
+    const trackMock = jest.fn();
+    const onActiveStepIdChange = jest.fn();
+    mockUseChrome({ analytics: { track: trackMock } });
+
+    // Act
+    const { user } = renderInternal({ onActiveStepIdChange });
+    await user.click(screen.getByTestId('mock-wizard-next'));
+
+    // Assert
+    expect(onActiveStepIdChange).toHaveBeenCalledWith(stepId.CLUSTER_SETTINGS__DETAILS);
+    expect(trackMock).toHaveBeenCalledWith(
+      trackEvents.WizardNext.event,
+      expect.objectContaining({
+        link_name: trackEvents.WizardNext.link_name,
+        step_name: 'Details',
+      }),
+    );
+  });
+
+  it('tracks wizard back navigation when the step changes backward', async () => {
+    // Arrange
+    const trackMock = jest.fn();
+    mockUseChrome({ analytics: { track: trackMock } });
+
+    // Act
+    const { user } = renderInternal();
+    await user.click(screen.getByTestId('mock-wizard-back'));
+
+    // Assert
+    expect(trackMock).toHaveBeenCalledWith(
+      trackEvents.WizardBack.event,
+      expect.objectContaining({
+        link_name: trackEvents.WizardBack.link_name,
+        step_name: 'Control plane',
+      }),
+    );
+  });
+
+  it('tracks wizard link navigation for non next/back step changes', async () => {
+    // Arrange
+    const trackMock = jest.fn();
+    mockUseChrome({ analytics: { track: trackMock } });
+
+    // Act
+    const { user } = renderInternal();
+    await user.click(screen.getByTestId('mock-wizard-link'));
+
+    // Assert
+    expect(trackMock).toHaveBeenCalledWith(
+      trackEvents.WizardLinkNav.event,
+      expect.objectContaining({
+        link_name: trackEvents.WizardLinkNav.link_name,
+        step_name: 'Review and create',
+      }),
+    );
+  });
+
+  it('navigates to the create cloud page when the wizard is closed', async () => {
+    // Act
+    const { user } = renderInternal();
+    await user.click(screen.getByTestId('mock-wizard-close'));
+
+    // Assert
+    expect(mockNavigate).toHaveBeenCalledWith('/create/cloud');
+  });
+
+  it('requests the user role when the footer asks for it', async () => {
+    // Arrange
+    const getUserRole = jest.fn();
+    MockCreateRosaWizardFooter.mockImplementation(({ getUserRoleInfo }) => (
+      <button type="button" data-testid="get-user-role" onClick={() => getUserRoleInfo()}>
+        Get user role
+      </button>
+    ));
+
+    // Act
+    const { user } = renderInternal({ getUserRole });
+    await user.click(screen.getByTestId('get-user-role'));
+
+    // Assert
+    expect(getUserRole).toHaveBeenCalled();
+  });
+});
+
+describe('CreateROSAWizard form submit', () => {
+  it('tracks wizard submit and calls onSubmit', async () => {
+    // Arrange
+    const trackMock = jest.fn();
+    const onSubmit = jest.fn();
+    mockUseChrome({ analytics: { track: trackMock } });
+    MockCreateRosaWizardFooter.mockImplementation(() => {
+      const SubmitButton = () => {
+        const { submitForm } = useFormState();
+        return (
+          <button type="button" data-testid="submit-wizard" onClick={() => submitForm()}>
+            Submit
+          </button>
+        );
+      };
+      return <SubmitButton />;
+    });
+
+    // Act
+    const { user } = render(
+      <CreateROSAWizard
+        {...({
+          ...baseInternalProps,
+          onSubmit,
+        } as React.ComponentProps<typeof CreateROSAWizard>)}
+      />,
+    );
+    await user.click(screen.getByTestId('mock-wizard-next'));
+    await user.click(screen.getByTestId('submit-wizard'));
+
+    // Assert
+    expect(trackMock).toHaveBeenCalledWith(
+      trackEvents.WizardSubmit.event,
+      expect.objectContaining({
+        link_name: trackEvents.WizardSubmit.link_name,
+      }),
+    );
+    expect(onSubmit).toHaveBeenCalled();
   });
 });
 
