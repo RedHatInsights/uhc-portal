@@ -77,7 +77,7 @@ describe('CreateROSAWizardInternal analytics', () => {
     openModal: jest.fn(),
     selectedAWSAccountID: '',
     createCluster: jest.fn(),
-  } as unknown as CreateROSAWizardInternalProps;
+  } as CreateROSAWizardInternalProps;
 
   beforeEach(() => {
     mockUseChrome({ analytics: { track: trackMock } });
