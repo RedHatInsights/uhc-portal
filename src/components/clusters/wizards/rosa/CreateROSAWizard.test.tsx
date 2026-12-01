@@ -11,6 +11,8 @@ import { FieldId, initialValues } from './constants';
 import CreateROSAWizard, { CreateROSAWizardInternal } from './CreateROSAWizard';
 import { stepId } from './rosaWizardConstants';
 
+type CreateROSAWizardInternalProps = React.ComponentProps<typeof CreateROSAWizardInternal>;
+
 const isWizardParentStepSpy = jest.spyOn(
   useClusterWizardResetStepsHook,
   'useClusterWizardResetStepsHook',
@@ -28,8 +30,8 @@ const MockCreateRosaWizardFooter: jest.Mock = require('./CreateRosaWizardFooter'
 
 describe('CreateROSAWizard', () => {
   it('is useClusterWizardResetStepsHook called', () => {
-    // Act
-    render(<CreateROSAWizard />);
+    // Act — Redux-connected props come from index.js in production; this test only asserts hook wiring
+    render(<CreateROSAWizard {...({} as React.ComponentProps<typeof CreateROSAWizard>)} />);
 
     // Assert
     expect(isWizardParentStepSpy).toHaveBeenCalledWith({
@@ -52,26 +54,30 @@ describe('CreateROSAWizardInternal analytics', () => {
     isHcpLogForwardingEnabled: false,
     isHypershiftSelected: true,
     getOrganizationAndQuota: jest.fn(),
-    organization: { fulfilled: true },
+    organization: { fulfilled: true, pending: false, error: false },
     machineTypes: { fulfilled: true, pending: false, error: false },
     cloudProviders: { fulfilled: true, pending: false, error: false },
     getMachineTypes: jest.fn(),
     getCloudProviders: jest.fn(),
-    getInstallableVersionsResponse: { fulfilled: false },
+    getInstallableVersionsResponse: { fulfilled: false, pending: false, error: false },
     clearInstallableVersions: jest.fn(),
-    getUserRoleResponse: { fulfilled: true, data: [] },
-    createClusterResponse: { fulfilled: false, pending: false, error: false },
+    getUserRoleResponse: { fulfilled: true, pending: false, error: false, data: [] },
+    createClusterResponse: {
+      fulfilled: false,
+      pending: false,
+      error: false,
+      cluster: {},
+    },
     getUserRole: jest.fn(),
     privateLinkSelected: false,
     installToVPCSelected: false,
     configureProxySelected: false,
     resetResponse: jest.fn(),
-    closeDrawer: jest.fn(),
     isErrorModalOpen: false,
     openModal: jest.fn(),
     selectedAWSAccountID: '',
     createCluster: jest.fn(),
-  };
+  } as unknown as CreateROSAWizardInternalProps;
 
   beforeEach(() => {
     mockUseChrome({ analytics: { track: trackMock } });
