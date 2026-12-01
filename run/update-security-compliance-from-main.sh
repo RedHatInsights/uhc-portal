@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 # Sync fork branch to parent main, then open a PR: fork branch -> parent:security-compliance
 #
+# Note: For the automated weekly force-reset of security-compliance to main, use
+# .github/workflows/sync-security-compliance.yml (and run/setup-sync-security-compliance-app.sh).
+# This script remains for a manual PR-based update from a fork.
+#
 # Setup (one-time):
 #   - git remote add upstream <parent-clone-url>   # parent (openshift, etc.)
 #   - origin should be your fork (read/write)
