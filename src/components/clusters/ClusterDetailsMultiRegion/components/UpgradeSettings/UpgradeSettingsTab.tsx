@@ -50,16 +50,12 @@ import clusterStates, {
   isHypershiftCluster,
   isROSA,
 } from '../../../common/clusterStates';
-import { GcpOcp5UnsupportedWarning } from '../../../common/GcpOcp5UnsupportedWarning/GcpOcp5UnsupportedWarning';
 import MinorVersionUpgradeAlert from '../../../common/Upgrades/MinorVersionUpgradeAlert/MinorVersionUpgradeAlert';
 import UpgradeAcknowledgeWarning from '../../../common/Upgrades/UpgradeAcknowledge/UpgradeAcknowledgeWarning/UpgradeAcknowledgeWarning';
 import UpgradeSettingsFields from '../../../common/Upgrades/UpgradeSettingsFields';
 import UpgradeStatus from '../../../common/Upgrades/UpgradeStatus';
 import { UpgradeToV5Warning } from '../../../common/Upgrades/UpgradeToV5Warning/UpgradeToV5Warning';
-import {
-  shouldShowGcpOcp5UnsupportedUpgradeWarning,
-  shouldShowUpgradeToV5Warning,
-} from '../../../common/Upgrades/UpgradeToV5Warning/UpgradeToV5WarningHelpers';
+import { shouldShowUpgradeToV5Warning } from '../../../common/Upgrades/UpgradeToV5Warning/UpgradeToV5WarningHelpers';
 import UserWorkloadMonitoringSection from '../../../common/UserWorkloadMonitoringSectionMultiRegion';
 import { UpdateAllMachinePools } from '../MachinePools/UpdateMachinePools';
 import { ChannelEdit } from '../Overview/ChannelEdit/ChannelEdit';
@@ -90,11 +86,6 @@ const UpgradeSettingsTab = ({ cluster }: UpgradeSettingsTabProps) => {
   const clusterVersion = getClusterVersion(cluster);
   const isRosa = isROSA(cluster);
   const showUpgradeToV5Warning = shouldShowUpgradeToV5Warning({
-    cluster,
-    isOcp5SupportEnabled,
-    organizationCapabilities: organization?.details?.capabilities,
-  });
-  const showGcpOcp5UnsupportedWarning = shouldShowGcpOcp5UnsupportedUpgradeWarning({
     cluster,
     isOcp5SupportEnabled,
     organizationCapabilities: organization?.details?.capabilities,
@@ -253,7 +244,6 @@ const UpgradeSettingsTab = ({ cluster }: UpgradeSettingsTabProps) => {
   const hibernatingClusterInfo = (
     <Alert
       variant="info"
-      className="pf-v6-u-mb-md"
       isInline
       title="Version updates will not occur while this cluster is Hibernating.
           Once resumed, updates will start according to the selected updates strategy."
@@ -388,68 +378,63 @@ const UpgradeSettingsTab = ({ cluster }: UpgradeSettingsTabProps) => {
                   <Card>
                     <CardTitle>Update strategy</CardTitle>
                     <CardBody>
-                      {clusterHibernating && hibernatingClusterInfo}
-                      {(isPostScheduleError || isReplaceScheduleError || isEditSchedulesError) && (
-                        <ErrorBox
-                          response={
-                            postScheduleError || replaceScheduleError || editSchedulesError || {}
-                          }
-                          message="Can't schedule upgrade"
-                        />
-                      )}
-                      {isDeleteScheduleError && (
-                        <ErrorBox
-                          response={deleteScheduleError}
-                          message="Can't unschedule upgrade"
-                        />
-                      )}
-
-                      <UpgradeAcknowledgeWarning
-                        isHypershift={isHypershift}
-                        schedules={schedules}
-                        cluster={cluster}
-                        unmetAcknowledgements={unmetAcknowledgements as VersionGate[]}
-                      />
-                      <MinorVersionUpgradeAlert
-                        clusterId={cluster?.id || ''}
-                        schedules={schedules}
-                        cluster={cluster}
-                        isHypershift={isHypershift}
-                        hasUnmetAcknowledgements={hasVersionGates}
-                      />
-                      {showUpgradeToV5Warning && (
-                        <div className="pf-v6-u-mb-md">
-                          <UpgradeToV5Warning />
-                        </div>
-                      )}
-                      {showGcpOcp5UnsupportedWarning && (
-                        <div className="pf-v6-u-mb-md">
-                          <GcpOcp5UnsupportedWarning variant="upgrade" />
-                        </div>
-                      )}
-                      <UpdateAllMachinePools
-                        goToMachinePoolTab
-                        isHypershift={isHypershift}
-                        clusterId={clusterID}
-                        controlPlaneVersion={clusterVersion}
-                        controlPlaneRawVersion={cluster.version?.raw_id || ''}
-                        isMachinePoolError={isMachinePoolError}
-                        machinePoolData={machinePoolData}
-                        region={region}
-                      />
-
-                      <Form>
-                        <Grid hasGutter>
-                          <UpgradeSettingsFields
-                            isDisabled={!!formDisableReason}
-                            initialScheduleValue={formik.initialValues.automatic_upgrade_schedule}
-                            showDivider
-                            isHypershift={isHypershift}
-                            isRosa={isRosa}
-                            scheduledManualUpgrade={scheduledManualUpgrade}
+                      <Stack hasGutter>
+                        {clusterHibernating && hibernatingClusterInfo}
+                        {(isPostScheduleError ||
+                          isReplaceScheduleError ||
+                          isEditSchedulesError) && (
+                          <ErrorBox
+                            response={
+                              postScheduleError || replaceScheduleError || editSchedulesError || {}
+                            }
+                            message="Can't schedule upgrade"
                           />
-                        </Grid>
-                      </Form>
+                        )}
+                        {isDeleteScheduleError && (
+                          <ErrorBox
+                            response={deleteScheduleError}
+                            message="Can't unschedule upgrade"
+                          />
+                        )}
+
+                        <UpgradeAcknowledgeWarning
+                          isHypershift={isHypershift}
+                          schedules={schedules}
+                          cluster={cluster}
+                          unmetAcknowledgements={unmetAcknowledgements as VersionGate[]}
+                        />
+                        <MinorVersionUpgradeAlert
+                          clusterId={cluster?.id || ''}
+                          schedules={schedules}
+                          cluster={cluster}
+                          isHypershift={isHypershift}
+                          hasUnmetAcknowledgements={hasVersionGates}
+                        />
+                        {showUpgradeToV5Warning && <UpgradeToV5Warning />}
+                        <UpdateAllMachinePools
+                          goToMachinePoolTab
+                          isHypershift={isHypershift}
+                          clusterId={clusterID}
+                          controlPlaneVersion={clusterVersion}
+                          controlPlaneRawVersion={cluster.version?.raw_id || ''}
+                          isMachinePoolError={isMachinePoolError}
+                          machinePoolData={machinePoolData}
+                          region={region}
+                        />
+
+                        <Form>
+                          <Grid hasGutter>
+                            <UpgradeSettingsFields
+                              isDisabled={!!formDisableReason}
+                              initialScheduleValue={formik.initialValues.automatic_upgrade_schedule}
+                              showDivider
+                              isHypershift={isHypershift}
+                              isRosa={isRosa}
+                              scheduledManualUpgrade={scheduledManualUpgrade}
+                            />
+                          </Grid>
+                        </Form>
+                      </Stack>
                     </CardBody>
                     <CardFooter>
                       <Flex>

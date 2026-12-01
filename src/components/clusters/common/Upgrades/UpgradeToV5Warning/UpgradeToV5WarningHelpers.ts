@@ -1,11 +1,9 @@
-import { hasAllowOcp5Capability } from '~/common/subscriptionCapabilities';
+import { hasCapabilityValue, organizationCapabilities } from '~/common/capabilities';
 import {
   isAWS,
-  isGCP,
   isHypershiftCluster,
   isOSD,
   isROSA,
-  isWIFCluster,
 } from '~/components/clusters/common/clusterStates';
 import { Capability } from '~/types/accounts_mgmt.v1';
 import { AugmentedCluster } from '~/types/types';
@@ -19,11 +17,19 @@ interface ShowUpgradeToV5WarningParams extends Ocp5MigrationWarningOrgParams {
   cluster: AugmentedCluster | undefined;
 }
 
-const isOcp5MigrationWarningEnabledForOrg = ({
+const isOcp5InstallWarningEnabledForOrg = ({
   isOcp5SupportEnabled,
-  organizationCapabilities,
+  organizationCapabilities: orgCapabilities,
 }: Ocp5MigrationWarningOrgParams): boolean =>
-  isOcp5SupportEnabled && !hasAllowOcp5Capability(organizationCapabilities);
+  isOcp5SupportEnabled &&
+  !hasCapabilityValue(orgCapabilities, organizationCapabilities.ROSA_OSD_ALLOW_OCP_5_INSTALL);
+
+const isOcp5UpgradeWarningEnabledForOrg = ({
+  isOcp5SupportEnabled,
+  organizationCapabilities: orgCapabilities,
+}: Ocp5MigrationWarningOrgParams): boolean =>
+  isOcp5SupportEnabled &&
+  !hasCapabilityValue(orgCapabilities, organizationCapabilities.ROSA_OSD_ALLOW_OCP_5_UPGRADE);
 
 const shouldShowUpgradeToV5Warning = ({
   cluster,
@@ -32,7 +38,7 @@ const shouldShowUpgradeToV5Warning = ({
 }: ShowUpgradeToV5WarningParams): boolean => {
   if (
     !cluster ||
-    !isOcp5MigrationWarningEnabledForOrg({ isOcp5SupportEnabled, organizationCapabilities })
+    !isOcp5UpgradeWarningEnabledForOrg({ isOcp5SupportEnabled, organizationCapabilities })
   ) {
     return false;
   }
@@ -48,27 +54,8 @@ const shouldShowUpgradeToV5Warning = ({
   return isOSD(cluster) && isAWS(cluster);
 };
 
-const shouldShowGcpOcp5UnsupportedUpgradeWarning = ({
-  cluster,
-  isOcp5SupportEnabled,
-  organizationCapabilities,
-}: ShowUpgradeToV5WarningParams): boolean => {
-  if (
-    !cluster ||
-    !isOcp5MigrationWarningEnabledForOrg({ isOcp5SupportEnabled, organizationCapabilities })
-  ) {
-    return false;
-  }
-
-  if (!isOSD(cluster) || !isGCP(cluster) || isHypershiftCluster(cluster)) {
-    return false;
-  }
-
-  return !isWIFCluster(cluster);
-};
-
 export {
-  isOcp5MigrationWarningEnabledForOrg,
-  shouldShowGcpOcp5UnsupportedUpgradeWarning,
+  isOcp5InstallWarningEnabledForOrg,
+  isOcp5UpgradeWarningEnabledForOrg,
   shouldShowUpgradeToV5Warning,
 };
