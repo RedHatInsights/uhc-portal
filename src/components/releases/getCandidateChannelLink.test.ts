@@ -1,3 +1,5 @@
+import docLinks from '~/common/docLinks.mjs';
+
 import getCandidateChannelLink from './getCandidateChannelLink';
 
 describe('getCandidateChannelLink', () => {
@@ -36,5 +38,13 @@ describe('getCandidateChannelLink', () => {
     expect(getCandidateChannelLink('5.0')).toBe(
       'https://docs.redhat.com/en/documentation/openshift_container_platform/5.0/html/updating_clusters/understanding-openshift-updates-1#understanding-update-channels-releases',
     );
+  });
+
+  it('builds the current update-channels URL when the version is the "latest" docs alias', () => {
+    const latestUpdateChannelsLink =
+      'https://docs.redhat.com/en/documentation/openshift_container_platform/latest/html/updating_clusters/understanding-openshift-updates-1#understanding-update-channels-releases';
+
+    expect(getCandidateChannelLink('latest')).toBe(latestUpdateChannelsLink);
+    expect(docLinks.OCP_UPDATE_CHANNELS).toBe(latestUpdateChannelsLink);
   });
 });

@@ -26,6 +26,7 @@ import { isRestrictedEnv } from '~/restrictedEnv';
 import { AppPage } from '../App/AppPage';
 import ExternalLink from '../common/ExternalLink';
 
+import getCandidateChannelLink from './getCandidateChannelLink';
 import getReleaseNotesLink from './getReleaseNotesLink';
 import { hasEUSChannel } from './hasEUSChannel';
 import ReleaseChannel from './ReleaseChannel';
@@ -46,6 +47,7 @@ const Releases = () => {
     allVersions?.find((v) => v.name.includes(`${versionName} EUS`));
   const latestVersion = versionsToDisplay?.[0]?.name;
   const latestVersionExample = latestVersion ? `, for example ${latestVersion}` : '';
+  const updateChannelsLink = getCandidateChannelLink(latestVersion);
   const renderProductName = (versionName: string) => <>OpenShift {versionName}</>;
 
   return (
@@ -178,12 +180,9 @@ const Releases = () => {
                     Update channels are tied to a minor version of OpenShift Container Platform${latestVersionExample}. To update to the next minor release, you may need to change
                     the channel you're in.`}
                   </StackItem>
-                  {latestVersion && (
+                  {updateChannelsLink && (
                     <StackItem>
-                      <ExternalLink
-                        href={`https://docs.redhat.com/en/documentation/openshift_container_platform/${latestVersion}/html/updating_clusters/understanding-openshift-updates-1#understanding-update-channels-releases`}
-                        noIcon
-                      >
+                      <ExternalLink href={updateChannelsLink} noIcon>
                         Learn more about updating channels
                       </ExternalLink>
                     </StackItem>
