@@ -41,6 +41,58 @@ terminology** than the UI. Translate for the human:
 - Refinement notes and spoken status lines should stay UI-first; deep contract detail
   belongs in later How / API sections of the DDR.
 
+##### OpenShift cluster-admin vs subscription roles (DDR User Stories / Permissions)
+
+Do **not** default User Stories to “As a … cluster admin …”. That phrase is ambiguous
+and often wrong for console.redhat.com/openshift. Most Day 1/Day 2 console actions are
+gated by **subscription** authorization (self-access reviews), not OpenShift kube RBAC.
+
+**Two different systems** (do not conflate):
+
+| System | What it is | Where users see it |
+|---|---|---|
+| OpenShift **cluster-admin** / ROSA `cluster-admins` group | In-cluster kube RBAC | Access Control → **Cluster Roles and Access** — **not** what gates most console Day 1/Day 2 actions |
+| **Subscription roles** + self-access reviews | Who can act on the cluster **subscription** in console.redhat.com/openshift | Access Control → **OCM Roles and Access** (product UI name); API/`ocmRoles` / `SubscriptionRoleBinding`; UI calls `selfAccessReview` per resource |
+
+Prefer **subscription roles** in DDR prose when contrasting with cluster-admin. “OCM roles”
+is the Access Control tab label and the `ocmRoles` code name for the same grantable
+roles — not a third permission system.
+
+**Subscription roles customers can grant** (`src/common/subscriptionTypes.ts` → `ocmRoles`):
+
+| Subscription role | Typical console impact |
+|---|---|
+| **Cluster editor** | Manage/configure the cluster (broad) |
+| **Cluster viewer** | View cluster details only |
+| **Machine pool editor** | Create/scale/delete machine/node pools |
+| **Identity provider editor** | Manage identity providers |
+| **Cluster autoscaler editor** | Manage cluster autoscaler (not offered on ROSA HCP) |
+| **Cluster owner** / **Organization administrator** | Not in the `ocmRoles` grant list the same way, but UI permission copy regularly includes them for privileged actions |
+
+**Self-access review resources** (many surfaces — not only machine pools). Phase 3 should
+identify which apply; examples from `useFetchActionsPermissions`: `Subscription`,
+`Cluster`, `MachinePool`, `Idp`, `ClusterAutoscaler`, `SubscriptionRoleBinding`,
+`ClusterKubeletConfig`, `ClusterBreakGlassCredential`, `DeleteProtection`, etc.
+
+Example: Day 2 machine/node pool Add/Edit is gated on `MachinePool` self-access review
+(`machinePoolsActions`). UI copy lists cluster owners, cluster editors, machine pool
+editors, and Organization Administrators — still **not** OpenShift cluster-admin.
+
+**DDR practice:**
+
+- User Stories lead-in: use a **collective console persona** for the actions in scope,
+  then name the **relevant subscription roles** (or point to How → Permissions)—never
+  bare “cluster admin.”
+  Shape: *As a … user of console.redhat.com/openshift who can \<capability\>
+  (\<Role A\>, \<Role B\>, …), I want to:* — pick roles that match **this** feature
+  (pools → Machine pool editor; IdP → Identity provider editor; etc.).
+- How → Permissions: table or bullets for **which actions** → **which resource /
+  access review** → **which subscription roles**; verify against `ocmRoles` and the
+  feature’s Phase 3 permission checks. Do not invent a single “admin” role that covers
+  everything.
+- If Day 1 (create/provision) and Day 2 (edit a sub-resource) need different roles,
+  say so explicitly.
+
 ### Decisions — options for the human (required)
 
 When there is a real fork (scope, parity with a sibling, which surface to change,
@@ -909,9 +961,13 @@ Follow `docs/templates/ddr-template.md` section guidelines. Skill-only emphasis:
 
 - **What / User Stories / Why** — customer + **console** voice (UI persona); no
   “Primary UI use cases” list under What; no UI-scope inventory in What (that is
-  How). Why table: only rows with content; pain/demand last.
+  How). Why table: only rows with content; pain/demand last. For User Stories,
+  avoid bare “cluster admin”; use a collective persona and list subscription roles
+  (see **OpenShift cluster-admin vs subscription roles** above).
 - **How** — template How rules; per-API blocks; concrete upstream/API constraints
   in **How — Errors** (not only Open Issues). No Mockups/Tracking under How.
+  **Permissions:** name subscription roles / access checks; do not equate them with
+  OpenShift cluster-admin (see **OpenShift cluster-admin vs subscription roles** above).
 - **Tracking** — once, as `## Tracking` only.
 - Present section-by-section when helpful; invite corrections on What / User
   Stories / Why before locking.
