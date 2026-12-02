@@ -28,16 +28,58 @@ const DEFAULT_CONSOLE_HOSTNAME_PREFIX = 'console-openshift-console.';
 const isDefaultConsoleHostname = (hostname: string): boolean =>
   hostname.startsWith(DEFAULT_CONSOLE_HOSTNAME_PREFIX);
 
+const clearedConsoleHostnameStorageKey = (clusterId: string): string =>
+  `ocm-cleared-console-hostname:${clusterId}`;
+
+/** Previous Console hostname stashed when cleared in this UI session (per cluster). */
+export const getClearedConsoleHostname = (clusterId: string): string => {
+  try {
+    return sessionStorage.getItem(clearedConsoleHostnameStorageKey(clusterId))?.trim() || '';
+  } catch {
+    return '';
+  }
+};
+
+export const clearClearedConsoleHostname = (clusterId: string): void => {
+  try {
+    sessionStorage.removeItem(clearedConsoleHostnameStorageKey(clusterId));
+  } catch {
+    // Ignore storage access failures.
+  }
+};
+
+export const setClearedConsoleHostname = (clusterId: string, hostname: string): void => {
+  const value = hostname.trim();
+  if (!value) {
+    clearClearedConsoleHostname(clusterId);
+    return;
+  }
+  try {
+    sessionStorage.setItem(clearedConsoleHostnameStorageKey(clusterId), value);
+  } catch {
+    // Ignore quota / private-mode failures; clear-case alert falls back to prefix heuristic.
+  }
+};
+
 /**
  * True when Cluster console URL has not yet caught up to the configured Console hostname,
- * or (after clear) is still not on a default-shaped console-openshift-console.* host.
+ * or (after clear) still reports the previous custom hostname / a non-default-shaped host.
  */
 export const shouldShowConsoleUrlPendingAlert = (
   consoleHostname?: string,
   consoleUrl?: string,
+  previousClearedHostname?: string,
 ): boolean => {
   const configuredHostname = consoleHostname?.trim().toLowerCase() || '';
   const consoleUrlHostname = getHostnameFromUrl(consoleUrl).toLowerCase();
+  const previous = previousClearedHostname?.trim().toLowerCase() || '';
+
+  if (previous) {
+    if (!consoleUrlHostname) {
+      return false;
+    }
+    return consoleUrlHostname === previous;
+  }
 
   if (configuredHostname) {
     return configuredHostname !== consoleUrlHostname;
@@ -46,5 +88,7 @@ export const shouldShowConsoleUrlPendingAlert = (
   if (!consoleUrlHostname) {
     return false;
   }
+
+  // Fallback when clear wasn't done in this UI session.
   return !isDefaultConsoleHostname(consoleUrlHostname);
 };

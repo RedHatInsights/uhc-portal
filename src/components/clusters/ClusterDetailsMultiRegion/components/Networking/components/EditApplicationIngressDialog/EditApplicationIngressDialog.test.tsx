@@ -8,6 +8,8 @@ import { HCP_CUSTOM_COMPONENT_ROUTES } from '~/queries/featureGates/featureConst
 import { mockUseFeatureGate, screen, withState } from '~/testUtils';
 import { LoadBalancerFlavor } from '~/types/clusters_mgmt.v1/enums';
 
+import { clearClearedConsoleHostname, getClearedConsoleHostname } from '../../NetworkingHelpers';
+
 import EditApplicationIngressDialog from './EditApplicationIngressDialog';
 
 jest.mock('react-redux', () => ({
@@ -23,9 +25,21 @@ jest.mock(
     DefaultIngressFieldsFormik: () => {
       const { setFieldValue } = useFormikContext();
       return (
-        <button type="button" onClick={() => setFieldValue('private_default_router', true)}>
-          Make dirty
-        </button>
+        <>
+          <button type="button" onClick={() => setFieldValue('private_default_router', true)}>
+            Make dirty
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setFieldValue('consoleHostname', '');
+              setFieldValue('consoleTlsSecretRef', '');
+              setFieldValue('private_default_router', true);
+            }}
+          >
+            Clear console hostname
+          </button>
+        </>
       );
     },
   }),
@@ -77,6 +91,7 @@ describe('<EditApplicationIngressDialog />', () => {
 
   afterEach(() => {
     jest.resetAllMocks();
+    clearClearedConsoleHostname('cluster-123');
   });
 
   it('does not call refreshCluster when cancelled', async () => {
@@ -187,6 +202,31 @@ describe('<EditApplicationIngressDialog />', () => {
       }),
       expect.any(Object),
     );
+  });
+
+  it('stashes the previous Console hostname when a clear save succeeds', async () => {
+    mutate.mockImplementation((_data, { onSuccess }) => {
+      onSuccess?.();
+    });
+
+    const { user } = withState(defaultReduxState).render(
+      <EditApplicationIngressDialog
+        {...defaultProps}
+        isHypershiftCluster
+        clusterRouters={{
+          default: {
+            ...defaultProps.clusterRouters.default,
+            consoleHostname: 'console-openshift-console.example.com',
+            consoleTlsSecretRef: 'console-tls',
+          },
+        }}
+      />,
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Clear console hostname' }));
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+
+    expect(getClearedConsoleHostname('cluster-123')).toBe('console-openshift-console.example.com');
   });
 
   it('does not submit HCP component route fields when feature gate is off', async () => {

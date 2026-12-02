@@ -10,11 +10,13 @@ import {
   render,
   screen,
 } from '../../../../../../../testUtils';
+import { clearClearedConsoleHostname, setClearedConsoleHostname } from '../../NetworkingHelpers';
 
 import { ClusterIngressCard } from './ClusterIngressCard';
 
 describe('<ClusterIngressCard />', () => {
   const cluster = {
+    id: 'cluster-123',
     openshift_version: '4.13.4',
     api: { url: 'controlPlaneAPIEndpoint', listening: 'external' },
     cloud_provider: {
@@ -234,6 +236,61 @@ describe('<ClusterIngressCard />', () => {
       render(<ClusterIngressCard {...props} />);
 
       expect(screen.getByText(alertTitle)).toBeInTheDocument();
+    });
+
+    it('shows the alert after clear when URL still matches a previous default-shaped hostname', () => {
+      setClearedConsoleHostname('cluster-123', 'console-openshift-console.example.com');
+
+      const props = {
+        ...defaultProps,
+        cluster: {
+          ...defaultProps.cluster,
+          console: { url: 'https://console-openshift-console.example.com' },
+        } as AugmentedCluster,
+        clusterRoutersData: [
+          {
+            ...clusterRouters[0],
+            component_routes: {
+              console: {
+                hostname: '',
+                tls_secret_ref: '',
+              },
+            },
+          },
+        ] as Ingress[],
+      };
+
+      render(<ClusterIngressCard {...props} />);
+
+      expect(screen.getByText(alertTitle)).toBeInTheDocument();
+      clearClearedConsoleHostname('cluster-123');
+    });
+
+    it('hides the alert for a default-shaped URL when no previous hostname was stashed', () => {
+      clearClearedConsoleHostname('cluster-123');
+
+      const props = {
+        ...defaultProps,
+        cluster: {
+          ...defaultProps.cluster,
+          console: { url: 'https://console-openshift-console.example.com' },
+        } as AugmentedCluster,
+        clusterRoutersData: [
+          {
+            ...clusterRouters[0],
+            component_routes: {
+              console: {
+                hostname: '',
+                tls_secret_ref: '',
+              },
+            },
+          },
+        ] as Ingress[],
+      };
+
+      render(<ClusterIngressCard {...props} />);
+
+      expect(screen.queryByText(alertTitle)).not.toBeInTheDocument();
     });
 
     it('hides the alert on Classic even when Console hostname does not match', () => {

@@ -28,6 +28,7 @@ import { useGlobalState } from '~/redux/hooks';
 import { LoadBalancerFlavor } from '~/types/clusters_mgmt.v1/enums';
 import { ErrorState } from '~/types/types';
 
+import { clearClearedConsoleHostname, setClearedConsoleHostname } from '../../NetworkingHelpers';
 import {
   apiSelectorsToFormRows,
   ClusterRouters,
@@ -131,10 +132,19 @@ const EditApplicationIngressDialog: React.FC<EditApplicationIngressDialogProps> 
           ...clusterRouters,
         };
         const formData = { ...values };
+        const previousConsoleHostname = (clusterRouters.default?.consoleHostname || '').trim();
+        const nextConsoleHostname = (values.consoleHostname || '').trim();
         editClusterIngress(
           { formData, currentData },
           {
             onSuccess: () => {
+              if (clusterID) {
+                if (previousConsoleHostname && !nextConsoleHostname) {
+                  setClearedConsoleHostname(clusterID, previousConsoleHostname);
+                } else if (nextConsoleHostname) {
+                  clearClearedConsoleHostname(clusterID);
+                }
+              }
               if (
                 hasConfiguredExcludeNamespaceSelectors(
                   values.defaultRouterExcludeNamespaceSelectors,
