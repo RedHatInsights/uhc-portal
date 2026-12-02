@@ -171,6 +171,20 @@ describe('<DynamicSelect>', () => {
     expect(options[1]).toHaveTextContent('Baz');
   });
 
+  it('calls onChange with the selected item when an option is chosen', async () => {
+    const fulfilledProps = {
+      ...baseProps,
+      requestStatus: { pending: false, fulfilled: true, error: false },
+    } as DynamicSelectProps;
+
+    const { user } = render(<DynamicSelect {...fulfilledProps} />);
+
+    await user.click(screen.getByRole('button', { name: 'Label' }));
+    await user.click(screen.getByRole('option', { name: 'Foo' }));
+
+    expect(onChange).toHaveBeenCalledWith('Foo');
+  });
+
   it('resets on lost dependencies', () => {
     const fulfilledProps = {
       ...baseProps,
