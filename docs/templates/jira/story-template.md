@@ -82,4 +82,20 @@ Each epic typically gets two categories of children:
 
 If a feature only affects Day 1 or Day 2, omit the other. If the scope is large, split further (e.g., separate stories for read-only display vs. edit modal, or for different product paths).
 
-**Standard stories** (6 total) are auto-created when the epic is created — do not create duplicates.
+**Standard stories** are auto-created when the UI epic is created — **do not
+create duplicates**. Match existing children by summary **prefix** (epic title
+suffix varies). Typical set (**6**):
+
+| # | Summary prefix | Purpose |
+| :--- | :--- | :--- |
+| 1 | `Refinement task for …` | Spike/task for DDR / refinement (often already done) |
+| 2 | `E2E Automation: …` | Playwright / automation coverage |
+| 3 | `E2E Test Execution: …` | QE execution / sign-off of E2E |
+| 4 | `Create feature flag: …` | Add flag plumbing |
+| 5 | `Enable feature flag: …` | Turn flag on in an environment |
+| 6 | `Remove feature flag: …` | Clean up flag after rollout |
+
+Older epics may use `Post-merge testing: …` instead of or in addition to
+`E2E Test Execution: …` — still treat as scaffolding; do not duplicate. Phase 6
+of `ocmui-refinement` should list these existing keys before proposing new
+stories.

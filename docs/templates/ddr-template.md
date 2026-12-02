@@ -83,8 +83,10 @@ Keep concise. If multiple stories share a persona, state the persona once and gr
 ## Why
 
 <!-- GUIDANCE: Concise. Do not restate What or User Stories. Render as a markdown
-table. Official guideline rows first; Pain points / demand LAST (extra context,
-not a classic template sub-heading). N/A when empty; do not pad. -->
+table (required shape for new DDRs). Official guideline rows first; Pain points /
+demand LAST. N/A when empty; omit empty rows from the published draft; do not pad.
+Do not use H3 + bullet “Routes-style” Why sections for new DDRs — migrate that
+content into this table. -->
 
 Why this feature matters for customers using the UI, without repeating What / User
 Stories.
@@ -158,7 +160,15 @@ If UXD involvement is required, state that in How. Do **not** add a standalone
 under How. -->
 
 Metrics for this feature. Segment → Amplitude for usage tracking and telemetry.
-Segment data is **mandatory** for all new features and part of feature development.
+
+Segment / Amplitude events are **required** when the feature adds or changes
+user-visible console behavior that should be measured (new controls, flows, or
+outcomes). List the events and triggers briefly.
+
+**N/A is allowed** when there is no new measurable UI behavior (docs-only,
+pure refactor with identical UX, internal-only change, or telemetry explicitly
+deferred with owner/ticket). State `N/A` and one-line reason — do not invent
+vanity events.
 
 ## References
 
@@ -204,8 +214,15 @@ As author, first assign **OCMUI Junior Staff** for review, then one person from
 `@` them so they are notified. Also post a Slack message to the reviewer list in
 the team channel.
 
-Anybody may review and provide feedback. Acceptance and rejection are reserved for
-stakeholders in Acceptance Criteria.
+Anybody may review and provide feedback.
+
+**Who may accept or reject**
+
+- **Multi-domain DDR** (Acceptance Criteria section present): acceptance/rejection
+  is reserved for the domain stakeholders listed there (plus normal OCMUI review).
+- **Single-domain / OCMUI-only DDR** (Acceptance Criteria omitted): OCMUI Senior
+  Staff (after Junior Staff review per the assignment rule above) may accept or
+  reject. Do not leave acceptance undefined when AC is skipped.
 
 | Reviewed by | Date | Notes |
 | :--- | :--- | :--- |

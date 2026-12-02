@@ -17,6 +17,36 @@ The user typically starts with a spike or epic link, e.g.:
 
 > Help me refine https://redhat.atlassian.net/browse/\<UI-SPIKE-OR-EPIC\>
 
+## Agent checklist (read first)
+
+Quick constraints — details follow in the sections below. Prefer this list when
+the full skill is too long to re-scan every turn.
+
+**Phases:** 1 Intake → 2 UI Overview → 3 Codebase → 4 Mockups (optional) →
+5 Draft DDR → 6 Stories (after DDR acceptance).
+
+**Gates (always wait):**
+- Roadmap + `draft_ddr_dir` before any tools
+- Confirm path; non-empty dir needs explicit `wipe` / `preserve`
+- Confirm Phase 1 sources before Phase 2
+- Phase 3 → **Do mockups next?** `Y` / `N`
+- Explicit approval before any Jira create/update
+
+**Must:**
+- UI persona (console terms; map API/sibling jargon) — esp. Phases 1–3
+- Real forks → options for the human; wait (don’t silently pick)
+- Write only under `draft_ddr_dir` (never into uhc-portal)
+- DDR outline from `docs/templates/ddr-template.md`; Jira from `docs/templates/jira/`
+- Jira access required (`$JIRA_EMAIL`/`$JIRA_TOKEN` or Atlassian MCP)
+- User Stories / Permissions: subscription roles, not bare “cluster admin”
+
+**Don’t:**
+- Invent ticket/doc content without Jira/sources
+- Local `draft_ddr_dir` paths in the published DDR
+- Standalone Mockups / Tracking-under-How sections
+- Duplicate auto-created standard epic stories (see story template list)
+- Require `gog`, Slack MCP, or personal Cursor rules
+
 ## Audience and tone
 
 - Assume the user may be new to OCMUI refinement.
@@ -968,7 +998,9 @@ Follow `docs/templates/ddr-template.md` section guidelines. Skill-only emphasis:
   in **How — Errors** (not only Open Issues). No Mockups/Tracking under How.
   **Permissions:** name subscription roles / access checks; do not equate them with
   OpenShift cluster-admin (see **OpenShift cluster-admin vs subscription roles** above).
-- **Tracking** — once, as `## Tracking` only.
+- **Tracking** — once, as `## Tracking` only. Segment required when there is new
+  measurable UI behavior; `N/A` + reason when not (see ddr-template).
+- **Why** — markdown **table** only (not H3 + bullets).
 - Present section-by-section when helpful; invite corrections on What / User
   Stories / Why before locking.
 
@@ -999,9 +1031,11 @@ Only after the DDR is **accepted** (reviewers LGTM).
 
 1. Update the UI epic description using `docs/templates/jira/epic-template.md`
 2. Create child stories using `docs/templates/jira/story-template.md`
-3. Check for auto-created standard stories (post-merge testing, CI/E2E automation,
-   feature flags) before duplicating — this is the **only** phase where that
-   scaffolding is discussed
+3. Check for auto-created **standard stories** before duplicating — this is the
+   **only** phase where that scaffolding is discussed. Match by summary prefix
+   per `docs/templates/jira/story-template.md` (Refinement task, E2E Automation,
+   E2E Test Execution, Create/Enable/Remove feature flag; older epics may use
+   Post-merge testing)
 4. Prefer Day 1 / Day 2 split when both apply; use scope prefixes from the story template
 
 Prefer Atlassian MCP or Jira UI for creates when available. If using curl, match
