@@ -473,7 +473,8 @@ Each phase ends with a user checkpoint. All file writes go under `<draft_ddr_dir
 
 ### Phase 1: Intake — hierarchy walk and source discovery
 
-**Starts only after** the user confirms `<draft_ddr_dir>` with `Y` (Step A.3).
+**Starts only after** Step A.3 confirm: empty/new dir `Y`, or non-empty `wipe` /
+`preserve` (bare `Y` alone is not enough when the directory is non-empty).
 
 Narrate status while working (see Progress UX). Then present findings.
 
@@ -635,8 +636,10 @@ Write working notes to
 `<draft_ddr_dir>/<FeatureOrKey>_Refinement_Notes.md`, derived from the feature
 title or Jira key. On a wiped fresh run, **overwrite** if it already exists.
 If the user chose **preserve** / diff, ask before replacing or use a new
-filename (Fresh run policy). **Never** name this file `DDR_Refinement.md` or
-write it into uhc-portal. Scratch analysis only — not DDR-template content.
+filename (Fresh run policy). Remember the path actually used as
+`<notes_file>` for the rest of the run (Phase 2 corrections, Phase 3 append).
+**Never** name this file `DDR_Refinement.md` or write it into uhc-portal.
+Scratch analysis only — not DDR-template content.
 
 Prefer the terms **UI Overview** and **UI impact** — avoid “teach-in.”
 
@@ -752,14 +755,15 @@ differences called out; shared open questions in full sentences.
 > item — now is a good time to ask questions so you're clear before we move on.
 > When you're ready, say yes and we'll continue to **Phase 3 — Codebase analysis**.
 
-Update `<FeatureOrKey>_Refinement_Notes.md` with any corrections from the discussion.
+Update `<notes_file>` (the Phase 2 notes path) with any corrections from the
+discussion.
 
 ---
 
 ### Phase 3: Codebase analysis
 
 **Read** UI code from the uhc-portal workspace (`./src`). **Write** analysis only
-into `<draft_ddr_dir>/…_Refinement_Notes.md` — never create files under uhc-portal.
+into `<notes_file>` — never create files under uhc-portal.
 
 Using Phase 1–2 context:
 
@@ -771,7 +775,7 @@ Using Phase 1–2 context:
    components that widen product scope, missing API fields, etc. Phrase each as a
    **UI impact** question; if multiple resolutions are viable, list **options**.
 
-Append a **Codebase Analysis** section to `<FeatureOrKey>_Refinement_Notes.md`.
+Append a **Codebase Analysis** section to `<notes_file>`.
 
 Carry every discrepancy forward: in **Phase 5** they become draft DDR
 **Open Issues** (what / why it matters for UI / next step). Do not drop them after
@@ -880,7 +884,8 @@ pastes into the feature DDR gDoc afterward — see below):
 Use the UI epic key when known (else the refine-spike key), e.g.
 `…/<UI-EPIC-KEY>_Draft_DDR.md`. On a wiped fresh run, **overwrite** if it already
 exists. If the user chose **preserve** / diff, ask before replacing or use a new
-filename (Fresh run policy).
+filename (Fresh run policy). Remember the path actually written as
+`<draft_ddr_file>` for the publish step below.
 
 **Authorship:** The assistant may produce a **complete first draft** under
 `draft_ddr_dir`. The human author still owns accuracy and must review/edit before
@@ -1013,7 +1018,8 @@ Tell the user how to get the markdown into their **feature DDR Google Doc**
 
 ```markdown
 **Next step — publish to the feature DDR gDoc:**
-1. Open `<draft_ddr_dir>/<JiraID>_Draft_DDR.md` and copy the markdown.
+1. Open `<draft_ddr_file>` (the Phase 5 draft just written — may be `…_v2.md` in
+   preserve mode) and copy the markdown.
 2. Open your feature’s DDR Google Doc.
 3. Use **Paste as Markdown** (Docs add-on / extension) so headings, tables, and
    lists keep their structure.

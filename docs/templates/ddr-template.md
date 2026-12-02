@@ -76,9 +76,16 @@ SD-wide architecture (ADRs).
 Keep concise. If multiple stories share a persona, state the persona once and group:
 
 *Example:*
-- *As a ROSA HCP cluster admin using console.redhat.com, I want to:*
+- *As a console.redhat.com/openshift user who can manage identity providers
+  (Identity provider editor, Cluster editor, Cluster owner, Organization
+  administrator), I want to:*
   - *manage the existing htpasswd IDP so I can change users without recreating it.*
+- *As a console.redhat.com/openshift user who can manage the cluster subscription
+  (Cluster editor, Cluster owner, Organization administrator), I want to:*
   - *switch release channel to EUS so I stay compliant and still get critical updates.*
+
+Do **not** use a bare “cluster admin” / OpenShift cluster-admin persona for console
+actions — prefer subscription roles (see `ocmui-refinement` skill).
 
 ## Why
 
