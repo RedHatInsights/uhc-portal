@@ -33,7 +33,10 @@ import {
   isOffline,
   isWIFCluster,
 } from '../../../../../common/clusterStates';
-import { shouldShowConsoleUrlPendingAlert } from '../../NetworkingHelpers';
+import {
+  getClearedConsoleHostname,
+  shouldShowConsoleUrlPendingAlert,
+} from '../../NetworkingHelpers';
 import NetworkingSelector, { routeSelectorPairsAsStrings } from '../../NetworkingSelector';
 import EditClusterIngressDialog from '../EditClusterIngressDialog';
 
@@ -91,10 +94,16 @@ const ClusterIngressCard = ({
   const hasAdditionalRouter = Object.keys(clusterRouters).length === 2;
   const hypershiftCluster = isHypershiftCluster(cluster);
   const isHcpCustomComponentRoutesEnabled = useFeatureGate(HCP_CUSTOM_COMPONENT_ROUTES);
+  const clusterId = cluster.id;
+  const previousClearedConsoleHostname = clusterId ? getClearedConsoleHostname(clusterId) : '';
   const showConsoleUrlPendingAlert =
     hypershiftCluster &&
     isHcpCustomComponentRoutesEnabled &&
-    shouldShowConsoleUrlPendingAlert(clusterRouters.default?.consoleHostname, consoleURL);
+    shouldShowConsoleUrlPendingAlert(
+      clusterRouters.default?.consoleHostname,
+      consoleURL,
+      previousClearedConsoleHostname,
+    );
 
   const additionalRouterAddress = hasAdditionalRouter
     ? clusterRouters.additional?.address
