@@ -209,20 +209,24 @@ Skip if only one domain is affected.
 
 ## Reviews
 
-As author, first assign **OCMUI Junior Staff** for review, then one person from
-**OCMUI Senior Staff** and one from any team member in the reviewer table, and
-`@` them so they are notified. Also post a Slack message to the reviewer list in
-the team channel.
+As author, assign reviewers and `@` them so they are notified, then post a Slack
+message to the reviewer list in the team channel.
 
-Anybody may review and provide feedback.
+**Required OCMUI reviewers (3 total):**
+
+- At least **two** people from **OCMUI Junior Staff**
+- **One** person from **OCMUI Senior Staff**
+
+Anybody may review and provide feedback. **Acceptance** requires approval from
+all three required OCMUI reviewers above.
 
 **Who may accept or reject**
 
-- **Multi-domain DDR** (Acceptance Criteria section present): acceptance/rejection
-  is reserved for the domain stakeholders listed there (plus normal OCMUI review).
-- **Single-domain / OCMUI-only DDR** (Acceptance Criteria omitted): OCMUI Senior
-  Staff (after Junior Staff review per the assignment rule above) may accept or
-  reject. Do not leave acceptance undefined when AC is skipped.
+- **Multi-domain DDR** (Acceptance Criteria section present): the domain
+  stakeholders listed there **and** the three required OCMUI reviewers.
+- **Single-domain / OCMUI-only DDR** (Acceptance Criteria omitted): the three
+  required OCMUI reviewers (2× Junior Staff + 1× Senior Staff). Do not leave
+  acceptance undefined when AC is skipped.
 
 | Reviewed by | Date | Notes |
 | :--- | :--- | :--- |
