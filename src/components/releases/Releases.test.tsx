@@ -78,6 +78,21 @@ describe('<Releases />', () => {
     );
   });
 
+  it('uses the legacy update-channels URL when the latest version is 4.8', async () => {
+    apiRequestMock.get.mockResolvedValue({
+      data: { data: [{ versions: [{ name: '4.8', type: 'Full Support' }] }] },
+    });
+
+    render(<Releases />);
+
+    expect(
+      await screen.findByRole('link', { name: /Learn more about updating channels/ }),
+    ).toHaveAttribute(
+      'href',
+      'https://docs.redhat.com/en/documentation/openshift_container_platform/4.8/html/updating_clusters/understanding-upgrade-channels-releases#candidate-version-channel_understanding-upgrade-channels-releases',
+    );
+  });
+
   // No hardcoded '4.7' fallback — the real latest version is used in the
   // "Channels" description once lifecycle data has loaded.
   it('shows the actual latest version in the "for example" text when version data is available', async () => {
