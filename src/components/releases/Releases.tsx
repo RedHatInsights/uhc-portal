@@ -17,6 +17,7 @@ import {
 } from '@patternfly/react-core';
 import { OutlinedQuestionCircleIcon } from '@patternfly/react-icons/dist/esm/icons/outlined-question-circle-icon';
 
+import { getCandidateChannelLink, getReleaseNotesLink } from '~/common/ocpDocLinks.mjs';
 import { Link, useClusterListPath } from '~/common/routing';
 import { OCP5_SUPPORT } from '~/queries/featureGates/featureConstants';
 import { useFeatureGate } from '~/queries/featureGates/useFetchFeatureGate';
@@ -26,8 +27,6 @@ import { isRestrictedEnv } from '~/restrictedEnv';
 import { AppPage } from '../App/AppPage';
 import ExternalLink from '../common/ExternalLink';
 
-import getCandidateChannelLink from './getCandidateChannelLink';
-import getReleaseNotesLink from './getReleaseNotesLink';
 import { hasEUSChannel } from './hasEUSChannel';
 import ReleaseChannel from './ReleaseChannel';
 import ReleaseChannelDescription from './ReleaseChannelDescription';

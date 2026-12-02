@@ -14,6 +14,8 @@ const CURRENT_UPDATE_CHANNELS_PAGE =
  * @returns {string | null}
  */
 const parseReleaseVersion = (version) => {
+  // includePrerelease: without it, semver.coerce() silently strips prerelease/build
+  // metadata (e.g. "5.0.0-rc.1" -> "5.0.0"), which would defeat the prerelease guard below.
   const parsed = semver.coerce(version, { includePrerelease: true });
 
   if (!parsed || parsed.prerelease.length > 0) {

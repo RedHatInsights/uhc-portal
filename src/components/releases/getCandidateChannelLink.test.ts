@@ -1,6 +1,5 @@
 import docLinks from '~/common/docLinks.mjs';
-
-import getCandidateChannelLink from './getCandidateChannelLink';
+import { getCandidateChannelLink } from '~/common/ocpDocLinks.mjs';
 
 describe('getCandidateChannelLink', () => {
   it('returns null for an unparsable version', () => {

@@ -1,6 +1,5 @@
 import { getLinks } from '~/common/docLinks.mjs';
-
-import getReleaseNotesLink from './getReleaseNotesLink';
+import { getReleaseNotesLink } from '~/common/ocpDocLinks.mjs';
 
 describe('getReleaseNotesLink', () => {
   it('returns null for an unparsable version', () => {
