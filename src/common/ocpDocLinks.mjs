@@ -9,6 +9,8 @@ const OCP_DOCS_BASE = 'https://docs.redhat.com/en/documentation/openshift_contai
 const CURRENT_UPDATE_CHANNELS_PAGE =
   'understanding-openshift-updates-1#understanding-update-channels-releases';
 
+export const LATEST_UPDATE_CHANNELS_LINK = `${OCP_DOCS_BASE}/latest/html/updating_clusters/${CURRENT_UPDATE_CHANNELS_PAGE}`;
+
 /**
  * @param {string | undefined} version
  * @returns {string | null}
@@ -57,7 +59,7 @@ export const getReleaseNotesLink = (version) => {
  */
 export const getCandidateChannelLink = (version) => {
   if (version === 'latest') {
-    return `${OCP_DOCS_BASE}/latest/html/updating_clusters/${CURRENT_UPDATE_CHANNELS_PAGE}`;
+    return LATEST_UPDATE_CHANNELS_LINK;
   }
 
   const parsed = parseReleaseVersion(version);

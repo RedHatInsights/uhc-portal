@@ -1,5 +1,5 @@
 import docLinks from '~/common/docLinks.mjs';
-import { getCandidateChannelLink } from '~/common/ocpDocLinks.mjs';
+import { getCandidateChannelLink, LATEST_UPDATE_CHANNELS_LINK } from '~/common/ocpDocLinks.mjs';
 
 describe('getCandidateChannelLink', () => {
   it('returns null for an unparsable version', () => {
@@ -43,7 +43,8 @@ describe('getCandidateChannelLink', () => {
     const latestUpdateChannelsLink =
       'https://docs.redhat.com/en/documentation/openshift_container_platform/latest/html/updating_clusters/understanding-openshift-updates-1#understanding-update-channels-releases';
 
-    expect(getCandidateChannelLink('latest')).toBe(latestUpdateChannelsLink);
-    expect(docLinks.OCP_UPDATE_CHANNELS).toBe(latestUpdateChannelsLink);
+    expect(LATEST_UPDATE_CHANNELS_LINK).toBe(latestUpdateChannelsLink);
+    expect(getCandidateChannelLink('latest')).toBe(LATEST_UPDATE_CHANNELS_LINK);
+    expect(docLinks.OCP_UPDATE_CHANNELS).toBe(LATEST_UPDATE_CHANNELS_LINK);
   });
 });

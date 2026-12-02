@@ -4,7 +4,7 @@
  */
 
 import { combineAndSortLinks } from './linkUtils.mjs';
-import { getCandidateChannelLink, getReleaseNotesLink } from './ocpDocLinks.mjs';
+import { getReleaseNotesLink, LATEST_UPDATE_CHANNELS_LINK } from './ocpDocLinks.mjs';
 
 const ROSA_CLASSIC_DOCS_BASE =
   'https://docs.redhat.com/en/documentation/red_hat_openshift_service_on_aws_classic_architecture/4/html';
@@ -221,7 +221,7 @@ const docLinks = {
   RH_DEVELOPER_SANDBOX: 'https://sandbox.redhat.com',
   US_SPENDING_SEARCH: 'https://www.usaspending.gov/search',
 
-  OCP_UPDATE_CHANNELS: getCandidateChannelLink('latest'),
+  OCP_UPDATE_CHANNELS: LATEST_UPDATE_CHANNELS_LINK,
 };
 
 // Versioned release-notes URLs are built per version at runtime. Include one
