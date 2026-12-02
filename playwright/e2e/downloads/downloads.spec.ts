@@ -89,7 +89,7 @@ test.describe.serial('Downloads page', { tag: ['@ci', '@smoke'] }, () => {
     await downloadsPage.filterByCategory('All categories');
     await downloadsPage.clickCollapseAll();
 
-    await page.getByTestId('os-dropdown-odo').selectOption('Linux');
+    await downloadsPage.selectMenuOption('os-dropdown-odo', 'Linux');
 
     await downloadsPage.enabledDropdownOptions('arch-dropdown-odo', [
       'x86_64',
@@ -103,21 +103,18 @@ test.describe.serial('Downloads page', { tag: ['@ci', '@smoke'] }, () => {
       getDownloadUrl('odo', 'linux'),
     );
 
-    await page.getByTestId('arch-dropdown-odo').selectOption('ppc64le');
+    await downloadsPage.selectMenuOption('arch-dropdown-odo', 'ppc64le');
 
     await expect(page.getByTestId('download-btn-odo')).toHaveAttribute(
       'href',
       getDownloadUrl('odo', 'linux', 'ppc'),
     );
 
-    // Only x86 available for Windows.
-    await page.getByTestId('os-dropdown-odo').selectOption('Windows');
-
-    await downloadsPage.enabledDropdownOptions('arch-dropdown-odo', ['x86_64']);
+    // Only x86 available for Windows; toggle is disabled when a single arch remains.
+    await downloadsPage.selectMenuOption('os-dropdown-odo', 'Windows');
 
     await expect(page.getByTestId('arch-dropdown-odo')).toBeDisabled();
-
-    await downloadsPage.allDropdownOptions('arch-dropdown-odo', ['Select architecture', 'x86_64']);
+    await expect(page.getByTestId('arch-dropdown-odo')).toHaveText('x86_64');
 
     await expect(page.getByTestId('download-btn-odo')).toHaveAttribute(
       'href',
@@ -133,11 +130,11 @@ test.describe.serial('Downloads page', { tag: ['@ci', '@smoke'] }, () => {
     await downloadsPage.filterByCategory('All categories');
     await downloadsPage.clickExpandAll();
 
-    await page.getByTestId('os-dropdown-helm').selectOption('Linux');
-    await page.getByTestId('arch-dropdown-helm').selectOption('s390x');
+    await downloadsPage.selectMenuOption('os-dropdown-helm', 'Linux');
+    await downloadsPage.selectMenuOption('arch-dropdown-helm', 's390x');
 
     // OpenShift Local
-    await page.getByTestId('os-dropdown-crc').selectOption('Windows');
+    await downloadsPage.selectMenuOption('os-dropdown-crc', 'Windows');
 
     await downloadsPage.filterByCategory('Tokens');
 
@@ -152,10 +149,10 @@ test.describe.serial('Downloads page', { tag: ['@ci', '@smoke'] }, () => {
     await expect(page.getByText(HELMRowTitle)).toBeVisible();
     await expect(page.getByText(OSLocalTitle)).toBeVisible();
 
-    await expect(page.getByTestId('os-dropdown-helm')).toHaveValue('linux');
-    await expect(page.getByTestId('arch-dropdown-helm')).toHaveValue('s390x');
+    await expect(page.getByTestId('os-dropdown-helm')).toHaveText('Linux');
+    await expect(page.getByTestId('arch-dropdown-helm')).toHaveText('s390x');
     // OpenShift Local
-    await expect(page.getByTestId('os-dropdown-crc')).toHaveValue('windows');
+    await expect(page.getByTestId('os-dropdown-crc')).toHaveText('Windows');
   });
 
   test('check the options under Tokens section', async ({ downloadsPage }) => {
