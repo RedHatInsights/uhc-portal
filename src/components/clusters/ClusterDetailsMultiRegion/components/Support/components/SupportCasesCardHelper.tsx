@@ -1,16 +1,32 @@
-import React from 'react';
-import dayjs from 'dayjs';
-
 import supportLinks from '~/common/supportLinks.mjs';
 import { isRestrictedEnv, SUPPORT_CASE_URL } from '~/restrictedEnv';
 
-import { SupportCase } from './model/SupportCase';
+const OCM_PRODUCT_NAME = 'Red Hat OpenShift Cluster Manager';
 
 const productMap: { [index: string]: string } = {
   OSD: 'OpenShift Dedicated',
   ROSA: 'Red Hat OpenShift Service on AWS',
+  'ROSA-HyperShift': 'Red Hat OpenShift Service on AWS',
   ARO: 'OpenShift Managed (Azure)',
   OCP: 'OpenShift Container Platform',
+};
+
+const getProductNamesForSupportCaseList = (product?: string): string[] => {
+  if (!product) {
+    return [];
+  }
+
+  const productName = productMap[product];
+  if (!productName) {
+    return [];
+  }
+
+  // Managed clusters often have cases filed under OCM as well as the cluster product.
+  if (product === 'ROSA' || product === 'ROSA-HyperShift' || product === 'OSD') {
+    return [productName, OCM_PRODUCT_NAME];
+  }
+
+  return [productName];
 };
 
 const getSupportCaseURL = (product?: string, version?: string, clusterUUID?: string) => {
@@ -25,37 +41,22 @@ const getSupportCaseURL = (product?: string, version?: string, clusterUUID?: str
   )}&version=${product !== 'OCP' ? encodeURIComponent(productName) : version}`;
 };
 
-const supportCaseRow = (supportCase: SupportCase) => {
-  const caseID = (
-    <a
-      href={`${supportLinks.SUPPORT_CASE_VIEW}/${supportCase.caseID}`}
-      target="_blank"
-      rel="noopener noreferrer"
-    >
-      {supportCase.caseID}
-    </a>
-  );
+const getViewSupportCasesURL = (product?: string) => {
+  if (isRestrictedEnv()) {
+    return SUPPORT_CASE_URL;
+  }
 
-  const lastModifiedDate = dayjs.utc(supportCase.lastModifiedDate).format('D MMM YYYY');
+  const productNames = getProductNamesForSupportCaseList(product);
+  if (productNames.length === 0) {
+    return `${supportLinks.SUPPORT_CASE_LIST}?searchType=basic`;
+  }
 
-  const lastModifiedBy = (
-    <>
-      {supportCase.lastModifiedBy}
-      <br />
-      {lastModifiedDate}
-    </>
-  );
-  return {
-    cells: [
-      caseID,
-      supportCase.summary,
-      supportCase.ownerID,
-      lastModifiedBy,
-      supportCase.severity,
-      supportCase.status,
-    ],
-    caseID: supportCase.caseID,
-  };
+  const productClauses = productNames
+    .map((productName) => `( productName: "${productName}" )`)
+    .join('  OR  ');
+  const query = `( ${productClauses} ) orderBy lastModifiedDate desc`;
+
+  return `${supportLinks.SUPPORT_CASE_LIST}?query=${encodeURIComponent(query)}&searchType=basic`;
 };
 
-export { getSupportCaseURL, supportCaseRow };
+export { getSupportCaseURL, getViewSupportCasesURL };

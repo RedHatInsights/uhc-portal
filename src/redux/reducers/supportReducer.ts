@@ -1,11 +1,9 @@
 import { produce } from 'immer';
 
-import { SupportCase } from '~/components/clusters/ClusterDetailsMultiRegion/components/Support/components/model/SupportCase';
 import {
   ADD_NOTIFICATION_CONTACT,
   DELETE_NOTIFICATION_CONTACT,
   GET_NOTIFICATION_CONTACTS,
-  GET_SUPPORT_CASES,
   NOTIFICATION_CONTACTS,
 } from '~/redux/constants/supportConstants';
 
@@ -30,14 +28,12 @@ type Contact = {
 };
 
 type NotificationContact = { subscriptionID?: string; contacts: Contact[]; clusterID?: string };
-type SupportCases = { cases: SupportCase[]; clusterID?: string; subscriptionID: string };
 type ContactResponse = { count?: number; errorMessage?: string };
 
 type SupportReducerState = {
   notificationContacts: PromiseReducerState<NotificationContact>;
   deleteContactResponse: PromiseReducerState<{ accountID: string }>;
   addContactResponse: PromiseReducerState<ContactResponse>;
-  supportCases: PromiseReducerState<SupportCases>;
 };
 
 const initialState: SupportReducerState = {
@@ -52,12 +48,6 @@ const initialState: SupportReducerState = {
   addContactResponse: {
     ...baseRequestState,
   },
-  supportCases: {
-    ...baseRequestState,
-    cases: [],
-    clusterID: '',
-    subscriptionID: '',
-  },
 };
 
 // eslint-disable-next-line default-param-last
@@ -66,7 +56,6 @@ const supportReducer = (state = initialState, action: PromiseActionType<SupportA
   produce(state, (draft) => {
     let data;
     let items;
-    let cases;
     // eslint-disable-next-line default-case
     switch (action.type) {
       // GET NOTIFICATION CONTACTS
@@ -152,34 +141,6 @@ const supportReducer = (state = initialState, action: PromiseActionType<SupportA
       case INVALIDATE_ACTION(ADD_NOTIFICATION_CONTACT):
         draft.addContactResponse = {
           ...baseRequestState,
-        };
-        break;
-      // GET SUPPORT CASES
-      case PENDING_ACTION(GET_SUPPORT_CASES):
-        draft.supportCases.pending = true;
-        break;
-      case FULFILLED_ACTION(GET_SUPPORT_CASES):
-        // TODO: not matching with SupportCasesCreatedResponse object
-        cases = (action.payload?.data as any)?.response?.docs || [];
-        draft.supportCases = {
-          ...baseRequestState,
-          fulfilled: true,
-          subscriptionID: action.meta?.subscriptionID,
-          cases: cases.map((supportCase: any) => ({
-            summary: supportCase.case_summary,
-            caseID: supportCase.case_number,
-            ownerID: supportCase.case_owner,
-            severity: supportCase.case_severity,
-            status: supportCase.case_status,
-            lastModifiedBy: supportCase.case_lastModifiedByName,
-            lastModifiedDate: supportCase.case_lastModifiedDate,
-          })),
-        };
-        break;
-      case REJECTED_ACTION(GET_SUPPORT_CASES):
-        draft.supportCases = {
-          ...initialState.supportCases,
-          ...getErrorState(action),
         };
         break;
 

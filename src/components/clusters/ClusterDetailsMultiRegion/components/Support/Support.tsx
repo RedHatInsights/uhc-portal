@@ -65,11 +65,7 @@ const Support = ({
         <Card className="ocm-c-support-support-cases__card">
           <CardTitle className="ocm-c-support-support-cases__card--header">Support cases</CardTitle>
           <CardBody className="ocm-c-support-support-cases__card--body">
-            <SupportCasesCard
-              subscriptionID={cluster.subscription.id}
-              isDisabled={isDisabled}
-              cluster={cluster}
-            />
+            <SupportCasesCard isDisabled={isDisabled} cluster={cluster} />
           </CardBody>
         </Card>
       ) : null}

@@ -95,11 +95,6 @@ const baseProps = {
   },
   clusterUUID: '1',
   product: 'OSD',
-  supportCases: {
-    cases: [],
-    pending: false,
-    subscriptionID: '1iGW3xYbKZAEdZLi207rcA1l0ob',
-  },
   deleteContactResponse: {},
   addContactResponse: {},
   getNotificationContacts: jest.fn(),
@@ -113,7 +108,6 @@ const baseProps = {
   closeModal: jest.fn(),
   clearAddNotificationContacts: jest.fn(),
   addNotificationContact: jest.fn(),
-  getSupportCases: jest.fn(),
   clusterCreator,
   version: 'openshift-v4.12.4',
 };
