@@ -41,7 +41,7 @@ const SupportCasesCard = ({ isDisabled = false, cluster }: SupportCasesCardProps
           rel="noopener noreferrer"
           data-testid="view-support-cases-btn"
         >
-          View support case
+          View support cases
         </Button>
       </FlexItem>
     </Flex>
