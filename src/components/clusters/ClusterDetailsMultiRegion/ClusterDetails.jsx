@@ -25,6 +25,8 @@ import { knownProducts, normalizedProducts } from '~/common/subscriptionTypes';
 import AIHostsClusterDetailTab from '~/components/AIComponents/AIHostsClusterDetailTab';
 import { AppPage } from '~/components/App/AppPage';
 import { modalActions } from '~/components/common/Modal/ModalActions';
+import { ModalProvider } from '~/components/common/Modal/ModalContext';
+import { useAnyModalOpen } from '~/components/common/Modal/useAnyModalOpen';
 import { useChromeDrawerPanel } from '~/hooks/useChromeDrawerPanel';
 import {
   refetchAccessProtection,
@@ -112,7 +114,7 @@ import { eventTypes } from './clusterDetailsHelper';
 
 const PAGE_TITLE = 'Red Hat OpenShift Cluster Manager';
 
-const ClusterDetails = (props) => {
+const ClusterDetailsContent = (props) => {
   const location = useLocation();
   const clusterListPath = useClusterListPath();
   const { toggleSubscriptionReleased } = props;
@@ -120,7 +122,7 @@ const ClusterDetails = (props) => {
   const monitoring = useGlobalState((state) => state.monitoring);
 
   const canHibernateCluster = useGlobalState((state) => userCanHibernateClustersSelector(state));
-  const anyModalOpen = useGlobalState((state) => !!state.modal.modalName);
+  const anyModalOpen = useAnyModalOpen();
   const userAccess = useGlobalState((state) => state.cost.userAccess);
 
   const { organization } = useGlobalState((state) => state.userProfile);
@@ -800,8 +802,16 @@ const ClusterDetails = (props) => {
   );
 };
 
-ClusterDetails.propTypes = {
+ClusterDetailsContent.propTypes = {
   toggleSubscriptionReleased: PropTypes.func.isRequired,
 };
+
+const ClusterDetails = (props) => (
+  <ModalProvider>
+    <ClusterDetailsContent {...props} />
+  </ModalProvider>
+);
+
+ClusterDetails.propTypes = ClusterDetailsContent.propTypes;
 
 export default ClusterDetails;
