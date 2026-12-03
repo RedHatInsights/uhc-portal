@@ -8,7 +8,7 @@
 #
 # Optional --with-firewall orchestrates create-wif-and-firewall-rules.sh after VPC/KMS
 # (keeps WIF/FW logic in a separate script). Infra --cleanup also deletes FW rules when
-# FIREWALL_RULES_NAME keys are present in playwright.env.json.
+# FIREWALL_RULES_NAME keys are present in playwright.env.json or --with-firewall is set.
 
 set -euo pipefail
 
@@ -1311,6 +1311,7 @@ run_wif_firewall_helper() {
 
 cleanup_infrastructure() {
   local targets="'${NON_PSC_VPC_NAME}'"
+  local firewall_cleanup_rc=0
   if [[ "${CREATE_PSC}" == "true" ]]; then
     targets="'${NON_PSC_VPC_NAME}' and PSC VPC '${PSC_VPC_NAME}'"
   fi
@@ -1318,8 +1319,12 @@ cleanup_infrastructure() {
   check_prereqs
 
   # Delete BYO firewall rules before tearing down VPCs they reference.
+  # Keep going when that delete fails so a missing OCM session cannot skip VPC teardown.
   if has_firewall_names_in_env || [[ "${WITH_FIREWALL}" == "true" ]]; then
-    run_wif_firewall_helper cleanup
+    run_wif_firewall_helper cleanup || firewall_cleanup_rc=$?
+    if [[ "${firewall_cleanup_rc}" -ne 0 ]]; then
+      print_warning "Firewall cleanup failed; continuing with VPC cleanup"
+    fi
   else
     print_status "No FIREWALL_RULES_NAME keys in playwright.env.json; skipping firewall cleanup"
   fi
@@ -1332,6 +1337,10 @@ cleanup_infrastructure() {
     "${NON_PSC_CONTROLPLANE_SUBNET}" "${NON_PSC_COMPUTE_SUBNET}" ""
 
   cleanup_playwright_env
+  if [[ "${firewall_cleanup_rc}" -ne 0 ]]; then
+    print_error "Firewall cleanup failed"
+    exit "${firewall_cleanup_rc}"
+  fi
   print_status "Cleanup completed"
 }
 
