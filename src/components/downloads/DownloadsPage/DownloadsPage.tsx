@@ -146,10 +146,7 @@ const DownloadsPage = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const setCategory = (
-    _event: React.FormEvent<HTMLSelectElement>,
-    selectedCategory: (typeof allCategories)[number]['key'],
-  ) => {
+  const setCategory = (selectedCategory: (typeof allCategories)[number]['key']) => {
     setSelectedCategory(selectedCategory);
     updateURL(selectedCategory, expanded);
   };
@@ -183,7 +180,7 @@ const DownloadsPage = () => {
     <AppPage title="Downloads | Red Hat OpenShift Cluster Manager">
       <PageHeader title="Downloads" subtitle="">
         <Split className="subheader">
-          <SplitItem>
+          <SplitItem className="downloads-category-dropdown">
             <DownloadsCategoryDropdown
               selectedCategory={selectedCategory}
               setCategory={setCategory}

@@ -32,7 +32,7 @@ describe('<Tokens />', () => {
     jest.clearAllMocks();
   });
 
-  mockRefreshToken();
+  mockRefreshToken().mockImplementation(() => Promise.resolve('mock-refresh-token'));
   const getOfflineTokenMock = jest.fn(() =>
     Promise.resolve({
       data: {
