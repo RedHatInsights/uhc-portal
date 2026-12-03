@@ -1,7 +1,9 @@
 import {
+  canSaveHcpComponentRouteValues,
   clearClearedConsoleHostname,
   getClearedConsoleHostname,
   getHostnameFromUrl,
+  isHostnameTlsPairConsistent,
   setClearedConsoleHostname,
   shouldShowConsoleUrlPendingAlert,
 } from './NetworkingHelpers';
@@ -108,5 +110,78 @@ describe('shouldShowConsoleUrlPendingAlert', () => {
 
   it('is hidden when Console hostname is empty and console URL is missing', () => {
     expect(shouldShowConsoleUrlPendingAlert('', undefined)).toBe(false);
+  });
+});
+
+describe('isHostnameTlsPairConsistent', () => {
+  it('is true when both hostname and TLS secret are empty', () => {
+    expect(isHostnameTlsPairConsistent('', '')).toBe(true);
+    expect(isHostnameTlsPairConsistent(undefined, undefined)).toBe(true);
+  });
+
+  it('is true when both hostname and TLS secret are set', () => {
+    expect(isHostnameTlsPairConsistent('console.example.com', 'console-tls')).toBe(true);
+  });
+
+  it('is false when only one of hostname or TLS secret is set', () => {
+    expect(isHostnameTlsPairConsistent('console.example.com', '')).toBe(false);
+    expect(isHostnameTlsPairConsistent('', 'console-tls')).toBe(false);
+  });
+});
+
+describe('canSaveHcpComponentRouteValues', () => {
+  it('allows save when both Console and Downloads pairs are empty', () => {
+    expect(
+      canSaveHcpComponentRouteValues({
+        consoleHostname: '',
+        consoleTlsSecretRef: '',
+        downloadsHostname: '',
+        downloadsTlsSecretRef: '',
+      }),
+    ).toBe(true);
+  });
+
+  it('allows save when both Console and Downloads pairs are complete and valid', () => {
+    expect(
+      canSaveHcpComponentRouteValues({
+        consoleHostname: 'console.example.com',
+        consoleTlsSecretRef: 'console-tls',
+        downloadsHostname: 'downloads.example.com',
+        downloadsTlsSecretRef: 'downloads-tls',
+      }),
+    ).toBe(true);
+  });
+
+  it('blocks save when a Console pair is incomplete', () => {
+    expect(
+      canSaveHcpComponentRouteValues({
+        consoleHostname: 'console.example.com',
+        consoleTlsSecretRef: '',
+        downloadsHostname: '',
+        downloadsTlsSecretRef: '',
+      }),
+    ).toBe(false);
+  });
+
+  it('blocks save when a Downloads pair is incomplete', () => {
+    expect(
+      canSaveHcpComponentRouteValues({
+        consoleHostname: '',
+        consoleTlsSecretRef: '',
+        downloadsHostname: 'downloads.example.com',
+        downloadsTlsSecretRef: '',
+      }),
+    ).toBe(false);
+  });
+
+  it('blocks save when a hostname is invalid', () => {
+    expect(
+      canSaveHcpComponentRouteValues({
+        consoleHostname: 'not a hostname',
+        consoleTlsSecretRef: 'console-tls',
+        downloadsHostname: '',
+        downloadsTlsSecretRef: '',
+      }),
+    ).toBe(false);
   });
 });

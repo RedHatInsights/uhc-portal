@@ -39,6 +39,25 @@ jest.mock(
           >
             Clear console hostname
           </button>
+          <button
+            type="button"
+            onClick={() => {
+              setFieldValue('consoleHostname', 'console.example.com');
+              setFieldValue('private_default_router', true);
+            }}
+          >
+            Set console hostname only
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setFieldValue('consoleHostname', 'console.example.com');
+              setFieldValue('consoleTlsSecretRef', 'console-tls');
+              setFieldValue('private_default_router', true);
+            }}
+          >
+            Set console hostname pair
+          </button>
         </>
       );
     },
@@ -202,6 +221,46 @@ describe('<EditApplicationIngressDialog />', () => {
       }),
       expect.any(Object),
     );
+  });
+
+  it('disables Save when only Console hostname is set without TLS secret', async () => {
+    const { user } = withState(defaultReduxState).render(
+      <EditApplicationIngressDialog {...defaultProps} isHypershiftCluster />,
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Set console hostname only' }));
+
+    expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
+  });
+
+  it('enables Save when Console hostname and TLS secret are both set', async () => {
+    const { user } = withState(defaultReduxState).render(
+      <EditApplicationIngressDialog {...defaultProps} isHypershiftCluster />,
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Set console hostname pair' }));
+
+    expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled();
+  });
+
+  it('enables Save when both Console hostname and TLS secret are cleared', async () => {
+    const { user } = withState(defaultReduxState).render(
+      <EditApplicationIngressDialog
+        {...defaultProps}
+        isHypershiftCluster
+        clusterRouters={{
+          default: {
+            ...defaultProps.clusterRouters.default,
+            consoleHostname: 'console.example.com',
+            consoleTlsSecretRef: 'console-tls',
+          },
+        }}
+      />,
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Clear console hostname' }));
+
+    expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled();
   });
 
   it('stashes the previous Console hostname when a clear save succeeds', async () => {

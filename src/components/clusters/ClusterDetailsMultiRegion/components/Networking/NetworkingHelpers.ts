@@ -1,3 +1,8 @@
+import {
+  MAX_OPENSHIFT_ROUTE_HOSTNAME_LENGTH,
+  validateTlsHostname,
+  validateTlsSecretName,
+} from '~/common/validators';
 import { isMajorMinorEqualOrGreater } from '~/common/versionHelpers';
 
 /* When changing, consider updating the COnfiguration and NetworkScreen components as well (they contain 4.13-specific logic */
@@ -8,6 +13,44 @@ export const canConfigureLoadBalancer = (
   clusterVersionRawId: string,
   isSTSEnabled: boolean,
 ): boolean => !isSTSEnabled || canConfigureDayTwoManagedIngress(clusterVersionRawId);
+
+type HcpComponentRouteValues = {
+  consoleHostname?: string;
+  consoleTlsSecretRef?: string;
+  downloadsHostname?: string;
+  downloadsTlsSecretRef?: string;
+};
+
+/** Hostname and TLS secret must both be set, or both empty (clear). */
+export const isHostnameTlsPairConsistent = (hostname?: string, tlsSecretRef?: string): boolean => {
+  const host = hostname?.trim() || '';
+  const tls = tlsSecretRef?.trim() || '';
+  return (!host && !tls) || (!!host && !!tls);
+};
+
+const isHostnameTlsPairValid = (hostname?: string, tlsSecretRef?: string): boolean => {
+  if (!isHostnameTlsPairConsistent(hostname, tlsSecretRef)) {
+    return false;
+  }
+  const host = hostname?.trim() || '';
+  const tls = tlsSecretRef?.trim() || '';
+  if (!host && !tls) {
+    return true;
+  }
+  const pairValues = {
+    clusterRoutesHostname: host,
+    clusterRoutesTlsSecretRef: tls,
+  };
+  return (
+    !validateTlsHostname(host, pairValues, MAX_OPENSHIFT_ROUTE_HOSTNAME_LENGTH) &&
+    !validateTlsSecretName(tls, pairValues)
+  );
+};
+
+/** True when Console/Downloads pairs are empty-or-complete and pass field validators. */
+export const canSaveHcpComponentRouteValues = (values: HcpComponentRouteValues): boolean =>
+  isHostnameTlsPairValid(values.consoleHostname, values.consoleTlsSecretRef) &&
+  isHostnameTlsPairValid(values.downloadsHostname, values.downloadsTlsSecretRef);
 
 /** Returns the hostname portion of a URL, or '' if missing/invalid. */
 export const getHostnameFromUrl = (url?: string): string => {
