@@ -32,13 +32,13 @@ describe('<SupportCasesCard />', () => {
       await checkAccessibility(container);
     });
 
-    it('shows open and view support case buttons', () => {
+    it('shows open and view support case links', () => {
       // Act
       render(<SupportCasesCard {...defaultProps} />);
 
       // Assert
-      expect(screen.getByTestId('support-case-btn')).toBeInTheDocument();
-      expect(screen.getByTestId('view-support-cases-btn')).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: 'Open support case' })).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: 'View support case' })).toBeInTheDocument();
       expect(screen.queryByTestId('support-cases-table')).not.toBeInTheDocument();
       expect(screen.queryByText('Support cases could not be loaded')).not.toBeInTheDocument();
     });

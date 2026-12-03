@@ -37,11 +37,11 @@ export class ClusterSupportPage extends BasePage {
   }
 
   openSupportCaseButton(): Locator {
-    return this.page.getByRole('button', { name: 'Open support case' });
+    return this.page.getByRole('link', { name: 'Open support case' });
   }
 
   viewSupportCaseButton(): Locator {
-    return this.page.getByTestId('view-support-cases-btn');
+    return this.page.getByRole('link', { name: 'View support case' });
   }
 
   usernameInput(): Locator {

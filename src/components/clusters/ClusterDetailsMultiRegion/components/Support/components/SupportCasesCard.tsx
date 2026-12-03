@@ -20,25 +20,29 @@ const SupportCasesCard = ({ isDisabled = false, cluster }: SupportCasesCardProps
     <Flex>
       {showOpenSupportCaseButton && (
         <FlexItem>
-          <a
+          <Button
+            component="a"
+            variant="secondary"
             href={getSupportCaseURL(product, cluster?.openshift_version, cluster?.external_id)}
             target="_blank"
             rel="noopener noreferrer"
             data-testid="support-case-btn"
           >
-            <Button variant="secondary">Open support case</Button>
-          </a>
+            Open support case
+          </Button>
         </FlexItem>
       )}
       <FlexItem>
-        <a
+        <Button
+          component="a"
+          variant="secondary"
           href={getViewSupportCasesURL(product)}
           target="_blank"
           rel="noopener noreferrer"
           data-testid="view-support-cases-btn"
         >
-          <Button variant="secondary">View Support Case</Button>
-        </a>
+          View support case
+        </Button>
       </FlexItem>
     </Flex>
   );

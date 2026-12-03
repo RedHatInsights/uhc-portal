@@ -70,6 +70,17 @@ describe('getViewSupportCasesURL', () => {
     );
   });
 
+  it('returns an OCP product-filtered list URL for assisted-install clusters', () => {
+    isRestrictedEnvMock.mockReturnValue(false);
+
+    const expectedQuery = encodeURIComponent(
+      '( ( productName: "OpenShift Container Platform" ) ) orderBy lastModifiedDate desc',
+    );
+    expect(getViewSupportCasesURL('OCP-AssistedInstall')).toBe(
+      `https://access.redhat.com/support/cases/#/case/list?query=${expectedQuery}&searchType=basic`,
+    );
+  });
+
   it('returns an unfiltered list URL when product is unknown', () => {
     isRestrictedEnvMock.mockReturnValue(false);
 

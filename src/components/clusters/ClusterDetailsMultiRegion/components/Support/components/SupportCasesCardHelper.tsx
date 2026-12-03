@@ -9,6 +9,7 @@ const productMap: { [index: string]: string } = {
   'ROSA-HyperShift': 'Red Hat OpenShift Service on AWS',
   ARO: 'OpenShift Managed (Azure)',
   OCP: 'OpenShift Container Platform',
+  'OCP-AssistedInstall': 'OpenShift Container Platform',
 };
 
 const getProductNamesForSupportCaseList = (product?: string): string[] => {
