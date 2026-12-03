@@ -5,9 +5,9 @@ import { Form, Grid, GridItem, Title } from '@patternfly/react-core';
 import { useFormState } from '~/components/clusters/wizards/hooks';
 import { FieldId } from '~/components/clusters/wizards/rosa/constants';
 
-import CIDRFields from './CIDRFields';
+import { CIDRFields } from './CIDRFields';
 
-function CIDRScreen() {
+const CIDRScreen = () => {
   const {
     values: {
       [FieldId.CloudProvider]: cloudProviderID,
@@ -46,6 +46,6 @@ function CIDRScreen() {
       </Grid>
     </Form>
   );
-}
+};
 
-export default CIDRScreen;
+export { CIDRScreen };
