@@ -1,4 +1,5 @@
-import getReleaseNotesLink from './getReleaseNotesLink';
+import { getLinks } from '~/common/docLinks.mjs';
+import { getReleaseNotesLink } from '~/common/ocpDocLinks.mjs';
 
 describe('getReleaseNotesLink', () => {
   it('returns null for an unparsable version', () => {
@@ -34,6 +35,14 @@ describe('getReleaseNotesLink', () => {
   it('builds a link for a 5.x version with a patch anchor', () => {
     expect(getReleaseNotesLink('5.0.3')).toBe(
       'https://docs.redhat.com/en/documentation/openshift_container_platform/5.0/html/release_notes/ocp-5-0-release-notes#ocp-5-0-3',
+    );
+  });
+
+  it('includes a representative release notes URL in the set check-links validates', async () => {
+    const links = await getLinks();
+
+    expect(links).toContain(
+      'https://docs.redhat.com/en/documentation/openshift_container_platform/4.16/html/release_notes/ocp-4-16-release-notes#ocp-4-16-12',
     );
   });
 });

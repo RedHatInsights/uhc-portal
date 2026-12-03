@@ -4,6 +4,7 @@
  */
 
 import { combineAndSortLinks } from './linkUtils.mjs';
+import { getReleaseNotesLink, LATEST_UPDATE_CHANNELS_LINK } from './ocpDocLinks.mjs';
 
 const ROSA_CLASSIC_DOCS_BASE =
   'https://docs.redhat.com/en/documentation/red_hat_openshift_service_on_aws_classic_architecture/4/html';
@@ -220,10 +221,14 @@ const docLinks = {
   RH_DEVELOPER_SANDBOX: 'https://sandbox.redhat.com',
   US_SPENDING_SEARCH: 'https://www.usaspending.gov/search',
 
-  OCP_UPDATE_CHANNELS: `${OCP_DOCS_BASE}/updating_clusters/understanding-openshift-updates-1#understanding-update-channels-releases`,
+  OCP_UPDATE_CHANNELS: LATEST_UPDATE_CHANNELS_LINK,
 };
 
-const getLinks = async () => combineAndSortLinks(Object.values(docLinks));
+// Versioned release-notes URLs are built per version at runtime. Include one
+// sample so check-links.mjs validates the shared helper, not only the "latest" channel URL.
+const representativeLinks = [getReleaseNotesLink('4.16.12')].filter((link) => link !== null);
+
+const getLinks = async () => combineAndSortLinks(Object.values(docLinks), representativeLinks);
 
 export { getLinks };
 export default docLinks;

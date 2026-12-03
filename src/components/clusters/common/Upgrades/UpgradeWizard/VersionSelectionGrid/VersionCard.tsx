@@ -1,5 +1,4 @@
 import React from 'react';
-import semver from 'semver';
 
 import {
   Button,
@@ -17,6 +16,8 @@ import {
 import { InfoCircleIcon } from '@patternfly/react-icons/dist/esm/icons/info-circle-icon';
 import { StarIcon } from '@patternfly/react-icons/dist/esm/icons/star-icon';
 
+import { getReleaseNotesLink } from '~/common/ocpDocLinks.mjs';
+
 import ExternalLink from '../../../../../common/ExternalLink';
 
 interface VersionCardProps {
@@ -29,25 +30,6 @@ interface VersionCardProps {
   isUnMetClusterAcknowledgements?: boolean;
   isPending?: boolean;
 }
-
-const getReleaseNotesLink = (version: string): React.ReactElement | null => {
-  const parsed = semver.parse(version);
-  if (!parsed) {
-    return null;
-  }
-
-  const { major, minor, patch } = parsed;
-  const hasPrerelease = semver.prerelease(version) !== null;
-  if (major !== 4 || hasPrerelease) {
-    return null;
-  }
-  const docURL = `https://docs.redhat.com/en/documentation/openshift_container_platform/${major}.${minor}/html/release_notes/ocp-${major}-${minor}-release-notes.html#ocp-${major}-${minor}-${patch}`;
-  return (
-    <ExternalLink href={docURL} className="pf-c-button pf-m-link card-footer-button">
-      View release notes
-    </ExternalLink>
-  );
-};
 
 const VersionAcknowledgementPopover = (version: string): React.ReactElement => (
   <Tooltip
@@ -66,47 +48,60 @@ const VersionCard = ({
   children,
   isUnMetClusterAcknowledgements,
   isPending = false,
-}: VersionCardProps) => (
-  <Card
-    className="version-card"
-    id={version}
-    tabIndex={0}
-    onKeyDown={onKeyDown}
-    onClick={onClick}
-    isCompact
-    isSelectable
-    isClickable
-    isSelected={isSelected}
-  >
-    <CardHeader
-      selectableActions={{
-        name: 'upgrade-version',
-        variant: 'single',
-        selectableActionAriaLabelledby: version,
-      }}
+}: VersionCardProps) => {
+  const releaseNotesHref = getReleaseNotesLink(version);
+
+  return (
+    <Card
+      className="version-card"
+      id={version}
+      tabIndex={0}
+      onKeyDown={onKeyDown}
+      onClick={onClick}
+      isCompact
+      isSelectable
+      isClickable
+      isSelected={isSelected}
     >
-      <CardTitle id={`card-title-${version}`}>
-        <Split>
-          <SplitItem>
-            {isPending && isSelected && <Spinner size="lg" />} {version}{' '}
-            {isUnMetClusterAcknowledgements && isSelected
-              ? VersionAcknowledgementPopover(version)
-              : null}
-          </SplitItem>
-          <SplitItem isFilled />
-          {isRecommended && (
+      <CardHeader
+        selectableActions={{
+          name: 'upgrade-version',
+          variant: 'single',
+          selectableActionAriaLabelledby: version,
+        }}
+      >
+        <CardTitle id={`card-title-${version}`}>
+          <Split>
             <SplitItem>
-              <Label color="blue" icon={<StarIcon />}>
-                Recommended
-              </Label>
+              {isPending && isSelected && <Spinner size="lg" />} {version}{' '}
+              {isUnMetClusterAcknowledgements && isSelected
+                ? VersionAcknowledgementPopover(version)
+                : null}
             </SplitItem>
-          )}
-        </Split>
-      </CardTitle>
-    </CardHeader>
-    {children && <CardBody>{children}</CardBody>}
-    <CardFooter>{getReleaseNotesLink(version)}</CardFooter>
-  </Card>
-);
+            <SplitItem isFilled />
+            {isRecommended && (
+              <SplitItem>
+                <Label color="blue" icon={<StarIcon />}>
+                  Recommended
+                </Label>
+              </SplitItem>
+            )}
+          </Split>
+        </CardTitle>
+      </CardHeader>
+      {children && <CardBody>{children}</CardBody>}
+      <CardFooter>
+        {releaseNotesHref ? (
+          <ExternalLink
+            href={releaseNotesHref}
+            className="pf-c-button pf-m-link card-footer-button"
+          >
+            View release notes
+          </ExternalLink>
+        ) : null}
+      </CardFooter>
+    </Card>
+  );
+};
 
 export default VersionCard;
