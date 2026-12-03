@@ -83,6 +83,18 @@ print_found() {
     printf "${BLUE}[FOUND]${NC} %s\n" "$(redact_sensitive "$1")"
 }
 
+# Copy src over dest then remove src. Prefer over mv: file bind mounts
+# (podman -v file:file) cannot be replaced with mv ("Device or resource busy").
+# On write failure keep src so the updated JSON is not lost and can be retried.
+replace_file_in_place() {
+    local src=$1
+    local dest=$2
+    if ! cat "${src}" > "${dest}"; then
+        return 1
+    fi
+    rm -f "${src}"
+}
+
 # SQS/EventBridge/S3 names must be lowercase alphanumeric + hyphen.
 sanitize_aws_name() {
     echo "$1" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9-]/-/g; s/--*/-/g; s/^-//; s/-$//'
@@ -1456,14 +1468,12 @@ output_summary() {
              | if $cw_role_arn != "" then .QE_LOG_FORWARDING_CLOUDWATCH_ROLE_ARN = $cw_role_arn else . end
              | if $autonode_role_arn != "" then .QE_AUTONODE_ROLE_ARN = $autonode_role_arn else . end
              | if $autonode_role_arn_secondary != "" then .QE_AUTONODE_ROLE_ARN_SECONDARY = $autonode_role_arn_secondary else . end' \
-            "$PLAYWRIGHT_ENV_FILE" > "${PLAYWRIGHT_ENV_FILE}.tmp" && mv "${PLAYWRIGHT_ENV_FILE}.tmp" "$PLAYWRIGHT_ENV_FILE"
-        
-        if [[ $? -eq 0 ]]; then
-            print_status "Successfully updated $PLAYWRIGHT_ENV_FILE"
-        else
+            "$PLAYWRIGHT_ENV_FILE" > "${PLAYWRIGHT_ENV_FILE}.tmp"
+        if ! replace_file_in_place "${PLAYWRIGHT_ENV_FILE}.tmp" "$PLAYWRIGHT_ENV_FILE"; then
             print_error "Failed to update $PLAYWRIGHT_ENV_FILE"
             exit 1
         fi
+        print_status "Successfully updated $PLAYWRIGHT_ENV_FILE"
         
     else
         print_status "Creating new playwright.env.json file..."
@@ -1914,8 +1924,11 @@ cleanup_playwright_config() {
                 jq_filter="$jq_filter | del(.QE_AUTONODE_ROLE_ARN) | del(.QE_AUTONODE_ROLE_ARN_SECONDARY)"
             fi
             jq --arg region "$REGION" "$jq_filter" \
-                "$PLAYWRIGHT_ENV_FILE" > "${PLAYWRIGHT_ENV_FILE}.tmp" && mv "${PLAYWRIGHT_ENV_FILE}.tmp" "$PLAYWRIGHT_ENV_FILE"
-            
+                "$PLAYWRIGHT_ENV_FILE" > "${PLAYWRIGHT_ENV_FILE}.tmp"
+            if ! replace_file_in_place "${PLAYWRIGHT_ENV_FILE}.tmp" "$PLAYWRIGHT_ENV_FILE"; then
+                print_error "Failed to update $PLAYWRIGHT_ENV_FILE"
+                exit 1
+            fi
             # If QE_INFRA_REGIONS is now empty, you might want to keep the structure or remove it entirely
             # This keeps the empty object for now
             print_status "Configuration cleaned up in $PLAYWRIGHT_ENV_FILE"

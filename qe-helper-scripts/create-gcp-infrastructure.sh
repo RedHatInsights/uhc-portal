@@ -758,8 +758,10 @@ Use for:
 EOF
 }
 
-# Replace dest with the command's stdout only when the command succeeds.
-# A failure removes dest.tmp and returns non-zero; dest is left unchanged.
+# Write command stdout to dest via a temp file. On failure, leave dest unchanged.
+# Use cat (not mv): file bind mounts cannot be replaced with mv
+# ("Device or resource busy").
+# If cat to dest fails, keep tmp so the updated JSON is not lost and can be retried.
 replace_file_from_stdout() {
   local dest=$1
   shift
@@ -768,11 +770,10 @@ replace_file_from_stdout() {
     rm -f "${tmp}"
     return 1
   fi
-  if ! mv "${tmp}" "${dest}"; then
-    rm -f "${tmp}"
+  if ! cat "${tmp}" > "${dest}"; then
     return 1
   fi
-  return 0
+  rm -f "${tmp}"
 }
 
 merge_playwright_env_json() {
