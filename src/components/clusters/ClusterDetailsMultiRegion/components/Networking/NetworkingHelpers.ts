@@ -117,19 +117,16 @@ export const shouldShowConsoleUrlPendingAlert = (
   const consoleUrlHostname = getHostnameFromUrl(consoleUrl).toLowerCase();
   const previous = previousClearedHostname?.trim().toLowerCase() || '';
 
-  if (previous) {
-    if (!consoleUrlHostname) {
-      return false;
-    }
-    return consoleUrlHostname === previous;
-  }
-
   if (configuredHostname) {
     return configuredHostname !== consoleUrlHostname;
   }
 
   if (!consoleUrlHostname) {
     return false;
+  }
+
+  if (previous) {
+    return consoleUrlHostname === previous;
   }
 
   // Fallback when clear wasn't done in this UI session.

@@ -68,10 +68,10 @@ describe('shouldShowConsoleUrlPendingAlert', () => {
     ).toBe(true);
   });
 
-  it('is shown after clear even when ingress still briefly reports the previous hostname', () => {
+  it('prefers configured hostname over a leftover cleared-hostname stash', () => {
     expect(
       shouldShowConsoleUrlPendingAlert(
-        'console-openshift-console.example.com',
+        'console.new.example.com',
         'https://console-openshift-console.example.com',
         'console-openshift-console.example.com',
       ),
