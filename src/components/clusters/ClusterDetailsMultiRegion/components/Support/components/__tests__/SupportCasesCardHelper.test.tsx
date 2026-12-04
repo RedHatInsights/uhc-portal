@@ -1,9 +1,6 @@
-import React from 'react';
-import dayjs from 'dayjs';
-
 import { isRestrictedEnv } from '~/restrictedEnv';
 
-import { getSupportCaseURL, supportCaseRow } from '../SupportCasesCardHelper';
+import { getSupportCaseURL, getViewSupportCasesURL } from '../SupportCasesCardHelper';
 
 jest.mock('~/restrictedEnv', () => ({
   isRestrictedEnv: jest.fn(),
@@ -39,79 +36,83 @@ describe('getSupportCaseURL', () => {
   });
 });
 
-describe('supportCaseRow', () => {
-  it('returns correct row object for a support case', () => {
-    const supportCase = {
-      caseID: '123456',
-      summary: 'Test summary',
-      ownerID: 'owner123',
-      lastModifiedDate: '2023-03-28T12:00:00Z',
-      lastModifiedBy: 'User123',
-      severity: 'High',
-      status: 'Open',
-    };
-    const expectedRow = {
-      cells: [
-        <a
-          href="https://access.redhat.com/support/cases/#/case/123456"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          123456
-        </a>,
-        'Test summary',
-        'owner123',
-        <>
-          User123
-          <br />
-          {dayjs.utc('2023-03-28T12:00:00Z').format('D MMM YYYY')}
-        </>,
-        'High',
-        'Open',
-      ],
-      caseID: '123456',
-    };
-    expect(supportCaseRow(supportCase)).toEqual(expectedRow);
+describe('getViewSupportCasesURL', () => {
+  it('returns a ROSA product-filtered list URL including OCM', () => {
+    isRestrictedEnvMock.mockReturnValue(false);
+
+    const expectedQuery = encodeURIComponent(
+      '( ( productName: "Red Hat OpenShift Service on AWS" )  OR  ( productName: "Red Hat OpenShift Cluster Manager" ) ) orderBy lastModifiedDate desc',
+    );
+    expect(getViewSupportCasesURL('ROSA')).toBe(
+      `https://access.redhat.com/support/cases/#/case/list?query=${expectedQuery}&searchType=basic`,
+    );
   });
 
-  it('formats last modified by and date correctly when last modified date is provided', () => {
-    const supportCase = {
-      caseID: '789',
-      summary: 'Another test summary',
-      ownerID: 'owner789',
-      lastModifiedDate: '2022-01-15T08:30:00Z',
-      lastModifiedBy: 'User789',
-      severity: 'Medium',
-      status: 'Closed',
-    };
-    const expectedLastModifiedByAndDate = (
-      <>
-        User789
-        <br />
-        {dayjs.utc('2022-01-15T08:30:00Z').format('D MMM YYYY')}
-      </>
+  it('returns a ROSA Hosted product-filtered list URL including classic ROSA, HCP, and OCM', () => {
+    isRestrictedEnvMock.mockReturnValue(false);
+
+    const expectedQuery = encodeURIComponent(
+      '( ( productName: "Red Hat OpenShift Service on AWS" )  OR  ( productName: "Red Hat OpenShift Service on AWS Hosted Control Planes" )  OR  ( productName: "Red Hat OpenShift Cluster Manager" ) ) orderBy lastModifiedDate desc',
     );
-    const row = supportCaseRow(supportCase);
-    expect(row.cells[3]).toEqual(expectedLastModifiedByAndDate);
+    expect(getViewSupportCasesURL('ROSA-HyperShift')).toBe(
+      `https://access.redhat.com/support/cases/#/case/list?query=${expectedQuery}&searchType=basic`,
+    );
   });
 
-  it('formats last modified by and date correctly when last modified date is not provided', () => {
-    const supportCase = {
-      caseID: '555',
-      summary: 'No last modified date',
-      ownerID: 'owner555',
-      lastModifiedBy: 'User555',
-      severity: 'Low',
-      status: 'Open',
-    };
-    const expectedLastModifiedByAndDate = (
-      <>
-        User555
-        <br />
-        {dayjs.utc(undefined).format('D MMM YYYY')}
-      </>
+  it('returns an ARO product-filtered list URL including both ARO product names', () => {
+    isRestrictedEnvMock.mockReturnValue(false);
+
+    const expectedQuery = encodeURIComponent(
+      '( ( productName: "Azure Red Hat OpenShift" )  OR  ( productName: "OpenShift Managed (Azure)" ) ) orderBy lastModifiedDate desc',
     );
-    const row = supportCaseRow(supportCase);
-    expect(row.cells[3]).toEqual(expectedLastModifiedByAndDate);
+    expect(getViewSupportCasesURL('ARO')).toBe(
+      `https://access.redhat.com/support/cases/#/case/list?query=${expectedQuery}&searchType=basic`,
+    );
+  });
+
+  it('returns an OSD product-filtered list URL including OCM', () => {
+    isRestrictedEnvMock.mockReturnValue(false);
+
+    const expectedQuery = encodeURIComponent(
+      '( ( productName: "OpenShift Dedicated" )  OR  ( productName: "Red Hat OpenShift Cluster Manager" ) ) orderBy lastModifiedDate desc',
+    );
+    expect(getViewSupportCasesURL('OSD')).toBe(
+      `https://access.redhat.com/support/cases/#/case/list?query=${expectedQuery}&searchType=basic`,
+    );
+  });
+
+  it('returns an OCP product-filtered list URL without OCM', () => {
+    isRestrictedEnvMock.mockReturnValue(false);
+
+    const expectedQuery = encodeURIComponent(
+      '( ( productName: "OpenShift Container Platform" ) ) orderBy lastModifiedDate desc',
+    );
+    expect(getViewSupportCasesURL('OCP')).toBe(
+      `https://access.redhat.com/support/cases/#/case/list?query=${expectedQuery}&searchType=basic`,
+    );
+  });
+
+  it('returns an OCP product-filtered list URL for assisted-install clusters', () => {
+    isRestrictedEnvMock.mockReturnValue(false);
+
+    const expectedQuery = encodeURIComponent(
+      '( ( productName: "OpenShift Container Platform" ) ) orderBy lastModifiedDate desc',
+    );
+    expect(getViewSupportCasesURL('OCP-AssistedInstall')).toBe(
+      `https://access.redhat.com/support/cases/#/case/list?query=${expectedQuery}&searchType=basic`,
+    );
+  });
+
+  it('returns an unfiltered list URL when product is unknown', () => {
+    isRestrictedEnvMock.mockReturnValue(false);
+
+    expect(getViewSupportCasesURL('whatever')).toBe(
+      'https://access.redhat.com/support/cases/#/case/list?searchType=basic',
+    );
+  });
+
+  it('returns SUPPORT_CASE_URL for restricted environment', () => {
+    isRestrictedEnvMock.mockReturnValue(true);
+    expect(getViewSupportCasesURL('ROSA')).toBe('SUPPORT_CASE_URL_VALUE');
   });
 });

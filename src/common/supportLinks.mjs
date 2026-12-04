@@ -19,6 +19,7 @@ const supportLinks = {
   SUPPORT_CASE_NEW: `${SUPPORT_URL}cases/#/case/new`,
   SUPPORT_CASE_NEW_WITH_ISSUE: `${SUPPORT_URL}cases/#/case/new/open-case/describe-issue`,
   SUPPORT_CASE_VIEW: `${SUPPORT_URL}cases/#/case`,
+  SUPPORT_CASE_LIST: `${SUPPORT_URL}cases/#/case/list`,
   SUPPORT_HOME: SUPPORT_URL,
 
   // Knowledge Base Articles

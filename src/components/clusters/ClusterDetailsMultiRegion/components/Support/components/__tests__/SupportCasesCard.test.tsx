@@ -1,23 +1,10 @@
 import * as React from 'react';
 
 import { defaultClusterFromSubscription } from '~/components/clusters/common/__tests__/defaultClusterFromSubscription.fixtures';
-import { useFetchSupportCases } from '~/queries/ClusterDetailsQueries/ClusterSupportTab/useFetchSupportCases';
 import { isRestrictedEnv } from '~/restrictedEnv';
 import { checkAccessibility, render, screen } from '~/testUtils';
 
 import SupportCasesCard from '../SupportCasesCard';
-
-jest.mock('~/queries/ClusterDetailsQueries/ClusterSupportTab/useFetchSupportCases', () => ({
-  useFetchSupportCases: jest.fn(),
-}));
-
-jest.mock('react-redux', () => {
-  const config = {
-    __esModule: true,
-    ...jest.requireActual('react-redux'),
-  };
-  return config;
-});
 
 jest.mock('~/restrictedEnv', () => ({
   isRestrictedEnv: jest.fn(),
@@ -25,32 +12,19 @@ jest.mock('~/restrictedEnv', () => ({
 }));
 
 const isRestrictedEnvMock = isRestrictedEnv as jest.Mock;
-const mockedUseFetchSupportCases = useFetchSupportCases as jest.Mock;
 
 describe('<SupportCasesCard />', () => {
   const defaultProps = {
     cluster: defaultClusterFromSubscription,
-    subscriptionID: '1iGW3xYbKZAEdZLi207rcA1l0ob',
   };
+
   describe('in default environment', () => {
     beforeEach(() => {
       jest.clearAllMocks();
       isRestrictedEnvMock.mockReturnValue(false);
-
-      mockedUseFetchSupportCases.mockReturnValue({
-        supportCases: {
-          cases: [],
-          pending: false,
-          subscriptionID: '1iGW3xYbKZAEdZLi207rcA1l0ob',
-        },
-        isLoading: false,
-        isError: false,
-        error: null,
-        refetch: jest.fn(),
-      });
     });
 
-    it('is accessible. Emtpy cluster', async () => {
+    it('is accessible', async () => {
       // Act
       const { container } = render(<SupportCasesCard {...defaultProps} />);
 
@@ -58,17 +32,18 @@ describe('<SupportCasesCard />', () => {
       await checkAccessibility(container);
     });
 
-    it('shows support cases table', () => {
+    it('shows open and view support cases links', () => {
       // Act
       render(<SupportCasesCard {...defaultProps} />);
 
       // Assert
-      expect(screen.getByTestId('support-cases-table')).toBeInTheDocument();
-      expect(useFetchSupportCases).toHaveBeenCalledTimes(1);
-      expect(useFetchSupportCases).toHaveBeenCalledWith('1iGW3xYbKZAEdZLi207rcA1l0ob', false);
+      expect(screen.getByRole('link', { name: 'Open support case' })).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: 'View support cases' })).toBeInTheDocument();
+      expect(screen.queryByTestId('support-cases-table')).not.toBeInTheDocument();
+      expect(screen.queryByText('Support cases could not be loaded')).not.toBeInTheDocument();
     });
 
-    it('Support case btn links to Red Hat', () => {
+    it('links open support case button to Red Hat Customer Portal', () => {
       // Act
       render(<SupportCasesCard {...defaultProps} />);
 
@@ -78,130 +53,69 @@ describe('<SupportCasesCard />', () => {
         expect.stringMatching(/access.redhat.com/),
       );
     });
-  });
 
-  describe('while the support cases request is loading', () => {
-    beforeEach(() => {
-      jest.clearAllMocks();
-      isRestrictedEnvMock.mockReturnValue(false);
-
-      mockedUseFetchSupportCases.mockReturnValue({
-        supportCases: {
-          cases: [],
-          pending: true,
-          subscriptionID: '1iGW3xYbKZAEdZLi207rcA1l0ob',
-        },
-        isLoading: true,
-        isError: false,
-        error: null,
-        refetch: jest.fn(),
-      });
-    });
-
-    it('is accessible', async () => {
-      // Act
-      const { container } = render(<SupportCasesCard {...defaultProps} />);
-
-      // Assert
-      await checkAccessibility(container);
-    });
-
-    it('shows a loading spinner instead of the table, the error state, or the empty state', () => {
+    it('links view support cases button to the Customer Portal case list', () => {
       // Act
       render(<SupportCasesCard {...defaultProps} />);
 
       // Assert
-      expect(
-        screen.getByRole('progressbar', { name: 'Loading support cases' }),
-      ).toBeInTheDocument();
-      expect(screen.queryByTestId('support-cases-table')).not.toBeInTheDocument();
-      expect(screen.queryByText('Support cases could not be loaded')).not.toBeInTheDocument();
-      expect(screen.queryByText('You have no open support cases')).not.toBeInTheDocument();
-    });
-  });
-
-  describe('when the support cases request fails', () => {
-    const refetch = jest.fn();
-
-    beforeEach(() => {
-      jest.clearAllMocks();
-      isRestrictedEnvMock.mockReturnValue(false);
-
-      mockedUseFetchSupportCases.mockReturnValue({
-        supportCases: {
-          cases: [],
-          pending: false,
-          subscriptionID: '1iGW3xYbKZAEdZLi207rcA1l0ob',
-        },
-        isLoading: false,
-        isError: true,
-        error: new Error('Internal Server Error'),
-        refetch,
-      });
+      expect(screen.getByTestId('view-support-cases-btn')).toHaveAttribute(
+        'href',
+        expect.stringMatching(/access.redhat.com\/support\/cases\/#\/case\/list/),
+      );
     });
 
-    it('is accessible', async () => {
-      // Act
-      const { container } = render(<SupportCasesCard {...defaultProps} />);
-
-      // Assert
-      await checkAccessibility(container);
-    });
-
-    it('shows an error empty state instead of the support cases table', () => {
-      // Act
-      render(<SupportCasesCard {...defaultProps} />);
-
-      // Assert
-      expect(screen.getByText('Support cases could not be loaded')).toBeInTheDocument();
-      expect(screen.queryByTestId('support-cases-table')).not.toBeInTheDocument();
-      expect(screen.queryByText('You have no open support cases')).not.toBeInTheDocument();
-    });
-
-    it('still shows the "Open support case" button above the error state', () => {
-      // Act
-      render(<SupportCasesCard {...defaultProps} />);
-
-      // Assert
-      expect(screen.getByTestId('support-case-btn')).toBeInTheDocument();
-    });
-
-    it('calls refetch when the retry button is clicked', async () => {
+    it('uses plan.id so ROSA HCP clusters include the Hosted Control Planes product filter', () => {
       // Arrange
-      const { user } = render(<SupportCasesCard {...defaultProps} />);
-      expect(refetch).not.toHaveBeenCalled();
+      const hcpCluster = {
+        ...defaultClusterFromSubscription,
+        subscription: {
+          ...defaultClusterFromSubscription.subscription,
+          plan: {
+            id: 'ROSA-HyperShift',
+            type: 'ROSA',
+          },
+        },
+      };
 
       // Act
-      await user.click(screen.getByRole('button', { name: 'Retry' }));
+      render(<SupportCasesCard cluster={hcpCluster as typeof defaultClusterFromSubscription} />);
 
       // Assert
-      expect(refetch).toHaveBeenCalledTimes(1);
+      const href = screen.getByTestId('view-support-cases-btn').getAttribute('href') || '';
+      expect(decodeURIComponent(href)).toContain(
+        'Red Hat OpenShift Service on AWS Hosted Control Planes',
+      );
+      expect(decodeURIComponent(href)).toContain('Red Hat OpenShift Service on AWS');
+      expect(decodeURIComponent(href)).toContain('Red Hat OpenShift Cluster Manager');
+    });
+
+    it('hides open support case button when disabled', () => {
+      // Act
+      render(<SupportCasesCard {...defaultProps} isDisabled />);
+
+      // Assert
+      expect(screen.queryByTestId('support-case-btn')).not.toBeInTheDocument();
+      expect(screen.getByTestId('view-support-cases-btn')).toBeInTheDocument();
     });
   });
 
   describe('in Restricted env', () => {
-    beforeAll(() => {
+    beforeEach(() => {
       jest.clearAllMocks();
       isRestrictedEnvMock.mockReturnValue(true);
     });
 
-    it('does not show support cases table', () => {
-      // Act
-      render(<SupportCasesCard {...defaultProps} />);
-
-      // Assert
-      expect(screen.queryByTestId('support-cases-table')).not.toBeInTheDocument();
-
-      // The hook function will be called anyway, but it will not make API call
-      expect(mockedUseFetchSupportCases).toHaveBeenCalledWith('1iGW3xYbKZAEdZLi207rcA1l0ob', true);
-    });
-
-    it('Support case btn links to FedRAMP SNOW instance', () => {
+    it('links both buttons to the FedRAMP SNOW instance', () => {
       // Act
       render(<SupportCasesCard {...defaultProps} />);
 
       // Assert
       expect(screen.getByTestId('support-case-btn')).toHaveAttribute(
+        'href',
+        'SUPPORT_CASE_URL_VALUE',
+      );
+      expect(screen.getByTestId('view-support-cases-btn')).toHaveAttribute(
         'href',
         'SUPPORT_CASE_URL_VALUE',
       );
