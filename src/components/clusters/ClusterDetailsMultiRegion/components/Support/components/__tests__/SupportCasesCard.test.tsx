@@ -65,6 +65,31 @@ describe('<SupportCasesCard />', () => {
       );
     });
 
+    it('uses plan.id so ROSA HCP clusters include the Hosted Control Planes product filter', () => {
+      // Arrange
+      const hcpCluster = {
+        ...defaultClusterFromSubscription,
+        subscription: {
+          ...defaultClusterFromSubscription.subscription,
+          plan: {
+            id: 'ROSA-HyperShift',
+            type: 'ROSA',
+          },
+        },
+      };
+
+      // Act
+      render(<SupportCasesCard cluster={hcpCluster as typeof defaultClusterFromSubscription} />);
+
+      // Assert
+      const href = screen.getByTestId('view-support-cases-btn').getAttribute('href') || '';
+      expect(decodeURIComponent(href)).toContain(
+        'Red Hat OpenShift Service on AWS Hosted Control Planes',
+      );
+      expect(decodeURIComponent(href)).toContain('Red Hat OpenShift Service on AWS');
+      expect(decodeURIComponent(href)).toContain('Red Hat OpenShift Cluster Manager');
+    });
+
     it('hides open support case button when disabled', () => {
       // Act
       render(<SupportCasesCard {...defaultProps} isDisabled />);

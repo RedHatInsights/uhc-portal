@@ -48,6 +48,28 @@ describe('getViewSupportCasesURL', () => {
     );
   });
 
+  it('returns a ROSA Hosted product-filtered list URL including classic ROSA, HCP, and OCM', () => {
+    isRestrictedEnvMock.mockReturnValue(false);
+
+    const expectedQuery = encodeURIComponent(
+      '( ( productName: "Red Hat OpenShift Service on AWS" )  OR  ( productName: "Red Hat OpenShift Service on AWS Hosted Control Planes" )  OR  ( productName: "Red Hat OpenShift Cluster Manager" ) ) orderBy lastModifiedDate desc',
+    );
+    expect(getViewSupportCasesURL('ROSA-HyperShift')).toBe(
+      `https://access.redhat.com/support/cases/#/case/list?query=${expectedQuery}&searchType=basic`,
+    );
+  });
+
+  it('returns an ARO product-filtered list URL including both ARO product names', () => {
+    isRestrictedEnvMock.mockReturnValue(false);
+
+    const expectedQuery = encodeURIComponent(
+      '( ( productName: "Azure Red Hat OpenShift" )  OR  ( productName: "OpenShift Managed (Azure)" ) ) orderBy lastModifiedDate desc',
+    );
+    expect(getViewSupportCasesURL('ARO')).toBe(
+      `https://access.redhat.com/support/cases/#/case/list?query=${expectedQuery}&searchType=basic`,
+    );
+  });
+
   it('returns an OSD product-filtered list URL including OCM', () => {
     isRestrictedEnvMock.mockReturnValue(false);
 
