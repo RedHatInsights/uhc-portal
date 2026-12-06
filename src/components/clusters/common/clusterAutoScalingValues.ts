@@ -11,7 +11,15 @@ const MAX_MEMORY_DEFAULT = MAX_NODES_DEFAULT * 64 * 20;
 
 export type ClusterAutoScalingForm = Omit<
   Required<ClusterAutoscaler>,
-  'id' | 'kind' | 'href' | 'balancing_ignored_labels' | 'resource_limits'
+  | 'id'
+  | 'kind'
+  | 'href'
+  | 'balancing_ignored_labels'
+  | 'resource_limits'
+  | 'expanders'
+  | 'kube_client_qps'
+  | 'kube_client_burst'
+  | 'max_free_difference_ratio'
 > & {
   balancing_ignored_labels: string;
   resource_limits: Omit<Required<AutoscalerResourceLimits>, 'gpus'> & {
