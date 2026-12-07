@@ -127,6 +127,13 @@ describe('isHostnameTlsPairConsistent', () => {
     expect(isHostnameTlsPairConsistent('console.example.com', '')).toBe(false);
     expect(isHostnameTlsPairConsistent('', 'console-tls')).toBe(false);
   });
+
+  it('is false when either field is whitespace-only', () => {
+    expect(isHostnameTlsPairConsistent(' ', '')).toBe(false);
+    expect(isHostnameTlsPairConsistent('', ' ')).toBe(false);
+    expect(isHostnameTlsPairConsistent(' ', ' ')).toBe(false);
+    expect(isHostnameTlsPairConsistent('console.example.com', ' ')).toBe(false);
+  });
 });
 
 describe('canSaveHcpComponentRouteValues', () => {
@@ -156,6 +163,17 @@ describe('canSaveHcpComponentRouteValues', () => {
     expect(
       canSaveHcpComponentRouteValues({
         consoleHostname: 'console.example.com',
+        consoleTlsSecretRef: '',
+        downloadsHostname: '',
+        downloadsTlsSecretRef: '',
+      }),
+    ).toBe(false);
+  });
+
+  it('blocks save when Console hostname is whitespace-only', () => {
+    expect(
+      canSaveHcpComponentRouteValues({
+        consoleHostname: ' ',
         consoleTlsSecretRef: '',
         downloadsHostname: '',
         downloadsTlsSecretRef: '',

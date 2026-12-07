@@ -23,8 +23,16 @@ type HcpComponentRouteValues = {
 
 /** Hostname and TLS secret must both be set, or both empty (clear). */
 export const isHostnameTlsPairConsistent = (hostname?: string, tlsSecretRef?: string): boolean => {
-  const host = hostname?.trim() || '';
-  const tls = tlsSecretRef?.trim() || '';
+  const hostRaw = hostname ?? '';
+  const tlsRaw = tlsSecretRef ?? '';
+  const host = hostRaw.trim();
+  const tls = tlsRaw.trim();
+
+  // Whitespace-only is neither a real value nor a clear.
+  if ((!!hostRaw && !host) || (!!tlsRaw && !tls)) {
+    return false;
+  }
+
   return (!host && !tls) || (!!host && !!tls);
 };
 
