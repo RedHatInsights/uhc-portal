@@ -41,7 +41,7 @@ describe('getViewSupportCasesURL', () => {
     isRestrictedEnvMock.mockReturnValue(false);
 
     const expectedQuery = encodeURIComponent(
-      '( ( productName: "Red Hat OpenShift Service on AWS" )  OR  ( productName: "Red Hat OpenShift Cluster Manager" ) ) orderBy lastModifiedDate desc',
+      '( ( productName: "Red Hat OpenShift Service on AWS" ) OR ( productName: "Red Hat OpenShift Cluster Manager" ) ) orderBy lastModifiedDate desc',
     );
     expect(getViewSupportCasesURL('ROSA')).toBe(
       `https://access.redhat.com/support/cases/#/case/list?query=${expectedQuery}&searchType=basic`,
@@ -52,18 +52,18 @@ describe('getViewSupportCasesURL', () => {
     isRestrictedEnvMock.mockReturnValue(false);
 
     const expectedQuery = encodeURIComponent(
-      '( ( productName: "Red Hat OpenShift Service on AWS" )  OR  ( productName: "Red Hat OpenShift Service on AWS Hosted Control Planes" )  OR  ( productName: "Red Hat OpenShift Cluster Manager" ) ) orderBy lastModifiedDate desc',
+      '( ( productName: "Red Hat OpenShift Service on AWS" ) OR ( productName: "Red Hat OpenShift Service on AWS Hosted Control Planes" ) OR ( productName: "Red Hat OpenShift Cluster Manager" ) ) orderBy lastModifiedDate desc',
     );
     expect(getViewSupportCasesURL('ROSA-HyperShift')).toBe(
       `https://access.redhat.com/support/cases/#/case/list?query=${expectedQuery}&searchType=basic`,
     );
   });
 
-  it('returns an ARO product-filtered list URL including both ARO product names', () => {
+  it('returns an ARO product-filtered list URL', () => {
     isRestrictedEnvMock.mockReturnValue(false);
 
     const expectedQuery = encodeURIComponent(
-      '( ( productName: "Azure Red Hat OpenShift" )  OR  ( productName: "OpenShift Managed (Azure)" ) ) orderBy lastModifiedDate desc',
+      '( ( productName: "Azure Red Hat OpenShift" ) ) orderBy lastModifiedDate desc',
     );
     expect(getViewSupportCasesURL('ARO')).toBe(
       `https://access.redhat.com/support/cases/#/case/list?query=${expectedQuery}&searchType=basic`,
@@ -74,7 +74,7 @@ describe('getViewSupportCasesURL', () => {
     isRestrictedEnvMock.mockReturnValue(false);
 
     const expectedQuery = encodeURIComponent(
-      '( ( productName: "OpenShift Dedicated" )  OR  ( productName: "Red Hat OpenShift Cluster Manager" ) ) orderBy lastModifiedDate desc',
+      '( ( productName: "OpenShift Dedicated" ) OR ( productName: "Red Hat OpenShift Cluster Manager" ) ) orderBy lastModifiedDate desc',
     );
     expect(getViewSupportCasesURL('OSD')).toBe(
       `https://access.redhat.com/support/cases/#/case/list?query=${expectedQuery}&searchType=basic`,

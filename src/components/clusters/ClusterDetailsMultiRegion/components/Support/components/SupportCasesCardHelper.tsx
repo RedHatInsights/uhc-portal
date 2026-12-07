@@ -5,13 +5,12 @@ const OCM_PRODUCT_NAME = 'Red Hat OpenShift Cluster Manager';
 const ROSA_PRODUCT_NAME = 'Red Hat OpenShift Service on AWS';
 const ROSA_HCP_PRODUCT_NAME = 'Red Hat OpenShift Service on AWS Hosted Control Planes';
 const ARO_PRODUCT_NAME = 'Azure Red Hat OpenShift';
-const ARO_LEGACY_PRODUCT_NAME = 'OpenShift Managed (Azure)';
 
 const productMap: { [index: string]: string } = {
   OSD: 'OpenShift Dedicated',
   ROSA: ROSA_PRODUCT_NAME,
   'ROSA-HyperShift': ROSA_HCP_PRODUCT_NAME,
-  ARO: ARO_LEGACY_PRODUCT_NAME,
+  ARO: ARO_PRODUCT_NAME,
   OCP: 'OpenShift Container Platform',
   'OCP-AssistedInstall': 'OpenShift Container Platform',
 };
@@ -20,7 +19,7 @@ const productListFilters: { [index: string]: string[] } = {
   OSD: ['OpenShift Dedicated', OCM_PRODUCT_NAME],
   ROSA: [ROSA_PRODUCT_NAME, OCM_PRODUCT_NAME],
   'ROSA-HyperShift': [ROSA_PRODUCT_NAME, ROSA_HCP_PRODUCT_NAME, OCM_PRODUCT_NAME],
-  ARO: [ARO_PRODUCT_NAME, ARO_LEGACY_PRODUCT_NAME],
+  ARO: [ARO_PRODUCT_NAME],
   OCP: ['OpenShift Container Platform'],
   'OCP-AssistedInstall': ['OpenShift Container Platform'],
 };
@@ -57,7 +56,7 @@ const getViewSupportCasesURL = (product?: string) => {
 
   const productClauses = productNames
     .map((productName) => `( productName: "${productName}" )`)
-    .join('  OR  ');
+    .join(' OR ');
   const query = `( ${productClauses} ) orderBy lastModifiedDate desc`;
 
   return `${supportLinks.SUPPORT_CASE_LIST}?query=${encodeURIComponent(query)}&searchType=basic`;
