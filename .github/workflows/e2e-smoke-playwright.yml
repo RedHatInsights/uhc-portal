@@ -356,14 +356,6 @@ jobs:
             exit 1
           fi
 
-          for wif_key in QE_GCP_WIF_CONFIG QE_GCP_WIF_CONFIG_PRIVATE QE_GCP_WIF_CONFIG_SHARED_VPC; do
-            wif_value=$(jq -r --arg key "$wif_key" '.[$key] // empty' playwright.env.json)
-            if [ -z "$wif_value" ]; then
-              echo "$wif_key must be set in playwright.env.json for BYO firewall setup"
-              exit 1
-            fi
-          done
-
           echo "Setting up GCP VPC, KMS, and BYO firewall resources..."
           chmod +x ./qe-helper-scripts/create-gcp-infrastructure.sh
           VPC_NAME="ocmui-${{ github.run_id }}-${{ github.run_attempt }}"
@@ -371,8 +363,9 @@ jobs:
           # KMS names stay fixed. Cleanup does not delete keys, so a per-build
           # VPC name must not create a new key ring, key, and service account.
           # Firewall names follow the VPC name so runs do not share rule sets.
-          # Public and private rules are created fresh. The shared rule set and
-          # existing WIF configs are left in place.
+          # Public and private rules are created fresh. The shared rule set is
+          # left in place. Named WIF configs are reused. A missing or empty WIF
+          # key is created by create-wif-and-firewall-rules.sh.
           ./qe-helper-scripts/create-gcp-infrastructure.sh \
             --project "$PROJECT_ID" \
             --vpc-name "$VPC_NAME" \
@@ -754,9 +747,13 @@ jobs:
           chmod +x ./qe-helper-scripts/create-gcp-infrastructure.sh
           VPC_NAME="ocmui-${{ github.run_id }}-${{ github.run_attempt }}"
           echo "Cleaning up GCP VPC name: $VPC_NAME"
-          FIREWALL_ARGS=()
+          # Setup never creates the shared rule set. Keep --skip-fw-shared even when
+          # OCM login fails: any FIREWALL_RULES_NAME in playwright.env.json still
+          # runs firewall cleanup, and without this flag that cleanup deletes
+          # SHARED_VPC_INFRA.FIREWALL_RULES_NAME or test-firewall-shared.
+          FIREWALL_ARGS=(--skip-fw-shared)
           if [ "$OCM_READY" = "true" ]; then
-            FIREWALL_ARGS=(--with-firewall --fw-prefix "$VPC_NAME" --skip-fw-shared)
+            FIREWALL_ARGS+=(--with-firewall --fw-prefix "$VPC_NAME")
           fi
           ./qe-helper-scripts/create-gcp-infrastructure.sh \
             --project "$PROJECT_ID" \
