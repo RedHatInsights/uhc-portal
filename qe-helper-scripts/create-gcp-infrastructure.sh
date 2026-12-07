@@ -1421,9 +1421,9 @@ Configuration (CLI or env):
 
 BYO firewall (optional; runs create-wif-and-firewall-rules.sh):
   --with-firewall               After VPC/KMS, ensure WIFs + create public/PSC/shared FW
-  --wif-public NAME             Public WIF (or reuse QE_GCP_WIF_CONFIG from env)
-  --wif-private NAME            Private WIF (or reuse QE_GCP_WIF_CONFIG_PRIVATE)
-  --wif-shared NAME             Shared VPC WIF (or reuse QE_GCP_WIF_CONFIG_SHARED_VPC)
+  --wif-public NAME             Public WIF (CLI wins; else QE_GCP_WIF_CONFIG; else create a stable name)
+  --wif-private NAME            Private WIF (CLI wins; else QE_GCP_WIF_CONFIG_PRIVATE; else create)
+  --wif-shared NAME             Shared VPC WIF (CLI wins; else QE_GCP_WIF_CONFIG_SHARED_VPC; else create)
   --fw-prefix PREFIX            Firewall name prefix (default: test-firewall)
   --firewall-mode manual|auto   Firewall create mode (default: manual)
   --update-wif                  Update existing WIF configs before creating FW
