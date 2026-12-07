@@ -1105,7 +1105,7 @@ const validateRange = (value?: string): string | undefined => {
   const parts = value.split('/');
   const cidrBinaryString = parts[0]
     .split('.')
-    .map((octet) => Number(octet).toString(2).padEnd(8, '0'))
+    .map((octet) => Number(octet).toString(2).padStart(8, '0'))
     .join('');
   const maskBits = parseInt(parts[1], 10);
   const maskedBinaryString = cidrBinaryString.slice(0, maskBits).padEnd(32, '0');

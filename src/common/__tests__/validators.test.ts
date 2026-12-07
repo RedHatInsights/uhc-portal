@@ -654,6 +654,12 @@ describe('Field is an address the corresponds with the first host in its subnet'
       '255.130.0.0/10',
       'This is not a subnet address. The subnet prefix is inconsistent with the subnet mask.',
     ],
+    // Left-pad octets so values like .1 are not treated as .128 (padEnd bug).
+    ['100.64.0.0/30', undefined],
+    [
+      '100.64.0.1/30',
+      'This is not a subnet address. The subnet prefix is inconsistent with the subnet mask.',
+    ],
   ])('value %p to be %p', (value: string | undefined, expected: string | undefined) => {
     expect(validators.validateRange(value)).toBe(expected);
   });
