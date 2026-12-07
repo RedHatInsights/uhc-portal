@@ -47,7 +47,7 @@ import Unavailable from '../../../common/Unavailable';
 import { useClusterWizardResetStepsHook } from '../hooks/useClusterWizardResetStepsHook';
 
 import { useAccountsAndRolesDrawer } from './AccountsRolesScreen/AccountsAndRolesDrawer/useAccountsAndRolesDrawer';
-import CIDRScreen from './CIDRScreen/CIDRScreen';
+import { CIDRScreen } from './CIDRScreen/CIDRScreen';
 import ClusterRolesScreen from './ClusterRolesScreen/ClusterRolesScreen';
 import Details from './ClusterSettings/Details/Details';
 import ControlPlaneScreen from './ControlPlaneScreen/ControlPlaneScreen';

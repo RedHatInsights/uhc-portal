@@ -1,6 +1,5 @@
 import React from 'react';
-import { Field } from 'formik';
-import PropTypes from 'prop-types';
+import { Field, FormikValues } from 'formik';
 
 import { Alert, Content, ContentVariants, GridItem } from '@patternfly/react-core';
 
@@ -28,20 +27,30 @@ const awsMachineSingleAZSubnetMask = validators.awsSubnetMask('network_machine_c
 const awsMachineMultiAZSubnetMask = validators.awsSubnetMask('network_machine_cidr_multi_az');
 const awsServiceSubnetMask = validators.awsSubnetMask('network_service_cidr');
 
-function CIDRFields({
-  disabled,
+type CIDRFieldsProps = {
+  isDisabled?: boolean;
+  cloudProviderID?: string;
+  isMultiAz?: boolean;
+  installToVpcSelected?: boolean;
+  isDefaultValuesChecked?: boolean;
+  isHypershiftSelected?: boolean;
+  formValues: FormikValues;
+};
+
+const CIDRFields = ({
+  isDisabled = false,
   cloudProviderID,
   isMultiAz,
   installToVpcSelected,
   isDefaultValuesChecked,
   isHypershiftSelected,
   formValues,
-}) {
+}: CIDRFieldsProps) => {
   const { getFieldProps, getFieldMeta, setFieldValue, validateForm } = useFormState();
 
-  const isFieldDisabled = isDefaultValuesChecked || disabled;
+  const isFieldDisabled = isDefaultValuesChecked || isDisabled;
 
-  const formatHostPrefix = (value) => {
+  const formatHostPrefix = (value: string) => {
     if (value && value.charAt(0) !== '/') {
       return `/${value}`;
     }
@@ -50,10 +59,10 @@ function CIDRFields({
 
   const selectedSubnets = constructSelectedSubnets(formValues);
 
-  const cidrValidators = (value) =>
+  const cidrValidators = (value: string) =>
     required(value) || validators.cidr(value) || validators.validateRange(value) || undefined;
 
-  const machineCidrValidators = (value) =>
+  const machineCidrValidators = (value: string) =>
     cidrValidators(value) ||
     (cloudProviderID === 'aws' && validators.awsMachineCidr(value, formValues)) ||
     validators.validateRange(value) ||
@@ -64,7 +73,7 @@ function CIDRFields({
     (cloudProviderID === 'aws' && isMultiAz && awsMachineMultiAZSubnetMask(value)) ||
     undefined;
 
-  const serviceCidrValidators = (value) =>
+  const serviceCidrValidators = (value: string) =>
     cidrValidators(value) ||
     validators.serviceCidr(value) ||
     serviceDisjointSubnets(value, formValues) ||
@@ -73,7 +82,7 @@ function CIDRFields({
       validators.subnetCidrs(value, formValues, FieldId.NetworkServiceCidr, selectedSubnets)) ||
     undefined;
 
-  const podCidrValidators = (value) =>
+  const podCidrValidators = (value: string) =>
     cidrValidators(value) ||
     validators.podCidr(value, formValues) ||
     podDisjointSubnets(value, formValues) ||
@@ -86,9 +95,9 @@ function CIDRFields({
       ? validators.AWS_MACHINE_CIDR_MAX_MULTI_AZ
       : validators.AWS_MACHINE_CIDR_MAX_SINGLE_AZ;
 
-  const hostValidators = (value) => required(value) || validators.hostPrefix(value);
+  const hostValidators = (value: string) => required(value) || validators.hostPrefix(value);
 
-  const onDefaultValuesToggle = (_event, isChecked) => {
+  const onDefaultValuesToggle = (_event: React.FormEvent<HTMLInputElement>, isChecked: boolean) => {
     setFieldValue(FieldId.CidrDefaultValuesToggle, isChecked);
     if (isChecked) {
       Promise.all([
@@ -135,7 +144,8 @@ function CIDRFields({
           description="The below values are safe defaults. However, you must ensure that the Machine CIDR is valid for your chosen subnet(s)."
           input={{
             ...getFieldProps(FieldId.CidrDefaultValuesToggle),
-            onChange: (event, value) => onDefaultValuesToggle(event, value),
+            onChange: (event: React.FormEvent<HTMLInputElement>, value: boolean) =>
+              onDefaultValuesToggle(event, value),
           }}
           meta={getFieldMeta(FieldId.CidrDefaultValuesToggle)}
         />
@@ -268,7 +278,7 @@ function CIDRFields({
           disabled={isFieldDisabled}
           input={getFieldProps(FieldId.NetworkHostPrefix)}
           meta={getFieldMeta(FieldId.NetworkHostPrefix)}
-          onChange={(_event, value) =>
+          onChange={(_event: unknown, value: string) =>
             setFieldValue(FieldId.NetworkHostPrefix, formatHostPrefix(value))
           }
           helpText={`Must be between /${validators.HOST_PREFIX_MIN} and /${validators.HOST_PREFIX_MAX}.`}
@@ -292,16 +302,6 @@ function CIDRFields({
       </GridItem>
     </>
   );
-}
-
-CIDRFields.propTypes = {
-  disabled: PropTypes.bool,
-  cloudProviderID: PropTypes.string,
-  isMultiAz: PropTypes.bool,
-  installToVpcSelected: PropTypes.bool,
-  isDefaultValuesChecked: PropTypes.bool,
-  isHypershiftSelected: PropTypes.bool,
-  formValues: PropTypes.object,
 };
 
-export default CIDRFields;
+export { CIDRFields };
