@@ -70,13 +70,9 @@ import { ValuesPanel } from './ValuesPanel';
 
 import './createROSAWizard.scss';
 
-type CreatedClusterState = PromiseReducerState & {
-  cluster: Cluster;
-};
-
 type CreateROSAWizardConnectedProps = {
   isErrorModalOpen: boolean;
-  createClusterResponse: CreatedClusterState;
+  createClusterResponse: PromiseReducerState<{ cluster: Cluster }>;
   machineTypes: PromiseReducerState;
   organization: PromiseReducerState<OrganizationState>;
   cloudProviders: PromiseReducerState;
