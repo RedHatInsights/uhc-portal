@@ -23,11 +23,11 @@ browser request. Without a caller ARN entered on the page (or provided as
 
 ## Proxy route
 
-The `/prod/sso/*` route is conditionally added to the `routes` object in
+The `/prod/sso/` route prefix is conditionally added to the `routes` object in
 [`fec.config.js`](../fec.config.js) when `SEAPLANE_API_GATEWAY_URL` is set:
 
 ```js
-'/prod/sso/*': {
+'/prod/sso/': {
   host: process.env.SEAPLANE_API_GATEWAY_URL,
 },
 ```
