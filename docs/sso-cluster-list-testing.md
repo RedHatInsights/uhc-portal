@@ -9,26 +9,26 @@ initial value.
 
 ## Start the app
 
-The current ephemeral Gateway host can be passed to the proxy route at startup:
+Set the Gateway origin before starting the app, then run the usual stage command:
 
 ```bash
-SEAPLANE_API_GATEWAY_URL='https://jphtmmonkey.execute-api.us-east-1.amazonaws.com' \
+SEAPLANE_API_GATEWAY_URL='https://<gateway-origin>' \
 npm run start -- --clouddotEnv stage
 ```
 
-You can instead hardcode the Gateway host in `fec.config.js`. Without a
-Seaplane API URL or caller ARN, UHC continues using its normal OCM APIs.
+`SEAPLANE_API_GATEWAY_URL` must be only the scheme and host, without `/prod`,
+`/sso`, or the resource path. The FEC route preserves `/prod/sso/...` from the
+browser request. Without a caller ARN entered on the page (or provided as
+`SEAPLANE_CALLER_ARN`), UHC continues using its normal OCM cluster-list API.
 
 ## Proxy route
 
-In [`fec.config.js`](../fec.config.js), add a `/prod/sso/*` route to the
-existing `routes` object (keep the `/mockdata` route):
+The `/prod/sso/*` route is conditionally added to the `routes` object in
+[`fec.config.js`](../fec.config.js) when `SEAPLANE_API_GATEWAY_URL` is set:
 
 ```js
 '/prod/sso/*': {
-  host:
-    process.env.SEAPLANE_API_GATEWAY_URL ||
-    'https://jphtmmonkey.execute-api.us-east-1.amazonaws.com',
+  host: process.env.SEAPLANE_API_GATEWAY_URL,
 },
 ```
 
