@@ -73,6 +73,7 @@ const CancelUpgradeModal: React.FC<CancelUpgradeModalProps> = ({ isHypershift })
       <Modal
         title="Cancel update"
         onClose={close}
+        showPrimary={!isDeleteScheduleError}
         primaryText="Cancel this update"
         primaryVariant="danger"
         secondaryText="Close"

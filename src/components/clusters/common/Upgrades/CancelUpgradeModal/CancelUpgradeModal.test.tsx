@@ -87,6 +87,27 @@ describe('<CancelUpgradeModal />', () => {
     expect(mockMutate).toHaveBeenCalledTimes(1);
   });
 
+  it('hides the cancel button when cancelling the update fails', () => {
+    mockUseGlobalState
+      .mockReturnValueOnce(true) // isOpen
+      .mockReturnValueOnce(scheduleMock); // modal data
+    mockUseDeleteSchedule.mockReturnValue({
+      isPending: false,
+      isError: true,
+      error: { message: 'Cannot cancel: upgrade already started' },
+      data: undefined,
+      mutate: mockMutate,
+      reset: mockReset,
+      isSuccess: false,
+    });
+
+    render(<CancelUpgradeModal {...defaultProps} />);
+
+    expect(screen.getByText('Error cancelling update')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Cancel this update' })).not.toBeInTheDocument();
+    expect(screen.getByTestId('btn-secondary')).toHaveTextContent('Close');
+  });
+
   it('clears request state when fulfilled and closes modal', () => {
     mockUseGlobalState
       .mockReturnValueOnce(true) // isOpen: shouldShowModal returns true
