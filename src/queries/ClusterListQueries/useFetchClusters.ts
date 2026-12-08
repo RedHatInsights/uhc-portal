@@ -300,7 +300,7 @@ export const useFetchClusters = (isArchived = false, useManagedEndpoints = true)
       (isSeaplaneApiEnabled || (isCanUpdateDeleteFetched && isSubscriptionsFetched)) &&
       isClustersFetched,
     isError:
-      (!isSeaplaneApiEnabled && (isCanEditDeleteError || isSubscriptionsError)) || isClustersError,
+      (!isSeaplaneApiEnabled && (isCanUpdateDeleteError || isSubscriptionsError)) || isClustersError,
     errors: [
       ...(isSeaplaneApiEnabled ? [] : [...canEditDeleteErrors, ...subscriptionsError]),
       ...clustersError,
