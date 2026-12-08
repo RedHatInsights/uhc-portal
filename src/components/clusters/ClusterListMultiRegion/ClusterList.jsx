@@ -401,6 +401,13 @@ const ClusterList = ({
         />
       )}
       <PageSection hasBodyWrapper={false}>
+        <Toolbar id="cluster-list-seaplane-settings">
+          <ToolbarContent>
+            <SeaplaneCallerArnSetting />
+          </ToolbarContent>
+        </Toolbar>
+      </PageSection>
+      <PageSection hasBodyWrapper={false}>
         <div className="cluster-list" data-ready={dataReady}>
           <GlobalErrorBox />
           {isError && clusters.length > 0 && (
@@ -425,7 +432,6 @@ const ClusterList = ({
                     view={CLUSTERS_VIEW}
                   />
                 </ToolbarItem>
-                <SeaplaneCallerArnSetting />
                 {isRestrictedEnv() ? null : (
                   <ToolbarItem
                     className="ocm-c-toolbar__item-cluster-list-filter-dropdown"
