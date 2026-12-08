@@ -1,0 +1,374 @@
+import { expect, test } from '../../fixtures/pages';
+import { resolveClusterName } from '../../support/auth-config';
+import { CLUSTER_LIST_ROUTE } from '../../support/playwright-constants';
+
+const clusterProfiles = require('../../fixtures/rosa-hosted/rosa-cluster-hosted-public-advanced-creation.spec.json');
+const componentRoutesFixture = require('../../fixtures/rosa-hosted/rosa-cluster-hosted-hcp-component-routes.spec.json');
+
+const day1Profile = clusterProfiles['rosa-hosted-public-advanced']['day1-profile'];
+const validation = componentRoutesFixture.Validation;
+const componentRoutes = componentRoutesFixture.ComponentRoutes;
+const apiErrorReason = componentRoutesFixture.ApiError.Reason;
+const consoleUrlPendingAlertTitle = componentRoutesFixture.ConsoleUrlPendingAlert.Title;
+
+const emptyComponentRoutes = {
+  consoleHostname: '',
+  consoleTlsSecretRef: '',
+  downloadsHostname: '',
+  downloadsTlsSecretRef: '',
+};
+
+const savedConsoleOnlyComponentRoutes = {
+  consoleHostname: componentRoutes.Console.Hostname,
+  consoleTlsSecretRef: componentRoutes.Console.TlsSecretRef,
+  downloadsHostname: '',
+  downloadsTlsSecretRef: '',
+};
+
+const savedComponentRoutes = {
+  consoleHostname: componentRoutes.Console.Hostname,
+  consoleTlsSecretRef: componentRoutes.Console.TlsSecretRef,
+  downloadsHostname: componentRoutes.Downloads.Hostname,
+  downloadsTlsSecretRef: componentRoutes.Downloads.TlsSecretRef,
+};
+
+/**
+ * Day-2 HCP Console/Downloads custom component routes on the Application ingress form.
+ * Uses the same Day-1 public advanced cluster as rosa-cluster-hosted-networking-tab.spec.ts.
+ *
+ * Successful save/clear tests call the real ingress API. OCM accepts hostname/TLS secret
+ * name pairs without requiring the secret to already exist on the cluster; afterAll clears
+ * any values this suite sets. After the first Console hostname save we assert the Cluster
+ * console URL lag alert is shown; we do not wait for it to clear.
+ */
+test.describe.serial(
+  'ROSA HCP Day2 - Application ingress component routes',
+  {
+    tag: [
+      '@day2',
+      '@rosa-hosted',
+      '@rosa',
+      '@hcp',
+      '@networking',
+      '@component-routes',
+      '@advanced',
+      '@public',
+    ],
+  },
+  () => {
+    const clusterName = resolveClusterName(day1Profile.ClusterName);
+
+    test.beforeAll(async ({ navigateTo, clusterListPage }) => {
+      await navigateTo(CLUSTER_LIST_ROUTE);
+      await clusterListPage.waitForDataReady();
+      await clusterListPage.isClusterListScreen();
+    });
+
+    test('navigates to cluster Networking tab', async ({
+      clusterListPage,
+      clusterDetailsPage,
+      networkingPage,
+    }) => {
+      await clusterListPage.filterTxtField().fill(clusterName);
+      await clusterListPage.waitForDataReady();
+      await clusterListPage.openClusterDefinition(clusterName, 'startsWith');
+      await clusterDetailsPage.waitForClusterDetailsLoad();
+      await clusterDetailsPage.isClusterDetailsPage(clusterName);
+      await networkingPage.navigateToNetworkingTab();
+    });
+
+    test('shows empty Console and Downloads fields on the Application ingress card by default', async ({
+      networkingPage,
+    }) => {
+      await networkingPage.expectHcpComponentRouteCardValues(emptyComponentRoutes);
+      await expect(networkingPage.editApplicationIngressButton()).toBeVisible();
+    });
+
+    test('pre-populates empty Console and Downloads fields when opening the edit modal', async ({
+      networkingPage,
+    }) => {
+      await networkingPage.openEditApplicationIngressModal();
+      await networkingPage.expectHcpComponentRouteModalValues(emptyComponentRoutes);
+      await expect(networkingPage.networkingModalSaveButton()).toBeDisabled();
+      await networkingPage.cancelNetworkingModal();
+    });
+
+    test('validates Console hostname and TLS secret fields', async ({ networkingPage }) => {
+      const label64Hostname = `${'a'.repeat(64)}.example.com`;
+      const hostname253 = `${'a'.repeat(63)}.${'a'.repeat(63)}.${'a'.repeat(63)}.${'a'.repeat(61)}`;
+      const hostname254 = `${'a'.repeat(63)}.${'a'.repeat(63)}.${'a'.repeat(63)}.${'a'.repeat(62)}`;
+
+      await networkingPage.openEditApplicationIngressModal();
+
+      await networkingPage
+        .editApplicationIngressConsoleHostnameInput()
+        .fill(validation.ValidHostname);
+      await networkingPage.blurConsoleComponentRoutePairFields();
+      await networkingPage.expectTextInEditApplicationIngressModal(validation.PairError, true, 2);
+
+      await networkingPage.editApplicationIngressConsoleHostnameInput().clear();
+      await networkingPage
+        .editApplicationIngressConsoleTlsSecretInput()
+        .fill(validation.ValidSecret);
+      await networkingPage.blurConsoleComponentRoutePairFields();
+      await networkingPage.expectTextInEditApplicationIngressModal(validation.PairError, true, 2);
+
+      await networkingPage
+        .editApplicationIngressConsoleHostnameInput()
+        .fill(validation.InvalidHostnameFormat.Value);
+      await networkingPage.blurConsoleHostnameField();
+      await networkingPage.expectTextInEditApplicationIngressModal(
+        validation.InvalidHostnameFormat.Error,
+      );
+
+      await networkingPage
+        .editApplicationIngressConsoleHostnameInput()
+        .fill(validation.SingleLabelHostname.Value);
+      await networkingPage.blurConsoleHostnameField();
+      await networkingPage.expectTextInEditApplicationIngressModal(
+        validation.SingleLabelHostname.Error,
+      );
+
+      await networkingPage.editApplicationIngressConsoleHostnameInput().fill(label64Hostname);
+      await networkingPage.blurConsoleHostnameField();
+      await networkingPage.expectTextInEditApplicationIngressModal(validation.LabelLengthError);
+
+      await networkingPage.editApplicationIngressConsoleHostnameInput().fill(hostname254);
+      await networkingPage.blurConsoleHostnameField();
+      await networkingPage.expectTextInEditApplicationIngressModal(validation.HostnameLengthError);
+
+      await networkingPage.editApplicationIngressConsoleHostnameInput().fill(hostname253);
+      await networkingPage.blurConsoleHostnameField();
+      await networkingPage.expectTextInEditApplicationIngressModal(
+        validation.HostnameLengthError,
+        false,
+      );
+
+      await networkingPage
+        .editApplicationIngressConsoleHostnameInput()
+        .fill(validation.DigitLeadingHostname);
+      await networkingPage.blurConsoleHostnameField();
+      await networkingPage.expectTextInEditApplicationIngressModal(
+        validation.InvalidHostnameFormat.Error,
+        false,
+      );
+      await networkingPage.expectTextInEditApplicationIngressModal(
+        validation.SingleLabelHostname.Error,
+        false,
+      );
+      await networkingPage.expectTextInEditApplicationIngressModal(
+        validation.LabelLengthError,
+        false,
+      );
+      await networkingPage.expectTextInEditApplicationIngressModal(
+        validation.HostnameLengthError,
+        false,
+      );
+      await networkingPage.expectTextInEditApplicationIngressModal(validation.PairError, false);
+
+      await networkingPage
+        .editApplicationIngressConsoleTlsSecretInput()
+        .fill(validation.InvalidSecret.Value);
+      await networkingPage
+        .editApplicationIngressConsoleHostnameInput()
+        .fill(validation.ValidHostname);
+      await networkingPage.blurConsoleTlsSecretField();
+      await networkingPage.expectTextInEditApplicationIngressModal(validation.InvalidSecret.Error);
+
+      await networkingPage
+        .editApplicationIngressConsoleTlsSecretInput()
+        .fill(validation.DottedSecret);
+      await networkingPage.blurConsoleTlsSecretField();
+      await networkingPage.expectTextInEditApplicationIngressModal(
+        validation.InvalidSecret.Error,
+        false,
+      );
+      await networkingPage.expectTextInEditApplicationIngressModal(validation.PairError, false);
+
+      await networkingPage.editApplicationIngressConsoleTlsSecretInput().clear();
+      await networkingPage.editApplicationIngressConsoleHostnameInput().clear();
+      await networkingPage.blurConsoleHostnameField();
+      await networkingPage.expectTextInEditApplicationIngressModal(validation.PairError, false);
+
+      await networkingPage.cancelNetworkingModal();
+    });
+
+    test('validates Downloads hostname and TLS secret fields', async ({ networkingPage }) => {
+      const label64Hostname = `${'a'.repeat(64)}.example.com`;
+      const hostname254 = `${'a'.repeat(63)}.${'a'.repeat(63)}.${'a'.repeat(63)}.${'a'.repeat(62)}`;
+
+      await networkingPage.openEditApplicationIngressModal();
+
+      await networkingPage
+        .editApplicationIngressDownloadsHostnameInput()
+        .fill(validation.ValidHostname);
+      await networkingPage.blurDownloadsComponentRoutePairFields();
+      await networkingPage.expectTextInEditApplicationIngressModal(validation.PairError, true, 2);
+
+      await networkingPage.editApplicationIngressDownloadsHostnameInput().clear();
+      await networkingPage
+        .editApplicationIngressDownloadsTlsSecretInput()
+        .fill(validation.ValidSecret);
+      await networkingPage.blurDownloadsComponentRoutePairFields();
+      await networkingPage.expectTextInEditApplicationIngressModal(validation.PairError, true, 2);
+
+      await networkingPage
+        .editApplicationIngressDownloadsHostnameInput()
+        .fill(validation.InvalidHostnameFormat.Value);
+      await networkingPage.blurDownloadsHostnameField();
+      await networkingPage.expectTextInEditApplicationIngressModal(
+        validation.InvalidHostnameFormat.Error,
+      );
+
+      await networkingPage.editApplicationIngressDownloadsHostnameInput().fill(label64Hostname);
+      await networkingPage.blurDownloadsHostnameField();
+      await networkingPage.expectTextInEditApplicationIngressModal(validation.LabelLengthError);
+
+      await networkingPage.editApplicationIngressDownloadsHostnameInput().fill(hostname254);
+      await networkingPage.blurDownloadsHostnameField();
+      await networkingPage.expectTextInEditApplicationIngressModal(validation.HostnameLengthError);
+
+      await networkingPage
+        .editApplicationIngressDownloadsTlsSecretInput()
+        .fill(validation.InvalidSecret.Value);
+      await networkingPage
+        .editApplicationIngressDownloadsHostnameInput()
+        .fill(validation.ValidHostname);
+      await networkingPage.blurDownloadsTlsSecretField();
+      await networkingPage.expectTextInEditApplicationIngressModal(validation.InvalidSecret.Error);
+
+      await networkingPage.editApplicationIngressDownloadsTlsSecretInput().clear();
+      await networkingPage.editApplicationIngressDownloadsHostnameInput().clear();
+      await networkingPage.blurDownloadsHostnameField();
+      await networkingPage.expectTextInEditApplicationIngressModal(validation.PairError, false);
+
+      await networkingPage.cancelNetworkingModal();
+    });
+
+    test('disables Save when a Console or Downloads pair is incomplete', async ({
+      networkingPage,
+    }) => {
+      await networkingPage.openEditApplicationIngressModal();
+
+      await networkingPage.fillHcpComponentRouteFields({
+        consoleHostname: validation.ValidHostname,
+        consoleTlsSecretRef: '',
+      });
+      await expect(networkingPage.networkingModalSaveButton()).toBeDisabled();
+
+      await networkingPage.fillHcpComponentRouteFields({
+        consoleHostname: '',
+        consoleTlsSecretRef: '',
+        downloadsHostname: validation.ValidHostname,
+        downloadsTlsSecretRef: '',
+      });
+      await expect(networkingPage.networkingModalSaveButton()).toBeDisabled();
+
+      await networkingPage.cancelNetworkingModal();
+    });
+
+    test('displays API errors from failed component route submission in the modal', async ({
+      page,
+      networkingPage,
+    }) => {
+      const ingressPatchRoute = '**/api/clusters_mgmt/v1/clusters/*/ingresses/**';
+      await page.route(ingressPatchRoute, async (route) => {
+        if (route.request().method() === 'PATCH') {
+          await route.fulfill({
+            status: 400,
+            contentType: 'application/json',
+            body: JSON.stringify({
+              kind: 'Error',
+              id: '400',
+              href: '/api/clusters_mgmt/v1/clusters/cluster-id/ingresses/ingress-id',
+              code: 'CLUSTERS-MGMT-400',
+              reason: apiErrorReason,
+            }),
+          });
+          return;
+        }
+        await route.continue();
+      });
+
+      try {
+        await networkingPage.openEditApplicationIngressModal();
+        await networkingPage.fillHcpComponentRouteFields(savedComponentRoutes);
+        await expect(networkingPage.networkingModalSaveButton()).toBeEnabled();
+        await networkingPage.networkingModalSaveButton().click();
+
+        await expect(networkingPage.editApplicationIngressErrorAlert()).toBeVisible({
+          timeout: 30000,
+        });
+        await networkingPage.isTextContainsInPage(apiErrorReason);
+        await expect(networkingPage.editApplicationIngressModal()).toBeVisible();
+      } finally {
+        await page.unroute(ingressPatchRoute);
+        await networkingPage.dismissNetworkingModalIfOpen();
+      }
+    });
+
+    test('saves a valid Console hostname and TLS secret pair only', async ({ networkingPage }) => {
+      await networkingPage.saveHcpComponentRouteFields(savedConsoleOnlyComponentRoutes);
+      await networkingPage.expectHcpComponentRouteCardValues(savedConsoleOnlyComponentRoutes);
+    });
+
+    test('shows Cluster console URL pending alert after Console hostname is updated', async ({
+      networkingPage,
+    }) => {
+      await networkingPage.expectConsoleUrlPendingAlertVisible(consoleUrlPendingAlertTitle);
+    });
+
+    test('saves valid Console and Downloads hostname and TLS secret pairs', async ({
+      networkingPage,
+    }) => {
+      await networkingPage.saveHcpComponentRouteFields(savedComponentRoutes);
+      await networkingPage.expectHcpComponentRouteCardValues(savedComponentRoutes);
+    });
+
+    test('shows persisted Console and Downloads values when reopening the form', async ({
+      networkingPage,
+    }) => {
+      await networkingPage.openEditApplicationIngressModal();
+      await networkingPage.expectHcpComponentRouteModalValues(savedComponentRoutes);
+      await networkingPage.cancelNetworkingModal();
+    });
+
+    test('resets Console and Downloads definitions to empty defaults when cleared', async ({
+      networkingPage,
+    }) => {
+      await networkingPage.saveHcpComponentRouteFields(emptyComponentRoutes);
+      await networkingPage.expectHcpComponentRouteCardValues(emptyComponentRoutes);
+
+      await networkingPage.openEditApplicationIngressModal();
+      await networkingPage.expectHcpComponentRouteModalValues(emptyComponentRoutes);
+      await networkingPage.cancelNetworkingModal();
+    });
+
+    test.afterAll(async ({ networkingPage }) => {
+      try {
+        await networkingPage.dismissNetworkingModalIfOpen();
+        await networkingPage.navigateToNetworkingTab();
+        await networkingPage.scrollToApplicationIngressSection();
+
+        const consoleHostname = await networkingPage
+          .applicationIngressConsoleHostnameCardInput()
+          .inputValue()
+          .catch(() => '');
+        const downloadsHostname = await networkingPage
+          .applicationIngressDownloadsHostnameCardInput()
+          .inputValue()
+          .catch(() => '');
+
+        if (consoleHostname || downloadsHostname) {
+          await networkingPage.saveHcpComponentRouteFields(emptyComponentRoutes);
+        }
+      } catch (error) {
+        console.error(
+          'afterAll: failed to restore empty HCP component routes on Networking tab',
+          error,
+        );
+        throw error;
+      }
+    });
+  },
+);

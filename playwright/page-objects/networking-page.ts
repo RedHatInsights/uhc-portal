@@ -301,6 +301,50 @@ export class NetworkingPage extends BasePage {
     return this.editApplicationIngressModal().getByRole('textbox', { name: 'Hostname' });
   }
 
+  editApplicationIngressConsoleHostnameInput(): Locator {
+    return this.editApplicationIngressModal().getByRole('textbox', { name: 'Console hostname' });
+  }
+
+  editApplicationIngressConsoleTlsSecretInput(): Locator {
+    return this.editApplicationIngressModal().getByRole('textbox', {
+      name: 'Console TLS secret name',
+    });
+  }
+
+  editApplicationIngressDownloadsHostnameInput(): Locator {
+    return this.editApplicationIngressModal().getByRole('textbox', { name: 'Downloads hostname' });
+  }
+
+  editApplicationIngressDownloadsTlsSecretInput(): Locator {
+    return this.editApplicationIngressModal().getByRole('textbox', {
+      name: 'Downloads TLS secret name',
+    });
+  }
+
+  applicationIngressConsoleHostnameCardInput(): Locator {
+    return this.applicationIngressCard().getByRole('textbox', { name: 'Console hostname' });
+  }
+
+  applicationIngressConsoleTlsSecretCardInput(): Locator {
+    return this.applicationIngressCard().getByRole('textbox', {
+      name: 'Console TLS secret name',
+    });
+  }
+
+  applicationIngressDownloadsHostnameCardInput(): Locator {
+    return this.applicationIngressCard().getByRole('textbox', { name: 'Downloads hostname' });
+  }
+
+  applicationIngressDownloadsTlsSecretCardInput(): Locator {
+    return this.applicationIngressCard().getByRole('textbox', {
+      name: 'Downloads TLS secret name',
+    });
+  }
+
+  editApplicationIngressErrorAlert(): Locator {
+    return this.editApplicationIngressModal().getByText('Error editing application ingress');
+  }
+
   async blurTlsSecretField(): Promise<void> {
     await this.editApplicationIngressHostnameInput().click();
   }
@@ -313,6 +357,124 @@ export class NetworkingPage extends BasePage {
     await this.editApplicationIngressTlsSecretInput().click();
     await this.editApplicationIngressHostnameInput().click();
     await this.editApplicationIngressRouteSelectorInput().click();
+  }
+
+  async blurConsoleHostnameField(): Promise<void> {
+    await this.editApplicationIngressConsoleTlsSecretInput().click();
+  }
+
+  async blurConsoleTlsSecretField(): Promise<void> {
+    await this.editApplicationIngressConsoleHostnameInput().click();
+  }
+
+  async blurDownloadsHostnameField(): Promise<void> {
+    await this.editApplicationIngressDownloadsTlsSecretInput().click();
+  }
+
+  async blurDownloadsTlsSecretField(): Promise<void> {
+    await this.editApplicationIngressDownloadsHostnameInput().click();
+  }
+
+  async blurConsoleComponentRoutePairFields(): Promise<void> {
+    await this.editApplicationIngressConsoleTlsSecretInput().click();
+    await this.editApplicationIngressConsoleHostnameInput().click();
+    await this.editApplicationIngressDownloadsHostnameInput().click();
+  }
+
+  async blurDownloadsComponentRoutePairFields(): Promise<void> {
+    await this.editApplicationIngressDownloadsTlsSecretInput().click();
+    await this.editApplicationIngressDownloadsHostnameInput().click();
+    await this.editApplicationIngressConsoleHostnameInput().click();
+  }
+
+  async fillHcpComponentRouteFields(fields: {
+    consoleHostname?: string;
+    consoleTlsSecretRef?: string;
+    downloadsHostname?: string;
+    downloadsTlsSecretRef?: string;
+  }): Promise<void> {
+    if (fields.consoleHostname !== undefined) {
+      await this.editApplicationIngressConsoleHostnameInput().fill(fields.consoleHostname);
+    }
+    if (fields.consoleTlsSecretRef !== undefined) {
+      await this.editApplicationIngressConsoleTlsSecretInput().fill(fields.consoleTlsSecretRef);
+    }
+    if (fields.downloadsHostname !== undefined) {
+      await this.editApplicationIngressDownloadsHostnameInput().fill(fields.downloadsHostname);
+    }
+    if (fields.downloadsTlsSecretRef !== undefined) {
+      await this.editApplicationIngressDownloadsTlsSecretInput().fill(fields.downloadsTlsSecretRef);
+    }
+  }
+
+  async expectHcpComponentRouteCardValues(fields: {
+    consoleHostname?: string;
+    consoleTlsSecretRef?: string;
+    downloadsHostname?: string;
+    downloadsTlsSecretRef?: string;
+  }): Promise<void> {
+    await this.scrollToApplicationIngressSection();
+    if (fields.consoleHostname !== undefined) {
+      await expect(this.applicationIngressConsoleHostnameCardInput()).toHaveValue(
+        fields.consoleHostname,
+        { timeout: 60000 },
+      );
+    }
+    if (fields.consoleTlsSecretRef !== undefined) {
+      await expect(this.applicationIngressConsoleTlsSecretCardInput()).toHaveValue(
+        fields.consoleTlsSecretRef,
+      );
+    }
+    if (fields.downloadsHostname !== undefined) {
+      await expect(this.applicationIngressDownloadsHostnameCardInput()).toHaveValue(
+        fields.downloadsHostname,
+      );
+    }
+    if (fields.downloadsTlsSecretRef !== undefined) {
+      await expect(this.applicationIngressDownloadsTlsSecretCardInput()).toHaveValue(
+        fields.downloadsTlsSecretRef,
+      );
+    }
+  }
+
+  async expectHcpComponentRouteModalValues(fields: {
+    consoleHostname?: string;
+    consoleTlsSecretRef?: string;
+    downloadsHostname?: string;
+    downloadsTlsSecretRef?: string;
+  }): Promise<void> {
+    if (fields.consoleHostname !== undefined) {
+      await expect(this.editApplicationIngressConsoleHostnameInput()).toHaveValue(
+        fields.consoleHostname,
+      );
+    }
+    if (fields.consoleTlsSecretRef !== undefined) {
+      await expect(this.editApplicationIngressConsoleTlsSecretInput()).toHaveValue(
+        fields.consoleTlsSecretRef,
+      );
+    }
+    if (fields.downloadsHostname !== undefined) {
+      await expect(this.editApplicationIngressDownloadsHostnameInput()).toHaveValue(
+        fields.downloadsHostname,
+      );
+    }
+    if (fields.downloadsTlsSecretRef !== undefined) {
+      await expect(this.editApplicationIngressDownloadsTlsSecretInput()).toHaveValue(
+        fields.downloadsTlsSecretRef,
+      );
+    }
+  }
+
+  async saveHcpComponentRouteFields(fields: {
+    consoleHostname: string;
+    consoleTlsSecretRef: string;
+    downloadsHostname: string;
+    downloadsTlsSecretRef: string;
+  }): Promise<void> {
+    await this.openEditApplicationIngressModal();
+    await this.fillHcpComponentRouteFields(fields);
+    await expect(this.networkingModalSaveButton()).toBeEnabled();
+    await this.saveNetworkingModal();
   }
 
   editApplicationIngressExcludeNamespaceSelectorKeyInput(index = 0): Locator {
@@ -467,6 +629,14 @@ export class NetworkingPage extends BasePage {
     await expect(this.firewallRulesTerm().locator('..').getByRole('definition')).toHaveText(
       firewallRulesName,
     );
+  }
+
+  consoleUrlPendingAlert(title: string): Locator {
+    return this.networkingTabPanel().getByText(title);
+  }
+
+  async expectConsoleUrlPendingAlertVisible(title: string): Promise<void> {
+    await expect(this.consoleUrlPendingAlert(title)).toBeVisible({ timeout: 60000 });
   }
 
   async openEditClusterIngressModal(): Promise<void> {
