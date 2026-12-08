@@ -383,6 +383,21 @@ describe('<EditApplicationIngressDialog />', () => {
     expect(trackMock).not.toHaveBeenCalledWith(trackEvents.HcpConsoleHostnameUpdated);
   });
 
+  it('tracks Downloads hostname update when cluster routers have no default router', async () => {
+    mutate.mockImplementation((_data, { onSuccess }) => {
+      onSuccess?.();
+    });
+
+    const { user } = withState(defaultReduxState).render(
+      <EditApplicationIngressDialog {...defaultProps} isHypershiftCluster clusterRouters={{}} />,
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Set downloads hostname pair' }));
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+
+    expect(trackMock).toHaveBeenCalledWith(trackEvents.HcpDownloadsHostnameUpdated);
+  });
+
   it('tracks both hostname updates when Console and Downloads hostnames change in one save', async () => {
     mutate.mockImplementation((_data, { onSuccess }) => {
       onSuccess?.();
