@@ -1,63 +1,55 @@
 # Testing cluster listing through the Seaplane SSO API
 
-The existing clusters page can read its rows from the Seaplane API without
-changing the table UI. When opened through the FEC proxy on
-`stage.foo.redhat.com:1337`, UHC uses the same-origin `/sso/api/` path, so you
-do not need to set `SEAPLANE_API_URL`. The page provides a field for the caller
-ARN.
+The existing clusters page can read rows from Seaplane without changing the
+table UI. When the app is opened through `stage.foo.redhat.com:1337`, UHC uses
+the same-origin `/prod/sso/api/` path automatically. The clusters page includes
+a caller-ARN field; applying an ARN stores it in session storage (not the URL)
+and reloads the list. `SEAPLANE_CALLER_ARN` can optionally provide the field's
+initial value.
+
+## Start the app
+
+The current ephemeral Gateway host can be passed to the proxy route at startup:
 
 ```bash
-SEAPLANE_API_GATEWAY_URL='https://<ephemeral-api-gateway-host>' \
+SEAPLANE_API_GATEWAY_URL='https://jphtmmonkey.execute-api.us-east-1.amazonaws.com' \
 npm run start -- --clouddotEnv stage
 ```
 
-Set `SEAPLANE_API_GATEWAY_URL` to the ephemeral Gateway host in the `/sso/*`
-route in `fec.config.js`. Alternatively, hardcode that host in the route. The
-page stores an applied ARN in session storage (not in the URL) and reloads the
-list. `SEAPLANE_CALLER_ARN` can optionally supply the field's initial value.
-The list query calls `GET v0/clusters`, passing Seaplane's `limit` and `offset`
-pagination parameters. Without a Seaplane proxy URL (or an explicit
-`SEAPLANE_API_URL` override), UHC uses its normal OCM APIs.
-
-Use only a test ARN/environment: the SSO authorizer treats this header as a
-caller-selected ARN, not as proof that the logged-in SSO user owns that AWS
-identity. Backend enrollment and authorization still apply.
+You can instead hardcode the Gateway host in `fec.config.js`. Without a
+Seaplane API URL or caller ARN, UHC continues using its normal OCM APIs.
 
 ## Proxy route
 
-For local development with `npm run start -- --clouddotEnv stage`, edit
-[`fec.config.js`](../fec.config.js). Its `customProxy` and `routes` entries
-currently only configure `/mockdata`; add a `/sso/*` route there with `host`
-set to the ephemeral Seaplane API Gateway host. The app requests
-`/sso/api/v0/clusters` directly, so no path rewrite is needed: the Gateway
-strips `/sso` and forwards `/api/v0/clusters` to Seaplane API. The
-`clouddotEnv` option selects the local frontend proxy environment; it does not
-add the Seaplane route by itself.
-
-For example, add this entry to the existing `routes` object (keep the existing
-`/mockdata` entry):
+In [`fec.config.js`](../fec.config.js), add a `/prod/sso/*` route to the
+existing `routes` object (keep the `/mockdata` route):
 
 ```js
-'/sso/*': {
-  host: process.env.SEAPLANE_API_GATEWAY_URL || 'https://<ephemeral-api-gateway-host>',
+'/prod/sso/*': {
+  host:
+    process.env.SEAPLANE_API_GATEWAY_URL ||
+    'https://jphtmmonkey.execute-api.us-east-1.amazonaws.com',
 },
 ```
 
-Set `SEAPLANE_API_URL` to the local proxy prefix
-`https://stage.foo.redhat.com:1337/sso/api/`. The route's `host` is the
-upstream Gateway host, not `stage.foo.redhat.com:1337`.
+The browser request through the local proxy is:
 
-Seaplane's list endpoint returns Kubernetes-style cluster resources and a
-`total`/`limit`/`offset` envelope. UHC currently displays `metadata.name` as
-the row ID/name, and maps phase, version, and AWS region into the fields used
-by the existing table. Detail links and actions still use OCM APIs and are not
-adapted yet.
+```text
+https://stage.foo.redhat.com:1337/prod/sso/api/v0/renderedhostedclusters
+```
 
-For Konflux CI, the frontend-dev-proxy Caddy config is external to this repo
-and is supplied by the `ocm-ui-dev-proxy-caddyfile` ConfigMap; that is separate
-from the local `fec.config.js` setup.
+The `/prod` segment selects the API Gateway stage. The SSO route removes
+`/sso` before forwarding `/api/v0/renderedhostedclusters` to Seaplane API. The
+proxy route's `host` is the upstream Gateway host, not `stage.foo.redhat.com`.
 
-Ensure the proxy keeps the incoming `Cookie` and `X-Amz-Caller-Arn` headers.
-The browser must send the Red Hat `cs_jwt` cookie to the proxy origin for the
-SSO authorizer to validate it. The SSO API Gateway integration clears the
-cookie before forwarding the request to Seaplane API.
+## Data mapping and limitations
+
+Seaplane returns a paginated list of rendered HostedCluster resources. UHC maps
+their `metadata.name`, HostedCluster conditions/version, and AWS region into
+the existing cluster-list row model. Detail links and actions still use OCM
+APIs and are not adapted yet.
+
+The proxy must preserve the incoming `Cookie` and `X-Amz-Caller-Arn` headers.
+The browser sends the Red Hat `cs_jwt` cookie to the proxy origin for the SSO
+authorizer; API Gateway injects the trusted account and caller identity before
+forwarding the request.

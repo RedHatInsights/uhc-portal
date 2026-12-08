@@ -29,7 +29,7 @@ describe('fetchGlobalClusters', () => {
   const mockedSubscription = { cluster_id: 'my_cluster_id_1' } as Subscription;
 
   it('fetches and adapts a Seaplane cluster for the existing cluster list row', async () => {
-    const apiUrl = 'https://stage.foo.redhat.com:1337/sso/api/';
+    const apiUrl = 'https://stage.foo.redhat.com:1337/prod/sso/api/';
     const callerArn = 'arn:aws:iam::123456789012:role/cluster-list-test';
     process.env.SEAPLANE_API_URL = apiUrl;
     process.env.SEAPLANE_CALLER_ARN = callerArn;
@@ -44,12 +44,13 @@ describe('fetchGlobalClusters', () => {
               creationTimestamp: '2025-01-01T00:00:00Z',
             },
             spec: {
-              hostedCluster: {
-                platform: { aws: { region: 'us-east-1' } },
-                release: { image: 'quay.io/openshift/release:4.17.2-x86_64' },
-              },
+              platform: { aws: { region: 'us-east-1' } },
+              release: { image: 'quay.io/openshift/release:4.17.2-x86_64' },
             },
-            status: { phase: 'Ready', version: '4.17.2' },
+            status: {
+              conditions: [{ type: 'Available', status: 'True', message: 'Available' }],
+              version: { history: [{ state: 'Completed', version: '4.17.2' }] },
+            },
           },
         ],
         total: 1,
@@ -61,7 +62,7 @@ describe('fetchGlobalClusters', () => {
     const result = await fetchSeaplaneClusters(20, 0);
 
     expect(getAPIRequestMock).toHaveBeenCalledWith(apiUrl);
-    expect(apiRequestMock.get).toHaveBeenCalledWith('v0/clusters', {
+    expect(apiRequestMock.get).toHaveBeenCalledWith('v0/renderedhostedclusters', {
       params: { limit: 20, offset: 0 },
       headers: { 'X-Amz-Caller-Arn': callerArn },
     });

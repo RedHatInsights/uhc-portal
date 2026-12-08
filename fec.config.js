@@ -39,7 +39,7 @@ module.exports = {
     },
     ...(process.env.SEAPLANE_API_GATEWAY_URL
       ? {
-          '/sso/*': {
+          '/prod/sso/*': {
             host: process.env.SEAPLANE_API_GATEWAY_URL,
           },
         }

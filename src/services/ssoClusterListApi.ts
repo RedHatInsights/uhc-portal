@@ -16,7 +16,7 @@ export const getSeaplaneApiUrl = () => {
     window.location.port === '1337' &&
     window.location.hostname.endsWith('.foo.redhat.com')
   ) {
-    return `${window.location.origin}/sso/api/`;
+    return `${window.location.origin}/prod/sso/api/`;
   }
 
   return '';
