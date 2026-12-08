@@ -1,15 +1,15 @@
 import React from 'react';
-import { Formik } from 'formik';
+import { Formik, FormikValues } from 'formik';
 
 import docLinks from '~/common/docLinks.mjs';
 import { checkAccessibility, render, screen, within } from '~/testUtils';
 
 import { FieldId } from '../constants';
 
-import CIDRScreen from './CIDRScreen';
+import { CIDRScreen } from './CIDRScreen';
 
 describe('<CIDRScreen />', () => {
-  const build = (formValues = {}) => (
+  const build = (formValues: FormikValues = {}) => (
     <Formik
       initialValues={{
         [FieldId.CloudProvider]: 'aws',
@@ -97,7 +97,8 @@ describe('<CIDRScreen />', () => {
           }),
         );
         const formGroup = screen.getByLabelText(fieldLabel).closest('.pf-v6-c-form__group');
-        const moreInfoBtn = within(formGroup).getByLabelText('More information');
+        expect(formGroup).not.toBeNull();
+        const moreInfoBtn = within(formGroup as HTMLElement).getByLabelText('More information');
 
         await user.click(moreInfoBtn);
         const link = screen.getByText('Learn more');
