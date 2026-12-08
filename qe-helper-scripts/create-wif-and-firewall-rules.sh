@@ -255,7 +255,7 @@ check_prereqs() {
     fi
 
     if [[ -z "${WIF_PUBLIC}" || -z "${WIF_PRIVATE}" || -z "${WIF_SHARED}" ]]; then
-      print_error "Could not resolve WIF display names. Pass --wif-* or set a GCP project so a missing or empty QE_GCP_WIF_CONFIG* key can be created."
+      print_error "Could not resolve WIF display names. Pass --wif-* or set QE_GCP_WIF_CONFIG* in playwright.env.json (or a GCP project for auto-generated names)."
       exit 1
     fi
 

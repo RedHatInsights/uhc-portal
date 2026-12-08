@@ -363,15 +363,14 @@ jobs:
           # KMS names stay fixed. Cleanup does not delete keys, so a per-build
           # VPC name must not create a new key ring, key, and service account.
           # Firewall names follow the VPC name so runs do not share rule sets.
-          # Public and private rules are created fresh. The shared rule set is
-          # left in place. Named WIF configs are reused. A missing or empty WIF
-          # key is created by create-wif-and-firewall-rules.sh.
+          # Public, PSC, and shared-VPC BYO firewalls are created per run. WIF names come
+          # from playwright.env.json when set; otherwise the helper script creates them.
+          # Shared VPC host/VPC are not created here (existing host project + VPC).
           ./qe-helper-scripts/create-gcp-infrastructure.sh \
             --project "$PROJECT_ID" \
             --vpc-name "$VPC_NAME" \
             --fw-prefix "$VPC_NAME" \
             --with-firewall \
-            --skip-fw-shared \
             --key-ring-name playwright-osd-keyring \
             --key-name playwright-osd-key \
             --kms-sa-id playwright-osd-sa
@@ -716,47 +715,13 @@ jobs:
           gcloud auth activate-service-account "$CLIENT_EMAIL" --key-file="$SA_KEY" --project="$PROJECT_ID"
           gcloud config set project "$PROJECT_ID"
 
-          OCM_READY=false
-          if ! command -v ocm >/dev/null; then
-            echo "ocm is not installed; firewall cleanup will be skipped"
-          else
-            QE_ORGADMIN_CLIENT_ID=$(jq -r '.QE_ORGADMIN_CLIENT_ID // empty' playwright.env.json)
-            QE_ORGADMIN_CLIENT_SECRET=$(jq -r '.QE_ORGADMIN_CLIENT_SECRET // empty' playwright.env.json)
-            INPUT_EUT="${{ inputs.EUT || 'staging' }}"
-            if [ "$INPUT_EUT" = "production" ]; then
-              OCM_URL="production"
-            else
-              OCM_URL="staging"
-            fi
-            OCM_LOGIN_LOG=$(mktemp)
-            if [ -n "$QE_ORGADMIN_CLIENT_ID" ] && [ -n "$QE_ORGADMIN_CLIENT_SECRET" ] \
-              && ocm login --client-id "$QE_ORGADMIN_CLIENT_ID" --client-secret "$QE_ORGADMIN_CLIENT_SECRET" --url "$OCM_URL" >"$OCM_LOGIN_LOG" 2>&1 \
-              && ocm gcp list wif-configs --no-headers >>"$OCM_LOGIN_LOG" 2>&1; then
-              OCM_READY=true
-              echo "OCM login successful"
-              rm -f "$OCM_LOGIN_LOG"
-            else
-              echo "OCM login failed; firewall cleanup may fail"
-              if [ -s "$OCM_LOGIN_LOG" ]; then
-                grep -vF -e "$QE_ORGADMIN_CLIENT_SECRET" -e "$QE_ORGADMIN_CLIENT_ID" "$OCM_LOGIN_LOG" || true
-              fi
-              rm -f "$OCM_LOGIN_LOG"
-            fi
-          fi
-
           chmod +x ./qe-helper-scripts/create-gcp-infrastructure.sh
           VPC_NAME="ocmui-${{ github.run_id }}-${{ github.run_attempt }}"
           echo "Cleaning up GCP VPC name: $VPC_NAME"
-          # Setup never creates the shared rule set. Keep --skip-fw-shared even when
-          # OCM login fails: any FIREWALL_RULES_NAME in playwright.env.json still
-          # runs firewall cleanup, and without this flag that cleanup deletes
-          # SHARED_VPC_INFRA.FIREWALL_RULES_NAME or test-firewall-shared.
-          FIREWALL_ARGS=(--skip-fw-shared)
-          if [ "$OCM_READY" = "true" ]; then
-            FIREWALL_ARGS+=(--with-firewall --fw-prefix "$VPC_NAME")
-          fi
+          # Always delete per-run BYO firewalls (public, PSC, shared) before VPC teardown.
           ./qe-helper-scripts/create-gcp-infrastructure.sh \
             --project "$PROJECT_ID" \
             --vpc-name "$VPC_NAME" \
-            "${FIREWALL_ARGS[@]}" \
+            --with-firewall \
+            --fw-prefix "$VPC_NAME" \
             --cleanup
