@@ -22,10 +22,17 @@ import modals from '~/components/common/Modal/modals';
 import shouldShowModal from '~/components/common/Modal/ModalSelectors';
 import useAnalytics from '~/hooks/useAnalytics';
 import { useEditClusterIngressMutation } from '~/queries/ClusterDetailsQueries/NetworkingTab/useEditClusterIngress';
+import { HCP_CUSTOM_COMPONENT_ROUTES } from '~/queries/featureGates/featureConstants';
+import { useFeatureGate } from '~/queries/featureGates/useFetchFeatureGate';
 import { useGlobalState } from '~/redux/hooks';
 import { LoadBalancerFlavor } from '~/types/clusters_mgmt.v1/enums';
 import { ErrorState } from '~/types/types';
 
+import {
+  canSaveHcpComponentRouteValues,
+  clearClearedConsoleHostname,
+  setClearedConsoleHostname,
+} from '../../NetworkingHelpers';
 import {
   apiSelectorsToFormRows,
   ClusterRouters,
@@ -64,6 +71,7 @@ const EditApplicationIngressDialog: React.FC<EditApplicationIngressDialogProps> 
   } = useEditClusterIngressMutation(clusterID, region);
   const dispatch = useDispatch();
   const track = useAnalytics();
+  const isHcpCustomComponentRoutesEnabled = useFeatureGate(HCP_CUSTOM_COMPONENT_ROUTES);
   const isOpen = useGlobalState((state) => shouldShowModal(state, modals.EDIT_APPLICATION_INGRESS));
 
   if (!isOpen) {
@@ -104,6 +112,16 @@ const EditApplicationIngressDialog: React.FC<EditApplicationIngressDialogProps> 
       }
     : undefined;
 
+  const canShowHcpComponentRoutes = !!isHypershiftCluster && isHcpCustomComponentRoutesEnabled;
+  const componentRouteProps = canShowHcpComponentRoutes
+    ? {
+        consoleHostname: clusterRouters.default?.consoleHostname || '',
+        consoleTlsSecretRef: clusterRouters.default?.consoleTlsSecretRef || '',
+        downloadsHostname: clusterRouters.default?.downloadsHostname || '',
+        downloadsTlsSecretRef: clusterRouters.default?.downloadsTlsSecretRef || '',
+      }
+    : undefined;
+
   return (
     <Formik
       initialValues={{
@@ -111,16 +129,26 @@ const EditApplicationIngressDialog: React.FC<EditApplicationIngressDialogProps> 
         is_nlb_load_balancer: clusterRouters.default?.loadBalancer === LoadBalancerFlavor.nlb,
         default_router_address: clusterRouters.default?.address,
         ...ingressProps,
+        ...componentRouteProps,
       }}
       onSubmit={(values) => {
         const currentData = {
           ...clusterRouters,
         };
         const formData = { ...values };
+        const previousConsoleHostname = (clusterRouters.default?.consoleHostname || '').trim();
+        const nextConsoleHostname = (values.consoleHostname || '').trim();
         editClusterIngress(
           { formData, currentData },
           {
             onSuccess: () => {
+              if (clusterID) {
+                if (previousConsoleHostname && !nextConsoleHostname) {
+                  setClearedConsoleHostname(clusterID, previousConsoleHostname);
+                } else if (nextConsoleHostname) {
+                  clearClearedConsoleHostname(clusterID);
+                }
+              }
               if (
                 hasConfiguredExcludeNamespaceSelectors(
                   values.defaultRouterExcludeNamespaceSelectors,
@@ -137,53 +165,61 @@ const EditApplicationIngressDialog: React.FC<EditApplicationIngressDialogProps> 
         );
       }}
     >
-      {({ dirty, handleSubmit, validateForm, setTouched, values }) => (
-        <Modal
-          id="edit-application-ingress-modal"
-          variant={ModalVariant.medium}
-          onClose={onClose}
-          isOpen
-          aria-labelledby="edit-application-ingress-modal"
-          aria-describedby="modal-box-edit-application-ingress"
-        >
-          <ModalHeader title="Edit application ingress" labelId="edit-application-ingress-modal" />
-          <ModalBody>
-            {editRoutersError}
-            <Form>
-              <DefaultIngressFieldsFormik
-                isDay2
-                hasSufficientIngressEditVersion={hasSufficientIngressEditVersion}
-                canEditLoadBalancer={canEditLoadBalancer}
-                canShowLoadBalancer={canShowLoadBalancer}
-                areFieldsDisabled={isHypershiftCluster}
-                isHypershiftCluster={isHypershiftCluster}
-                values={values}
-                provider={provider}
-              />
-            </Form>
-          </ModalBody>
-          <ModalFooter>
-            <Button
-              variant="primary"
-              onClick={async () => {
-                const errors = await validateForm();
-                if (Object.keys(errors).length > 0) {
-                  setTouched(setNestedObjectValues(errors, true));
-                  return;
-                }
-                handleSubmit();
-              }}
-              isDisabled={!dirty || isPending}
-              isLoading={isPending}
-            >
-              Save
-            </Button>
-            <Button variant="link" onClick={onClose} isDisabled={isPending}>
-              Cancel
-            </Button>
-          </ModalFooter>
-        </Modal>
-      )}
+      {({ dirty, handleSubmit, validateForm, setTouched, values }) => {
+        const canSaveHcpComponentRoutes =
+          !canShowHcpComponentRoutes || canSaveHcpComponentRouteValues(values);
+
+        return (
+          <Modal
+            id="edit-application-ingress-modal"
+            variant={ModalVariant.medium}
+            onClose={onClose}
+            isOpen
+            aria-labelledby="edit-application-ingress-modal"
+            aria-describedby="modal-box-edit-application-ingress"
+          >
+            <ModalHeader
+              title="Edit application ingress"
+              labelId="edit-application-ingress-modal"
+            />
+            <ModalBody>
+              {editRoutersError}
+              <Form>
+                <DefaultIngressFieldsFormik
+                  isDay2
+                  hasSufficientIngressEditVersion={hasSufficientIngressEditVersion}
+                  canEditLoadBalancer={canEditLoadBalancer}
+                  canShowLoadBalancer={canShowLoadBalancer}
+                  areFieldsDisabled={isHypershiftCluster}
+                  isHypershiftCluster={isHypershiftCluster}
+                  values={values}
+                  provider={provider}
+                />
+              </Form>
+            </ModalBody>
+            <ModalFooter>
+              <Button
+                variant="primary"
+                onClick={async () => {
+                  const errors = await validateForm();
+                  if (Object.keys(errors).length > 0) {
+                    setTouched(setNestedObjectValues(errors, true));
+                    return;
+                  }
+                  handleSubmit();
+                }}
+                isDisabled={!dirty || isPending || !canSaveHcpComponentRoutes}
+                isLoading={isPending}
+              >
+                Save
+              </Button>
+              <Button variant="link" onClick={onClose} isDisabled={isPending}>
+                Cancel
+              </Button>
+            </ModalFooter>
+          </Modal>
+        );
+      }}
     </Formik>
   );
 };
