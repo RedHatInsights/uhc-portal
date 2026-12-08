@@ -73,6 +73,7 @@ import ClusterListFilterDropdown from './components/ClusterListFilterDropdown';
 import ClusterListTable from './components/ClusterListTable';
 import { PaginationRow } from './components/PaginationRow';
 import { RefreshButton } from './components/RefreshButton';
+import SeaplaneCallerArnSetting from './components/SeaplaneCallerArnSetting';
 import ViewOnlyMyClustersToggle from './components/ViewOnlyMyClustersToggle';
 
 import './ClusterList.scss';
@@ -371,6 +372,11 @@ const ClusterList = ({
       <AppPage title={PAGE_TITLE}>
         <PageSection hasBodyWrapper={false}>
           <GlobalErrorBox />
+          <Toolbar id="cluster-list-seaplane-settings">
+            <ToolbarContent>
+              <SeaplaneCallerArnSetting />
+            </ToolbarContent>
+          </Toolbar>
           <div data-ready>
             <ClusterListEmptyState showTabbedView={showTabbedView} />
           </div>
@@ -419,6 +425,7 @@ const ClusterList = ({
                     view={CLUSTERS_VIEW}
                   />
                 </ToolbarItem>
+                <SeaplaneCallerArnSetting />
                 {isRestrictedEnv() ? null : (
                   <ToolbarItem
                     className="ocm-c-toolbar__item-cluster-list-filter-dropdown"

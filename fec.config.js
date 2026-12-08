@@ -37,6 +37,13 @@ module.exports = {
     '/mockdata': {
       host: 'http://localhost:8010',
     },
+    ...(process.env.SEAPLANE_API_GATEWAY_URL
+      ? {
+          '/sso/*': {
+            host: process.env.SEAPLANE_API_GATEWAY_URL,
+          },
+        }
+      : {}),
   },
   plugins: [
     new ForkTsCheckerWebpackPlugin(),
@@ -44,6 +51,8 @@ module.exports = {
       APP_DEVMODE: process.env.NODE_ENV !== 'production',
       APP_SENTRY_RELEASE_VERSION: JSON.stringify(process.env.SENTRY_VERSION),
       APP_DEV_SERVER: process.env.NODE_ENV !== 'production',
+      'process.env.SEAPLANE_API_URL': JSON.stringify(process.env.SEAPLANE_API_URL || ''),
+      'process.env.SEAPLANE_CALLER_ARN': JSON.stringify(process.env.SEAPLANE_CALLER_ARN || ''),
     }),
     bundleAnalyzer,
     new MonacoWebpackPlugin({

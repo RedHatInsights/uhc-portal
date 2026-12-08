@@ -1,15 +1,84 @@
+import apiRequest, { type APIRequest, getAPIRequest } from '~/services/apiRequest';
 import assistedService from '~/services/assistedService';
 import * as clusterService from '~/services/clusterService';
 import { Subscription } from '~/types/accounts_mgmt.v1';
 
-import { fetchAIClusters, fetchManagedClusters } from './fetchClusters';
+import { fetchAIClusters, fetchManagedClusters, fetchSeaplaneClusters } from './fetchClusters';
+
+const getAPIRequestMock = getAPIRequest as jest.MockedFunction<typeof getAPIRequest>;
+const apiRequestMock = apiRequest as unknown as jest.Mocked<typeof apiRequest>;
+const originalSeaplaneApiUrl = process.env.SEAPLANE_API_URL;
+const originalSeaplaneCallerArn = process.env.SEAPLANE_CALLER_ARN;
 
 describe('fetchGlobalClusters', () => {
   afterEach(() => {
     jest.clearAllMocks();
+    window.sessionStorage.removeItem('seaplaneCallerArn');
+    if (originalSeaplaneApiUrl === undefined) {
+      delete process.env.SEAPLANE_API_URL;
+    } else {
+      process.env.SEAPLANE_API_URL = originalSeaplaneApiUrl;
+    }
+    if (originalSeaplaneCallerArn === undefined) {
+      delete process.env.SEAPLANE_CALLER_ARN;
+    } else {
+      process.env.SEAPLANE_CALLER_ARN = originalSeaplaneCallerArn;
+    }
   });
 
   const mockedSubscription = { cluster_id: 'my_cluster_id_1' } as Subscription;
+
+  it('fetches and adapts a Seaplane cluster for the existing cluster list row', async () => {
+    const apiUrl = 'https://stage.foo.redhat.com:1337/sso/api/';
+    const callerArn = 'arn:aws:iam::123456789012:role/cluster-list-test';
+    process.env.SEAPLANE_API_URL = apiUrl;
+    process.env.SEAPLANE_CALLER_ARN = callerArn;
+    getAPIRequestMock.mockReturnValue(apiRequest as APIRequest);
+    apiRequestMock.get.mockResolvedValue({
+      data: {
+        items: [
+          {
+            metadata: {
+              name: 'rosa-cluster',
+              uid: 'cluster-uid',
+              creationTimestamp: '2025-01-01T00:00:00Z',
+            },
+            spec: {
+              hostedCluster: {
+                platform: { aws: { region: 'us-east-1' } },
+                release: { image: 'quay.io/openshift/release:4.17.2-x86_64' },
+              },
+            },
+            status: { phase: 'Ready', version: '4.17.2' },
+          },
+        ],
+        total: 1,
+        limit: 20,
+        offset: 0,
+      },
+    });
+
+    const result = await fetchSeaplaneClusters(20, 0);
+
+    expect(getAPIRequestMock).toHaveBeenCalledWith(apiUrl);
+    expect(apiRequestMock.get).toHaveBeenCalledWith('v0/clusters', {
+      params: { limit: 20, offset: 0 },
+      headers: { 'X-Amz-Caller-Arn': callerArn },
+    });
+    expect(result.total).toBe(1);
+    expect(result.seaplaneClusters[0]).toMatchObject({
+      id: 'rosa-cluster',
+      name: 'rosa-cluster',
+      openshift_version: '4.17.2',
+      region: { id: 'us-east-1' },
+      state: 'ready',
+      subscription: {
+        id: 'rosa-cluster',
+        cluster_id: 'rosa-cluster',
+        display_name: 'rosa-cluster',
+      },
+    });
+  });
 
   describe('fetchManagedClusters', () => {
     const mockGetClusterServiceForRegion = jest.spyOn(clusterService, 'getClusterServiceForRegion');

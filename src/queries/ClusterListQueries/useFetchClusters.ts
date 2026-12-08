@@ -5,6 +5,7 @@ import { useQueries, UseQueryOptions } from '@tanstack/react-query';
 
 import { ARCHIVED_CLUSTERS_VIEW, CLUSTERS_VIEW } from '~/redux/constants/viewConstants';
 import { useGlobalState } from '~/redux/hooks/useGlobalState';
+import { getSsoClusterListApiConfig } from '~/services/ssoClusterListApi';
 import { type Subscription } from '~/types/accounts_mgmt.v1';
 import { Cluster } from '~/types/clusters_mgmt.v1';
 import { ClusterWithPermissions } from '~/types/types';
@@ -14,7 +15,11 @@ import {
   ErrorResponse,
   formatClusterListError,
 } from './helpers/createResponseForFetchCluster';
-import { fetchAIClusters, fetchManagedClusters } from './helpers/fetchClusters';
+import {
+  fetchAIClusters,
+  fetchManagedClusters,
+  fetchSeaplaneClusters,
+} from './helpers/fetchClusters';
 import { useFetchCanEditDelete } from './helpers/useFetchCanEditDelete';
 import {
   buildSearchClusterQuery,
@@ -30,6 +35,7 @@ import { useFetchSubscriptions } from './helpers/useFetchSubscriptions';
 const REGION_ID = 'rh_region_id';
 
 export const useFetchClusters = (isArchived = false, useManagedEndpoints = true) => {
+  const isSeaplaneApiEnabled = Boolean(getSsoClusterListApiConfig());
   const viewOptionsType = isArchived ? ARCHIVED_CLUSTERS_VIEW : CLUSTERS_VIEW;
 
   const [queries, setQueries] = React.useState<UseQueryOptions[]>([]);
@@ -73,6 +79,7 @@ export const useFetchClusters = (isArchived = false, useManagedEndpoints = true)
     isError: isSubscriptionsError,
     error: rawSubscriptionsError,
   } = useFetchSubscriptions({
+    enabled: !isSeaplaneApiEnabled,
     viewOptions,
     isArchived,
     userName,
@@ -103,7 +110,7 @@ export const useFetchClusters = (isArchived = false, useManagedEndpoints = true)
 
   const doesAIQueryExist = isExistingQuery(queries, aiQueryKey);
 
-  if (subscriptionIds && subscriptionIds.length > 0 && !doesAIQueryExist) {
+  if (!isSeaplaneApiEnabled && subscriptionIds && subscriptionIds.length > 0 && !doesAIQueryExist) {
     setQueries((currentQueries) => [
       ...currentQueries,
       {
@@ -133,27 +140,50 @@ export const useFetchClusters = (isArchived = false, useManagedEndpoints = true)
   });
 
   // Create queries for each managed clusters endpoint
-  const managedClustersQueries = Object.keys(managedClusters).reduce((managedQueries, region) => {
-    const searchQuery = buildSearchClusterQuery(managedClusters[region], 'cluster_id');
-    const regionQueryKey = createQueryKey({
-      type: 'clusters',
-      clusterTypeOrRegion: region,
-      viewOptions,
-      other: [searchQuery],
-      isArchived,
-    });
-    if (isExistingQuery(queries, regionQueryKey) || managedClusters[region].length === 0) {
-      return managedQueries;
-    }
+  const managedClustersQueries = isSeaplaneApiEnabled
+    ? (() => {
+        const seaplaneQueryKey = createQueryKey({
+          type: 'clusters',
+          clusterTypeOrRegion: 'seaplane',
+          viewOptions,
+          isArchived,
+        });
+        if (isExistingQuery(queries, seaplaneQueryKey)) {
+          return [];
+        }
 
-    return [
-      ...managedQueries,
-      {
-        queryKey: regionQueryKey,
-        queryFn: async () => fetchManagedClusters(managedClusters[region], region),
-      },
-    ];
-  }, [] as any);
+        return [
+          {
+            queryKey: seaplaneQueryKey,
+            queryFn: () =>
+              fetchSeaplaneClusters(
+                viewOptions.pageSize,
+                (viewOptions.currentPage - 1) * viewOptions.pageSize,
+              ),
+          },
+        ];
+      })()
+    : Object.keys(managedClusters).reduce((managedQueries, region) => {
+        const searchQuery = buildSearchClusterQuery(managedClusters[region], 'cluster_id');
+        const regionQueryKey = createQueryKey({
+          type: 'clusters',
+          clusterTypeOrRegion: region,
+          viewOptions,
+          other: [searchQuery],
+          isArchived,
+        });
+        if (isExistingQuery(queries, regionQueryKey) || managedClusters[region].length === 0) {
+          return managedQueries;
+        }
+
+        return [
+          ...managedQueries,
+          {
+            queryKey: regionQueryKey,
+            queryFn: async () => fetchManagedClusters(managedClusters[region], region),
+          },
+        ];
+      }, [] as any);
 
   if (managedClustersQueries.length > 0) {
     setQueries((currentQueries) => [...currentQueries, ...managedClustersQueries]);
@@ -177,9 +207,14 @@ export const useFetchClusters = (isArchived = false, useManagedEndpoints = true)
 
         let aiClusters: Cluster[] = [];
         let managedClusters: Cluster[] = [];
+        let seaplaneClusters: ClusterWithPermissions[] = [];
+        let seaplaneTotal: number | undefined;
 
         results?.forEach((result) => {
-          if (result.data?.aiClusters) {
+          if (result.data?.seaplaneClusters) {
+            seaplaneClusters = result.data.seaplaneClusters;
+            seaplaneTotal = result.data.total;
+          } else if (result.data?.aiClusters) {
             aiClusters = result.data?.aiClusters;
           } else if (result.data && result.data.managedClusters) {
             managedClusters = [...managedClusters, ...result.data.managedClusters];
@@ -208,7 +243,9 @@ export const useFetchClusters = (isArchived = false, useManagedEndpoints = true)
           });
         }
 
-        const clusters = createResponseForFetchClusters(returnSubscriptionMap);
+        const clusters = isSeaplaneApiEnabled
+          ? seaplaneClusters
+          : createResponseForFetchClusters(returnSubscriptionMap);
 
         const errors = results
           ?.filter((result) => !!result.error)
@@ -224,12 +261,12 @@ export const useFetchClusters = (isArchived = false, useManagedEndpoints = true)
           isError: results.some((result) => result.isError),
           data: {
             clusters,
-            clusterTotal: total,
+            clusterTotal: isSeaplaneApiEnabled ? seaplaneTotal || 0 : total,
           },
           errors,
         };
       },
-      [subscriptionMap, total],
+      [isSeaplaneApiEnabled, subscriptionMap, total],
     ),
   });
 
@@ -252,12 +289,22 @@ export const useFetchClusters = (isArchived = false, useManagedEndpoints = true)
   );
 
   return {
-    isLoading: isCanUpdateDeleteLoading || isSubscriptionsLoading || isClustersLoading,
-    isFetching: isCanUpdateDeleteFetching || isSubscriptionsFetching || isClustersFetching,
+    isLoading:
+      (!isSeaplaneApiEnabled && (isCanUpdateDeleteLoading || isSubscriptionsLoading)) ||
+      isClustersLoading,
+    isFetching: isSeaplaneApiEnabled
+      ? isClustersFetching
+      : isCanUpdateDeleteFetching || isSubscriptionsFetching || isClustersFetching,
     data: { items: clustersWithEditDelete || [], itemsCount: data?.clusterTotal },
-    isFetched: isCanUpdateDeleteFetched && isSubscriptionsFetched && isClustersFetched,
-    isError: isCanUpdateDeleteError || isSubscriptionsError || isClustersError,
-    errors: [...canEditDeleteErrors, ...subscriptionsError, ...clustersError],
+    isFetched:
+      (isSeaplaneApiEnabled || (isCanUpdateDeleteFetched && isSubscriptionsFetched)) &&
+      isClustersFetched,
+    isError:
+      (!isSeaplaneApiEnabled && (isCanEditDeleteError || isSubscriptionsError)) || isClustersError,
+    errors: [
+      ...(isSeaplaneApiEnabled ? [] : [...canEditDeleteErrors, ...subscriptionsError]),
+      ...clustersError,
+    ],
     refetch,
     isClustersDataPending,
   };

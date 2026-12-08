@@ -19,6 +19,8 @@ export type FetchClusterQueryResults = UseQueryResult & {
   data?: {
     managedClusters?: any[];
     aiClusters?: any[];
+    seaplaneClusters?: ClusterWithPermissions[];
+    total?: number;
   };
 };
 
