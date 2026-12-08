@@ -55,7 +55,13 @@ The test configuration uses `playwright.env.json` for environment-specific setti
 
 `qe-helper-scripts/create-aws-infrastructure.sh` creates the AWS resources those tests use and writes the resulting ids into `playwright.env.json` at the repo root. Run `./qe-helper-scripts/create-aws-infrastructure.sh --help` to see how to use it.
 
-`qe-helper-scripts/create-gcp-infrastructure.sh` creates the GCP VPC and KMS resources OSD GCP tests use and, with `--with-firewall`, provisions BYO firewall rule sets (public, PSC, and shared VPC) via `qe-helper-scripts/create-wif-and-firewall-rules.sh`, updating `playwright.env.json` at the repo root. Use the OCM CLI (`ocm login`) with `QE_ORGADMIN_CLIENT_ID` and `QE_ORGADMIN_CLIENT_SECRET` for WIF and firewall steps. WIF names are taken from `QE_GCP_WIF_CONFIG*` when set; otherwise the helper creates stable names in OCM. Shared VPC host networks are not created—firewalls target the existing host project and VPC from `QE_INFRA_GCP.SHARED_VPC_INFRA`. The e2e smoke workflow runs this path when GCP infra is enabled. Run `./qe-helper-scripts/create-gcp-infrastructure.sh --help` and `./qe-helper-scripts/create-wif-and-firewall-rules.sh --help` for options.
+`qe-helper-scripts/create-gcp-infrastructure.sh` creates the GCP VPC and KMS resources OSD GCP tests use. With `--with-firewall` and `--fw-prefix PREFIX`, it calls `qe-helper-scripts/create-wif-and-firewall-rules.sh` to create per-run BYO firewall rule sets (`PREFIX-public`, `PREFIX-psc`, `PREFIX-shared`), ensure WIF configs exist, and update `playwright.env.json` at the repo root. WIF display names come from `QE_GCP_WIF_CONFIG*` when set; otherwise the helper assigns stable `playwright-<project>[-private|-shared]` names and creates missing configs in OCM. WIF configs are reused across runs and are not deleted on cleanup. Shared VPC **host** networks are not provisioned—only firewalls against the existing host project and VPC from `QE_INFRA_GCP.SHARED_VPC_INFRA`.
+
+**Local:** Install `gcloud` and `ocm`. Authenticate with `rosa login` (token or client credentials) or `ocm login`—both use the shared OCM config (`~/.config/ocm/ocm.json`). Run the GCP service account via `QE_GCP_OSDCCSADMIN_JSON` through `gcloud auth activate-service-account`, then invoke the script (see `--help`).
+
+**CI (`.github/workflows/e2e-smoke-playwright.yml`):** GCP setup runs when `RUN_GCP_INFRA` is true (smoke/OSD grep tags include `@smoke` or `@osd`), after AWS and ROSA setup. The workflow installs the OCM CLI, runs `rosa login` with `QE_ORGADMIN_CLIENT_ID` / `QE_ORGADMIN_CLIENT_SECRET`, then probes `ocm gcp list wif-configs` and reuses that session when valid; otherwise it runs `ocm login` with the same credentials. Infra uses a per-job VPC/firewall prefix (`ocmui-<run_id>-<attempt>`). Job cleanup always passes `--with-firewall` and the same prefix to delete public, PSC, and shared BYO firewalls before VPC teardown.
+
+Run `./qe-helper-scripts/create-gcp-infrastructure.sh --help` and `./qe-helper-scripts/create-wif-and-firewall-rules.sh --help` for CLI options.
 
 #### Example `playwright.env.json` Structure
 
@@ -89,8 +95,8 @@ The test configuration uses `playwright.env.json` for environment-specific setti
   "QE_ORGADMIN_USER": "org admin username",
   "QE_ORGADMIN_PASSWORD": "org admin password",
   "QE_ORGADMIN_OFFLINE_TOKEN": "OCM offline token",
-  "QE_ORGADMIN_CLIENT_ID": "client ids",
-  "QE_ORGADMIN_CLIENT_SECRET": "client secrets",
+  "QE_ORGADMIN_CLIENT_ID": "service account client id (ROSA / OCM CLI login in CI and for GCP WIF automation)",
+  "QE_ORGADMIN_CLIENT_SECRET": "service account client secret (pair with QE_ORGADMIN_CLIENT_ID)",
   "ROSACLI_LOGS": "cli-logs.txt",
   "QE_USE_OFFLINE_TOKEN": false,
   "QE_ENV_AUT": "staging",
@@ -109,14 +115,14 @@ The test configuration uses `playwright.env.json` for environment-specific setti
     "VPC_NAME": "Google cloud VPC name",
     "CONTROLPLANE_SUBNET": "Google cloud control plane subnet",
     "COMPUTE_SUBNET": "Google cloud compute subnet",
-    "FIREWALL_RULES_NAME": "BYO firewall rule set for public VPC (often set by create-gcp-infrastructure.sh --with-firewall)",
+    "FIREWALL_RULES_NAME": "BYO firewall rule set for public VPC (e.g. <prefix>-public from create-gcp-infrastructure.sh --with-firewall --fw-prefix <prefix>)",
     // GCP Private service connect details.
     "PSC_INFRA": {
       "VPC_NAME": "Google cloud Private service connect VPC",
       "CONTROLPLANE_SUBNET": "Google cloud control plane subnet",
       "COMPUTE_SUBNET": "Google cloud compute subnet",
       "PRIVATE_SERVICE_CONNECT_SUBNET": "Google cloud psc subnet",
-      "FIREWALL_RULES_NAME": "BYO firewall rule set for PSC / private VPC (often set by --with-firewall)"
+      "FIREWALL_RULES_NAME": "BYO firewall rule set for PSC / private VPC (e.g. <prefix>-psc)"
     },
     //GCP Shared VPC details (host VPC is pre-existing; not created by the helper scripts).
     "SHARED_VPC_INFRA": {
@@ -127,7 +133,7 @@ The test configuration uses `playwright.env.json` for environment-specific setti
       "CONTROLPLANE_SUBNET": "control plane subnet from shared vpc",
       "COMPUTE_SUBNET": "compute subnet from shared vpc",
       "PRIVATE_SERVICE_CONNECT_SUBNET": "psc subnet from shared vpc",
-      "FIREWALL_RULES_NAME": "BYO firewall rule set on the shared VPC (often set by --with-firewall)"
+      "FIREWALL_RULES_NAME": "BYO firewall rule set on the shared VPC (e.g. <prefix>-shared; targets SHARED_VPC_INFRA host project/VPC)"
     }
   },
   // AWS VPC definition required for ROSA hosted, rosa classic clusters with custom VPCs
