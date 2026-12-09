@@ -25,6 +25,32 @@ export class NetworkingPage extends BasePage {
     ).toBeVisible({ timeout: 60000 });
   }
 
+  /**
+   * Opens Networking and waits for a successful ingresses GET plus a real default-router
+   * address. On ingress query error the UI still renders empty cards (`*.undefined`); do not
+   * treat that as loaded configuration.
+   */
+  async navigateToNetworkingTabWithIngressesLoaded(): Promise<void> {
+    const ingressesLoaded = this.page.waitForResponse(
+      (response) =>
+        response.request().method() === 'GET' &&
+        /\/clusters\/[^/]+\/ingresses(?:\?|$)/.test(response.url()) &&
+        response.ok(),
+      { timeout: 60000 },
+    );
+    await this.navigateToNetworkingTab();
+    await ingressesLoaded;
+    await this.expectDefaultApplicationRouterLoaded();
+  }
+
+  async expectDefaultApplicationRouterLoaded(): Promise<void> {
+    await this.scrollToApplicationIngressSection();
+    // Error/empty router state renders `*.undefined` or `*.`; a loaded default has a real host.
+    await expect(this.defaultApplicationRouterInput()).toHaveValue(/\*\..+\..+/, {
+      timeout: 30000,
+    });
+  }
+
   /** Alias used by GCP custom-ingress day-2 specs. */
   async goToNetworkingTab(): Promise<void> {
     await this.navigateToNetworkingTab();
@@ -466,10 +492,10 @@ export class NetworkingPage extends BasePage {
   }
 
   async saveHcpComponentRouteFields(fields: {
-    consoleHostname: string;
-    consoleTlsSecretRef: string;
-    downloadsHostname: string;
-    downloadsTlsSecretRef: string;
+    consoleHostname?: string;
+    consoleTlsSecretRef?: string;
+    downloadsHostname?: string;
+    downloadsTlsSecretRef?: string;
   }): Promise<void> {
     await this.openEditApplicationIngressModal();
     await this.fillHcpComponentRouteFields(fields);

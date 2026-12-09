@@ -26,11 +26,23 @@ const savedConsoleOnlyComponentRoutes = {
   downloadsTlsSecretRef: '',
 };
 
+const savedDownloadsOnlyFields = {
+  downloadsHostname: componentRoutes.Downloads.Hostname,
+  downloadsTlsSecretRef: componentRoutes.Downloads.TlsSecretRef,
+};
+
 const savedComponentRoutes = {
   consoleHostname: componentRoutes.Console.Hostname,
   consoleTlsSecretRef: componentRoutes.Console.TlsSecretRef,
   downloadsHostname: componentRoutes.Downloads.Hostname,
   downloadsTlsSecretRef: componentRoutes.Downloads.TlsSecretRef,
+};
+
+const updatedComponentRoutes = {
+  consoleHostname: componentRoutes.UpdatedConsole.Hostname,
+  consoleTlsSecretRef: componentRoutes.UpdatedConsole.TlsSecretRef,
+  downloadsHostname: componentRoutes.UpdatedDownloads.Hostname,
+  downloadsTlsSecretRef: componentRoutes.UpdatedDownloads.TlsSecretRef,
 };
 
 type HcpComponentRouteFields = {
@@ -70,9 +82,9 @@ const haveHcpComponentRouteFieldsChanged = (
  *
  * Successful save/clear tests call the real ingress API. OCM accepts hostname/TLS secret
  * name pairs without requiring the secret to already exist on the cluster. afterAll restores
- * the component-route values captured on Networking tab load (no-op if unchanged or if
- * capture never ran). After the first Console hostname save we assert the Cluster console
- * URL lag alert is shown; we do not wait for it to clear.
+ * the component-route values captured after a successful ingresses load (no-op if unchanged
+ * or if capture never ran). After the first Console hostname save we assert the Cluster
+ * console URL lag alert is shown; we do not wait for it to clear.
  */
 test.describe.serial(
   'ROSA HCP Day2 - Application ingress component routes',
@@ -90,7 +102,7 @@ test.describe.serial(
   },
   () => {
     const clusterName = resolveClusterName(day1Profile.ClusterName);
-    // Captured after Networking tab load; afterAll restores only when this suite changed values.
+    // Captured only after ingresses load successfully; afterAll restores when values differ.
     let originalComponentRoutes: HcpComponentRouteFields | null = null;
 
     test.beforeAll(async ({ navigateTo, clusterListPage }) => {
@@ -109,8 +121,7 @@ test.describe.serial(
       await clusterListPage.openClusterDefinition(clusterName, 'startsWith');
       await clusterDetailsPage.waitForClusterDetailsLoad();
       await clusterDetailsPage.isClusterDetailsPage(clusterName);
-      await networkingPage.navigateToNetworkingTab();
-      await networkingPage.scrollToApplicationIngressSection();
+      await networkingPage.navigateToNetworkingTabWithIngressesLoaded();
       originalComponentRoutes = await readHcpComponentRouteCardValues(networkingPage);
     });
 
@@ -301,6 +312,34 @@ test.describe.serial(
       });
       await expect(networkingPage.networkingModalSaveButton()).toBeDisabled();
 
+      await networkingPage.fillHcpComponentRouteFields({
+        consoleHostname: validation.WhitespaceOnly.Value,
+        consoleTlsSecretRef: validation.ValidSecret,
+        downloadsHostname: '',
+        downloadsTlsSecretRef: '',
+      });
+      await expect(networkingPage.networkingModalSaveButton()).toBeDisabled();
+
+      await networkingPage.fillHcpComponentRouteFields({
+        consoleHostname: validation.ValidHostname,
+        consoleTlsSecretRef: validation.WhitespaceOnly.Value,
+      });
+      await expect(networkingPage.networkingModalSaveButton()).toBeDisabled();
+
+      await networkingPage.fillHcpComponentRouteFields({
+        consoleHostname: '',
+        consoleTlsSecretRef: '',
+        downloadsHostname: validation.WhitespaceOnly.Value,
+        downloadsTlsSecretRef: validation.ValidSecret,
+      });
+      await expect(networkingPage.networkingModalSaveButton()).toBeDisabled();
+
+      await networkingPage.fillHcpComponentRouteFields({
+        downloadsHostname: validation.ValidHostname,
+        downloadsTlsSecretRef: validation.WhitespaceOnly.Value,
+      });
+      await expect(networkingPage.networkingModalSaveButton()).toBeDisabled();
+
       await networkingPage.cancelNetworkingModal();
     });
 
@@ -355,10 +394,11 @@ test.describe.serial(
       await networkingPage.expectConsoleUrlPendingAlertVisible(consoleUrlPendingAlertTitle);
     });
 
-    test('saves valid Console and Downloads hostname and TLS secret pairs', async ({
+    test('saves a valid Downloads hostname and TLS secret pair after Console is set', async ({
       networkingPage,
     }) => {
-      await networkingPage.saveHcpComponentRouteFields(savedComponentRoutes);
+      // Console pair remains from the prior save; only Downloads is mutated here.
+      await networkingPage.saveHcpComponentRouteFields(savedDownloadsOnlyFields);
       await networkingPage.expectHcpComponentRouteCardValues(savedComponentRoutes);
     });
 
@@ -367,6 +407,22 @@ test.describe.serial(
     }) => {
       await networkingPage.openEditApplicationIngressModal();
       await networkingPage.expectHcpComponentRouteModalValues(savedComponentRoutes);
+      await networkingPage.cancelNetworkingModal();
+    });
+
+    test('replaces previous Console and Downloads values when updating hostname and TLS secrets', async ({
+      networkingPage,
+    }) => {
+      await networkingPage.openEditApplicationIngressModal();
+      await networkingPage.expectHcpComponentRouteModalValues(savedComponentRoutes);
+      await networkingPage.fillHcpComponentRouteFields(updatedComponentRoutes);
+      await expect(networkingPage.networkingModalSaveButton()).toBeEnabled();
+      await networkingPage.saveNetworkingModal();
+
+      await networkingPage.expectHcpComponentRouteCardValues(updatedComponentRoutes);
+
+      await networkingPage.openEditApplicationIngressModal();
+      await networkingPage.expectHcpComponentRouteModalValues(updatedComponentRoutes);
       await networkingPage.cancelNetworkingModal();
     });
 
@@ -389,7 +445,8 @@ test.describe.serial(
       try {
         await networkingPage.dismissNetworkingModalIfOpen();
         await networkingPage.navigateToNetworkingTab();
-        await networkingPage.scrollToApplicationIngressSection();
+        // Require a loaded default router so we do not treat ingress-error empty cards as current state.
+        await networkingPage.expectDefaultApplicationRouterLoaded();
 
         const currentComponentRoutes = await readHcpComponentRouteCardValues(networkingPage);
         if (haveHcpComponentRouteFieldsChanged(currentComponentRoutes, originalComponentRoutes)) {

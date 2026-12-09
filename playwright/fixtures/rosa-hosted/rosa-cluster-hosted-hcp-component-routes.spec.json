@@ -7,6 +7,14 @@
     "Downloads": {
       "Hostname": "downloads.example.com",
       "TlsSecretRef": "downloads-tls-secret"
+    },
+    "UpdatedConsole": {
+      "Hostname": "console-updated.example.com",
+      "TlsSecretRef": "console-tls-secret-updated"
+    },
+    "UpdatedDownloads": {
+      "Hostname": "downloads-updated.example.com",
+      "TlsSecretRef": "downloads-tls-secret-updated"
     }
   },
   "Validation": {
@@ -18,6 +26,9 @@
     "InvalidSecret": {
       "Value": "Invalid_Secret",
       "Error": "TLS secret name 'Invalid_Secret' isn't valid, must consist of lower-case alphanumeric characters, '-' or '.', and must start and end with an alphanumeric character. For example, 'my-tls-secret', or 'console.tls'."
+    },
+    "WhitespaceOnly": {
+      "Value": " "
     },
     "InvalidHostnameFormat": {
       "Value": "not a hostname",
