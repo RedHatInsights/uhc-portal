@@ -1,4 +1,5 @@
 import { expect, test } from '../../fixtures/pages';
+import { NetworkingPage } from '../../page-objects/networking-page';
 import { resolveClusterName } from '../../support/auth-config';
 import { CLUSTER_LIST_ROUTE } from '../../support/playwright-constants';
 
@@ -32,14 +33,46 @@ const savedComponentRoutes = {
   downloadsTlsSecretRef: componentRoutes.Downloads.TlsSecretRef,
 };
 
+type HcpComponentRouteFields = {
+  consoleHostname: string;
+  consoleTlsSecretRef: string;
+  downloadsHostname: string;
+  downloadsTlsSecretRef: string;
+};
+
+const readHcpComponentRouteCardValues = async (
+  networkingPage: NetworkingPage,
+): Promise<HcpComponentRouteFields> => ({
+  consoleHostname: await networkingPage.applicationIngressConsoleHostnameCardInput().inputValue(),
+  consoleTlsSecretRef: await networkingPage
+    .applicationIngressConsoleTlsSecretCardInput()
+    .inputValue(),
+  downloadsHostname: await networkingPage
+    .applicationIngressDownloadsHostnameCardInput()
+    .inputValue(),
+  downloadsTlsSecretRef: await networkingPage
+    .applicationIngressDownloadsTlsSecretCardInput()
+    .inputValue(),
+});
+
+const haveHcpComponentRouteFieldsChanged = (
+  current: HcpComponentRouteFields,
+  original: HcpComponentRouteFields,
+): boolean =>
+  current.consoleHostname !== original.consoleHostname ||
+  current.consoleTlsSecretRef !== original.consoleTlsSecretRef ||
+  current.downloadsHostname !== original.downloadsHostname ||
+  current.downloadsTlsSecretRef !== original.downloadsTlsSecretRef;
+
 /**
  * Day-2 HCP Console/Downloads custom component routes on the Application ingress form.
  * Uses the same Day-1 public advanced cluster as rosa-cluster-hosted-networking-tab.spec.ts.
  *
  * Successful save/clear tests call the real ingress API. OCM accepts hostname/TLS secret
- * name pairs without requiring the secret to already exist on the cluster; afterAll clears
- * any values this suite sets. After the first Console hostname save we assert the Cluster
- * console URL lag alert is shown; we do not wait for it to clear.
+ * name pairs without requiring the secret to already exist on the cluster. afterAll restores
+ * the component-route values captured on Networking tab load (no-op if unchanged or if
+ * capture never ran). After the first Console hostname save we assert the Cluster console
+ * URL lag alert is shown; we do not wait for it to clear.
  */
 test.describe.serial(
   'ROSA HCP Day2 - Application ingress component routes',
@@ -57,6 +90,8 @@ test.describe.serial(
   },
   () => {
     const clusterName = resolveClusterName(day1Profile.ClusterName);
+    // Captured after Networking tab load; afterAll restores only when this suite changed values.
+    let originalComponentRoutes: HcpComponentRouteFields | null = null;
 
     test.beforeAll(async ({ navigateTo, clusterListPage }) => {
       await navigateTo(CLUSTER_LIST_ROUTE);
@@ -75,6 +110,8 @@ test.describe.serial(
       await clusterDetailsPage.waitForClusterDetailsLoad();
       await clusterDetailsPage.isClusterDetailsPage(clusterName);
       await networkingPage.navigateToNetworkingTab();
+      await networkingPage.scrollToApplicationIngressSection();
+      originalComponentRoutes = await readHcpComponentRouteCardValues(networkingPage);
     });
 
     test('shows empty Console and Downloads fields on the Application ingress card by default', async ({
@@ -345,26 +382,22 @@ test.describe.serial(
     });
 
     test.afterAll(async ({ networkingPage }) => {
+      if (!originalComponentRoutes) {
+        return;
+      }
+
       try {
         await networkingPage.dismissNetworkingModalIfOpen();
         await networkingPage.navigateToNetworkingTab();
         await networkingPage.scrollToApplicationIngressSection();
 
-        const consoleHostname = await networkingPage
-          .applicationIngressConsoleHostnameCardInput()
-          .inputValue()
-          .catch(() => '');
-        const downloadsHostname = await networkingPage
-          .applicationIngressDownloadsHostnameCardInput()
-          .inputValue()
-          .catch(() => '');
-
-        if (consoleHostname || downloadsHostname) {
-          await networkingPage.saveHcpComponentRouteFields(emptyComponentRoutes);
+        const currentComponentRoutes = await readHcpComponentRouteCardValues(networkingPage);
+        if (haveHcpComponentRouteFieldsChanged(currentComponentRoutes, originalComponentRoutes)) {
+          await networkingPage.saveHcpComponentRouteFields(originalComponentRoutes);
         }
       } catch (error) {
         console.error(
-          'afterAll: failed to restore empty HCP component routes on Networking tab',
+          'afterAll: failed to restore original HCP component routes on Networking tab',
           error,
         );
         throw error;
