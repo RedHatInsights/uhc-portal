@@ -14,9 +14,9 @@ import {
   TextInputProps,
 } from '@patternfly/react-core';
 
-import docLinks from '~/common/docLinks.mjs';
 import ExternalLink from '~/components/common/ExternalLink';
 import PopoverHint from '~/components/common/PopoverHint';
+import { useDocLinks } from '~/hooks/useDocLinks';
 
 import {
   DEFAULT_SPOT_INTERRUPTION_PREREQ_ALERT,
@@ -51,6 +51,7 @@ export const SpotInterruptionHandlingFields = ({
   showPrereqAlert = true,
   prereqAlertMessage = DEFAULT_SPOT_INTERRUPTION_PREREQ_ALERT,
 }: SpotInterruptionHandlingFieldsProps) => {
+  const docLinks = useDocLinks();
   const isEnhanced = mode === SpotInterruptionMode.Enhanced;
 
   return (

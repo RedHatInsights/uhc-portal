@@ -28,6 +28,7 @@ import {
 import { ConfirmationDialog } from '~/common/modals/ConfirmationDialog';
 import { LoadingSkeletonCard } from '~/components/clusters/common/LoadingSkeletonCard/LoadingSkeletonCard';
 import shouldShowModal from '~/components/common/Modal/ModalSelectors';
+import { useDocLinks } from '~/hooks/useDocLinks';
 import { useAddUser } from '~/queries/ClusterDetailsQueries/AccessControlTab/UserQueries/useAddUser';
 import { useDeleteUser } from '~/queries/ClusterDetailsQueries/AccessControlTab/UserQueries/useDeleteUser';
 import {
@@ -36,7 +37,6 @@ import {
 } from '~/queries/ClusterDetailsQueries/AccessControlTab/UserQueries/useFetchUsers';
 import { useGlobalState } from '~/redux/hooks';
 
-import docLinks from '../../../../../../common/docLinks.mjs';
 import ButtonWithTooltip from '../../../../../common/ButtonWithTooltip';
 import ErrorBox from '../../../../../common/ErrorBox';
 import ExternalLink from '../../../../../common/ExternalLink';
@@ -46,6 +46,7 @@ import AddUserDialog from './AddUserDialog';
 import canAllowAdminHelper from './UsersHelper';
 
 const UsersSection = (props) => {
+  const docLinks = useDocLinks();
   const { cluster, clusterHibernating, isReadOnly, region, isROSA, isHypershift } = props;
 
   const dispatch = useDispatch();

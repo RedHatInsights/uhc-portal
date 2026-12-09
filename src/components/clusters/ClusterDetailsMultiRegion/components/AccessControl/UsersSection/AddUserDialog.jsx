@@ -6,9 +6,9 @@ import { Form, FormGroup, Radio, TextInput } from '@patternfly/react-core';
 
 import { FormGroupHelperText } from '~/components/common/FormGroupHelperText';
 import Modal from '~/components/common/Modal/Modal';
+import { useDocLinks } from '~/hooks/useDocLinks';
 import { refetchUsers } from '~/queries/ClusterDetailsQueries/AccessControlTab/UserQueries/useFetchUsers';
 
-import docLinks from '../../../../../../common/docLinks.mjs';
 import { checkUserID } from '../../../../../../common/validators';
 import ErrorBox from '../../../../../common/ErrorBox';
 import ExternalLink from '../../../../../common/ExternalLink';
@@ -26,6 +26,7 @@ const AddUserDialog = ({
   isROSA,
   isHypershift,
 }) => {
+  const docLinks = useDocLinks();
   const dispatch = useDispatch();
 
   const [selectedGroup, setSelectedGroup] = React.useState('dedicated-admins');

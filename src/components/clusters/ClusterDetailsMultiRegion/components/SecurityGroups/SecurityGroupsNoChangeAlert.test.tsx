@@ -1,11 +1,17 @@
 import React from 'react';
 
 import docLinks from '~/common/docLinks.mjs';
-import { render, screen } from '~/testUtils';
+import docLinksCms from '~/common/docLinksCms.mjs';
+import { NEW_DOCS_CMS } from '~/queries/featureGates/featureConstants';
+import { mockUseFeatureGate, render, screen } from '~/testUtils';
 
 import SecurityGroupsNoChangeAlert from './SecurityGroupsNoChangeAlert';
 
 describe('<SecurityGroupsNoChangeAlert />', () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
   describe('Alert action link', () => {
     it.each([
       ['classic', true, false, docLinks.ROSA_CLASSIC_SECURITY_GROUPS],
@@ -21,5 +27,16 @@ describe('<SecurityGroupsNoChangeAlert />', () => {
         expect(link).toHaveAttribute('href', expectedLink);
       },
     );
+
+    it('links to the CMS security groups doc when the CMS docs flag is on', () => {
+      mockUseFeatureGate([[NEW_DOCS_CMS, true]]);
+
+      render(<SecurityGroupsNoChangeAlert isRosa={false} isHypershift={false} />);
+
+      expect(screen.getByRole('link', { name: /View more information/i })).toHaveAttribute(
+        'href',
+        docLinksCms.OSD_SECURITY_GROUPS,
+      );
+    });
   });
 });

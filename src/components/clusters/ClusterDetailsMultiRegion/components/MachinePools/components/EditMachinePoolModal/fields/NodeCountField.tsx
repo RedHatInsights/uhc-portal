@@ -3,7 +3,6 @@ import { useField } from 'formik';
 
 import { FormGroup, NumberInput, Tooltip } from '@patternfly/react-core';
 
-import docLinks from '~/common/docLinks.mjs';
 import { noQuotaTooltip } from '~/common/helpers';
 import { normalizeProductID } from '~/common/normalize';
 import { normalizedProducts } from '~/common/subscriptionTypes';
@@ -12,6 +11,7 @@ import { constants } from '~/components/clusters/common/CreateOSDFormConstants';
 import ExternalLink from '~/components/common/ExternalLink';
 import { FormGroupHelperText } from '~/components/common/FormGroupHelperText';
 import PopoverHint from '~/components/common/PopoverHint';
+import { useDocLinks } from '~/hooks/useDocLinks';
 import { ClusterFromSubscription } from '~/types/types';
 
 const fieldId = 'replicas';
@@ -29,6 +29,7 @@ const NodeCountField = ({
   cluster,
   mpAvailZones,
 }: NodeCountFieldProps) => {
+  const docLinks = useDocLinks();
   const [field, meta, helpers] = useField<number>(fieldId);
   const isMultizoneMachinePool = isMPoolAz(cluster, mpAvailZones);
 

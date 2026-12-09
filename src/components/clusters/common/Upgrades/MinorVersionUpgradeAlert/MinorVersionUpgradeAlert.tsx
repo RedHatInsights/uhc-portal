@@ -5,11 +5,11 @@ import { Alert, AlertActionLink, Spinner } from '@patternfly/react-core';
 import ArrowCircleUpIcon from '@patternfly/react-icons/dist/esm/icons/arrow-circle-up-icon';
 
 import { isROSA } from '~/components/clusters/common/clusterStates';
+import { useDocLinks } from '~/hooks/useDocLinks';
 import { useEditSchedule } from '~/queries/ClusterDetailsQueries/ClusterSettingsTab/useEditSchedule';
 import { UpgradePolicy } from '~/types/clusters_mgmt.v1';
 import { AugmentedCluster } from '~/types/types';
 
-import docLinks from '../../../../../common/docLinks.mjs';
 import ExternalLink from '../../../../common/ExternalLink';
 import { setAutomaticUpgradePolicy } from '../clusterUpgradeActions';
 
@@ -41,6 +41,7 @@ const MinorVersionUpgradeAlert = ({
   cluster,
   hasUnmetAcknowledgements,
 }: MinorVersionUpgradeAlertProps) => {
+  const docLinks = useDocLinks();
   const dispatch = useDispatch();
   const { mutateAsync: editScheduleMutate } = useEditSchedule(clusterId, isHypershift);
   const [loading, setLoading] = React.useState<boolean>(false);

@@ -6,7 +6,6 @@ import { Field } from 'formik';
 
 import { Content, ContentVariants, Divider, Grid, GridItem, Title } from '@patternfly/react-core';
 
-import docLinks from '~/common/docLinks.mjs';
 import supportLinks from '~/common/supportLinks.mjs';
 import PodDistruptionBudgetGraceSelect from '~/components/clusters/common/Upgrades/PodDistruptionBudgetGraceSelect';
 import UpgradeScheduleSelection from '~/components/clusters/common/Upgrades/UpgradeScheduleSelection';
@@ -14,10 +13,12 @@ import { useFormState } from '~/components/clusters/wizards/hooks';
 import { FieldId } from '~/components/clusters/wizards/rosa/constants';
 import ExternalLink from '~/components/common/ExternalLink';
 import RadioButtons from '~/components/common/ReduxFormComponents_deprecated/RadioButtons';
+import { useDocLinks } from '~/hooks/useDocLinks';
 
 import './UpgradeSettingsFields.scss';
 
 function UpgradeSettingsFields() {
+  const docLinks = useDocLinks();
   const {
     setFieldValue, // Set value of form field directly
     setFieldTouched, // Set whether field has been touched directly

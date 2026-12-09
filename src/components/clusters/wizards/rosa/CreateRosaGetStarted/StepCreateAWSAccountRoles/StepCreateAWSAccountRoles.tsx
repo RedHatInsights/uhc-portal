@@ -12,13 +12,13 @@ import {
 import useChrome from '@redhat-cloud-services/frontend-components/useChrome';
 
 import { trackEvents } from '~/common/analytics';
-import docLinks from '~/common/docLinks.mjs';
 import { defaultToOfflineTokens, hasRestrictTokensCapability } from '~/common/restrictTokensHelper';
 import { loadOfflineToken } from '~/components/CLILoginPage/TokenUtils';
 import useOrganization from '~/components/CLILoginPage/useOrganization';
 import { RosaCliCommand } from '~/components/clusters/wizards/rosa/AccountsRolesScreen/constants/cliCommands';
 import ExternalLink from '~/components/common/ExternalLink';
 import InstructionCommand from '~/components/common/InstructionCommand';
+import { useDocLinks } from '~/hooks/useDocLinks';
 import { getRefreshToken, isRestrictedEnv } from '~/restrictedEnv';
 import { Error } from '~/types/accounts_mgmt.v1';
 import type { Chrome } from '~/types/types';
@@ -34,6 +34,7 @@ const StepCreateAWSAccountRoles = ({
   offlineToken,
   setOfflineToken,
 }: StepCreateAWSAccountRolesProps) => {
+  const docLinks = useDocLinks();
   const chrome = useChrome() as Chrome;
   const restrictedEnv = isRestrictedEnv();
   const { organization, isLoading, error } = useOrganization();

@@ -3,7 +3,6 @@ import { useDispatch } from 'react-redux';
 
 import { Content, Form, FormSection, Grid, GridItem } from '@patternfly/react-core';
 
-import docLinks from '~/common/docLinks.mjs';
 import { clusterAutoScalingValidators, validateListOfBalancingLabels } from '~/common/validators';
 import { getDefaultClusterAutoScaling } from '~/components/clusters/common/clusterAutoScalingValues';
 import {
@@ -29,6 +28,7 @@ import ExternalLink from '~/components/common/ExternalLink';
 import Modal from '~/components/common/Modal/Modal';
 import { closeModal } from '~/components/common/Modal/ModalActions';
 import modals from '~/components/common/Modal/modals';
+import { useDocLinks } from '~/hooks/useDocLinks';
 import useValidateMaxNodesTotal from '~/hooks/useValidateMaxNodesTotal';
 import { useGlobalState } from '~/redux/hooks';
 
@@ -117,6 +117,7 @@ const ClusterAutoScaleSettingsDialog = ({
   isRosa,
   maxNodesTotalDefault,
 }: ClusterAutoScaleSettingsDialogProps) => {
+  const docLinks = useDocLinks();
   const dispatch = useDispatch();
   const closeScalerModal = () => dispatch(closeModal());
 

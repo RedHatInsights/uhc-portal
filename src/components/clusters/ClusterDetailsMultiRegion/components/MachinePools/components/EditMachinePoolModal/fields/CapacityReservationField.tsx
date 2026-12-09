@@ -23,6 +23,7 @@ import ExternalLink from '~/components/common/ExternalLink';
 import TextField from '~/components/common/formik/TextField';
 import PopoverHint from '~/components/common/PopoverHint';
 import WithTooltip from '~/components/common/WithTooltip';
+import { useDocLinks } from '~/hooks/useDocLinks';
 import useFormikOnChange from '~/hooks/useFormikOnChange';
 import { CAPACITY_RESERVATION_ID_FIELD } from '~/queries/featureGates/featureConstants';
 import { useFeatureGate } from '~/queries/featureGates/useFetchFeatureGate';
@@ -54,7 +55,11 @@ const options = [
 
 const invalidVersionOption = { label: '', value: '' };
 
-export const capacityReservationHint = (showList: boolean, showRosaLink: boolean) => (
+export const capacityReservationHint = (
+  showList: boolean,
+  showRosaLink: boolean,
+  rosaCapacityReservationUrl?: string,
+) => (
   <Flex>
     <FlexItem>
       Capacity Reservations allow you to reserve compute capacity for Amazon EC2 instances. Requires
@@ -90,15 +95,14 @@ export const capacityReservationHint = (showList: boolean, showRosaLink: boolean
     {showRosaLink ? (
       <FlexItem>
         To learn more about configuring capacity reservations, visit{' '}
-        <ExternalLink href={docLinks.ROSA_CAPACITY_RESERVATION_OVERVIEW}>
-          ROSA Documentation
-        </ExternalLink>
+        <ExternalLink href={rosaCapacityReservationUrl}>ROSA Documentation</ExternalLink>
       </FlexItem>
     ) : null}
   </Flex>
 );
 
 const CapacityReservationField = ({ cluster, isEdit }: CapacityReservationFieldProps) => {
+  const docLinks = useDocLinks();
   const isCapacityReservationEnabled = useFeatureGate(CAPACITY_RESERVATION_ID_FIELD);
   const capacityPreferenceField = useField(crPreferenceFieldId)[0];
   const [, , helpers] = useField(crIdFieldId);
@@ -133,7 +137,7 @@ const CapacityReservationField = ({ cluster, isEdit }: CapacityReservationFieldP
       labelHelp={
         <PopoverHint
           buttonAriaLabel="Capacity reservation information"
-          hint={capacityReservationHint(true, true)}
+          hint={capacityReservationHint(true, true, docLinks.ROSA_CAPACITY_RESERVATION_OVERVIEW)}
         />
       }
     >

@@ -3,10 +3,10 @@ import semver from 'semver';
 
 import { Alert, AlertActionLink, AlertVariant, Flex, Spinner } from '@patternfly/react-core';
 
-import docLinks from '~/common/docLinks.mjs';
 import { Link } from '~/common/routing';
 import ExternalLink from '~/components/common/ExternalLink';
 import Modal from '~/components/common/Modal/Modal';
+import { useDocLinks } from '~/hooks/useDocLinks';
 import { refetchMachineOrNodePoolsQuery } from '~/queries/ClusterDetailsQueries/MachinePoolTab/useFetchMachineOrNodePools';
 import { NodePool } from '~/types/clusters_mgmt.v1';
 
@@ -43,6 +43,7 @@ const UpdateAllMachinePools = ({
   region?: string;
   refreshMachinePools?: () => void;
 }) => {
+  const docLinks = useDocLinks();
   const [pending, setPending] = React.useState(false);
   const [isConfirmModalOpen, setIsConfirmModalOpen] = React.useState(false);
   const [errors, setErrors] = React.useState<string[]>(

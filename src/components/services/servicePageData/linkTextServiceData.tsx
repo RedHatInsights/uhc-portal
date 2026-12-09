@@ -6,7 +6,6 @@ import ExternalLink from '~/components/common/ExternalLink';
 
 import docLinks from '../../../common/docLinks.mjs';
 import installLinks from '../../../common/installLinks.mjs';
-import supportLinks from '../../../common/supportLinks.mjs';
 
 type TextLabelLinkItem = {
   listItemText: string;
@@ -42,7 +41,20 @@ export const osdLinkTextLabelLinkCardContents: LinkTextLabelLinkCardContents = {
   ],
 };
 
-export const rosaLinkTextLabelLinkCardContents: LinkTextLabelLinkCardContents = {
+type RosaCardDocLinks = {
+  ROSA_QUICKSTART: string;
+};
+
+type RosaCardSupportLinks = {
+  ROSA_CP_DOCS: string;
+  ROSA_TROUBLESHOOTING_INSTALLATIONS: string;
+  ROSA_DEFINITION_DOC: string;
+};
+
+export const getRosaLinkTextLabelLinkCardContents = (
+  docLinks: RosaCardDocLinks,
+  supportLinks: RosaCardSupportLinks,
+): LinkTextLabelLinkCardContents => ({
   cardClassName: 'pf-v6-u-mb-lg',
   textLabelLinkItems: [
     {
@@ -70,4 +82,4 @@ export const rosaLinkTextLabelLinkCardContents: LinkTextLabelLinkCardContents = 
       listItemLink: <ExternalLink href={supportLinks.ROSA_DEFINITION_DOC}>Learn More</ExternalLink>,
     },
   ],
-};
+});

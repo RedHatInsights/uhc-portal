@@ -11,7 +11,6 @@ import {
   Title,
 } from '@patternfly/react-core';
 
-import docLinks from '~/common/docLinks.mjs';
 import supportLinks from '~/common/supportLinks.mjs';
 import PodDistruptionBudgetGraceSelect from '~/components/clusters/common/Upgrades/PodDistruptionBudgetGraceSelect';
 import UpgradeScheduleSelection from '~/components/clusters/common/Upgrades/UpgradeScheduleSelection';
@@ -23,8 +22,10 @@ import {
 import { RadioGroupField } from '~/components/clusters/wizards/form/RadioGroupField';
 import { useFormState } from '~/components/clusters/wizards/hooks';
 import ExternalLink from '~/components/common/ExternalLink';
+import { useDocLinks } from '~/hooks/useDocLinks';
 
 export const ClusterUpdates = () => {
+  const docLinks = useDocLinks();
   const {
     values: { [FieldId.UpgradePolicy]: upgradePolicy },
     setFieldValue,

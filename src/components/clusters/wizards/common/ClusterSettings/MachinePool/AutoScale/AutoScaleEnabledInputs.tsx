@@ -4,7 +4,6 @@ import isEqual from 'lodash/isEqual';
 
 import { Flex, FormGroup } from '@patternfly/react-core';
 
-import docLinks from '~/common/docLinks.mjs';
 import { normalizedProducts } from '~/common/subscriptionTypes';
 import { required, validateNumericInput } from '~/common/validators';
 import {
@@ -21,11 +20,13 @@ import { FieldId as RosaFieldId } from '~/components/clusters/wizards/rosa/const
 import ExternalLink from '~/components/common/ExternalLink';
 import { FormGroupHelperText } from '~/components/common/FormGroupHelperText';
 import PopoverHint from '~/components/common/PopoverHint';
+import { useDocLinks } from '~/hooks/useDocLinks';
 import { usePreviousProps } from '~/hooks/usePreviousProps';
 
 import { NodesInput } from './NodesInput';
 
 export const AutoScaleEnabledInputs = () => {
+  const docLinks = useDocLinks();
   const {
     setFieldValue,
     setFieldTouched,

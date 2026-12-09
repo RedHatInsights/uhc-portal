@@ -3,10 +3,10 @@ import { useField, useFormikContext } from 'formik';
 
 import { Alert, Content, Stack, StackItem, Title } from '@patternfly/react-core';
 
-import links from '~/common/installLinks.mjs';
 import { CheckboxField, TextInputField } from '~/components/clusters/wizards/form';
 import { FieldId } from '~/components/clusters/wizards/rosa/constants';
 import ExternalLink from '~/components/common/ExternalLink';
+import { useInstallLinks } from '~/hooks/useDocLinks';
 
 import { LogForwardingGroupsApplicationsSelector } from './LogForwardingGroupsApplicationsSelector';
 import { createCloudWatchLogGroupName } from './logForwardingNaming';
@@ -18,6 +18,7 @@ import {
 } from './logForwardingTooltips';
 
 export function CloudWatchLogForwarding() {
+  const links = useInstallLinks();
   const { setFieldValue, setFieldTouched } = useFormikContext<Record<string, unknown>>();
   const [{ value: cwEnabled }] = useField<boolean>(FieldId.LogForwardingCloudWatchEnabled);
   const [{ value: logGroupName }] = useField<string>(FieldId.LogForwardingCloudWatchLogGroupName);

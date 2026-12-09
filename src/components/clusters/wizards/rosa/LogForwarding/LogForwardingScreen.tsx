@@ -2,14 +2,15 @@ import React from 'react';
 
 import { Content, Form, Stack, StackItem, Title } from '@patternfly/react-core';
 
-import links from '~/common/installLinks.mjs';
 import { stepId, stepNameById } from '~/components/clusters/wizards/rosa/rosaWizardConstants';
 import ExternalLink from '~/components/common/ExternalLink';
+import { useInstallLinks } from '~/hooks/useDocLinks';
 
 import { AmazonS3LogForwarding } from './AmazonS3LogForwarding';
 import { CloudWatchLogForwarding } from './CloudWatchLogForwarding';
 
 export function LogForwardingScreen() {
+  const links = useInstallLinks();
   return (
     <Form
       onSubmit={(event) => {

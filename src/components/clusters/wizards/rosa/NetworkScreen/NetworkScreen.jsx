@@ -29,12 +29,13 @@ import { CheckboxDescription } from '~/components/common/CheckboxDescription';
 import ExternalLink from '~/components/common/ExternalLink';
 import { RadioButtons, ReduxCheckbox } from '~/components/common/ReduxFormComponents_deprecated';
 import useAnalytics from '~/hooks/useAnalytics';
+import { useDocLinks } from '~/hooks/useDocLinks';
 import { isRestrictedEnv } from '~/restrictedEnv';
 
-import docLinks from '../../../../../common/docLinks.mjs';
 import supportLinks from '../../../../../common/supportLinks.mjs';
 
 function NetworkScreen(props) {
+  const docLinks = useDocLinks();
   const {
     showClusterPrivacy,
     showVPCCheckbox,

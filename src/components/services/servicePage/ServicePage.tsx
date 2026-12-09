@@ -5,6 +5,7 @@ import { PageSection, Title } from '@patternfly/react-core';
 import { BREADCRUMB_PATHS, buildBreadcrumbs } from '~/common/breadcrumbPaths';
 import { AppPage } from '~/components/App/AppPage';
 import Breadcrumbs from '~/components/common/Breadcrumbs';
+import { useDocLinks, useSupportLinks } from '~/hooks/useDocLinks';
 
 import { ListTextLabelLinkCard } from '../../common/ListTextLabelLinkCard/ListTextLabelLinkCard';
 import { ExpandableListCard } from '../common/ExpandableListCard';
@@ -25,8 +26,8 @@ import {
   rosaGetStartedSectionData,
 } from '../servicePageData/getStartedSectionData';
 import {
+  getRosaLinkTextLabelLinkCardContents,
   osdLinkTextLabelLinkCardContents,
-  rosaLinkTextLabelLinkCardContents,
 } from '../servicePageData/linkTextServiceData';
 import { ServicePageDataType } from '../servicePageData/ServicePageDataType';
 
@@ -37,6 +38,8 @@ interface ServicePageProps {
 }
 
 export const ServicePage = ({ serviceName }: ServicePageProps) => {
+  const docLinks = useDocLinks();
+  const supportLinks = useSupportLinks();
   const data = useMemo((): ServicePageDataType => {
     switch (serviceName) {
       case 'OSD':
@@ -54,12 +57,15 @@ export const ServicePage = ({ serviceName }: ServicePageProps) => {
           bannerContent: rosaBannerContents,
           benefitsExpandableContents: rosaBenefitsExpandableContents,
           featuresExpandableContents: rosaFeaturesExpandableContents,
-          linkTextLabelLinkCardContents: rosaLinkTextLabelLinkCardContents,
+          linkTextLabelLinkCardContents: getRosaLinkTextLabelLinkCardContents(
+            docLinks,
+            supportLinks,
+          ),
           getStartedSection: rosaGetStartedSectionData,
           breadcrumbsLabel: 'Red Hat OpenShift Service on AWS',
         };
     }
-  }, [serviceName]);
+  }, [docLinks, serviceName, supportLinks]);
 
   return (
     <AppPage>

@@ -13,7 +13,6 @@ import {
   Title,
 } from '@patternfly/react-core';
 
-import docLinks from '~/common/docLinks.mjs';
 import { constructSelectedSubnets } from '~/common/helpers';
 import validators, { required } from '~/common/validators';
 import { constants } from '~/components/clusters/common/CreateOSDFormConstants';
@@ -28,6 +27,7 @@ import { CheckboxField, TextInputField } from '~/components/clusters/wizards/for
 import { useFormState } from '~/components/clusters/wizards/hooks';
 import { FieldId } from '~/components/clusters/wizards/osd/constants';
 import ExternalLink from '~/components/common/ExternalLink';
+import { useDocLinks } from '~/hooks/useDocLinks';
 
 import {
   formatHostPrefix,
@@ -37,6 +37,7 @@ import {
 } from './utils';
 
 export const CidrRanges = () => {
+  const docLinks = useDocLinks();
   const {
     values: {
       [FieldId.CloudProvider]: cloudProvider,

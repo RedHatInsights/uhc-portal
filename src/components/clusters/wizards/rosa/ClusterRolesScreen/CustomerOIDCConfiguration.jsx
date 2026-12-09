@@ -23,12 +23,12 @@ import { FuzzySelect } from '~/components/common/FuzzySelect/FuzzySelect';
 import Instruction from '~/components/common/Instruction';
 import Instructions from '~/components/common/Instructions';
 import PopoverHint from '~/components/common/PopoverHint';
+import { useDocLinks } from '~/hooks/useDocLinks';
 import {
   refetchGetUserOidcConfigurations,
   useFetchGetUserOidcConfigurations,
 } from '~/queries/RosaWizardQueries/useFetchGetUserOidcConfigurations';
 
-import docLinks from '../../../../../common/docLinks.mjs';
 import validators, {
   MAX_CUSTOM_OPERATOR_ROLES_PREFIX_LENGTH,
 } from '../../../../../common/validators';
@@ -79,6 +79,7 @@ function CustomerOIDCConfiguration({
   input: { onChange },
   meta: { error, touched },
 }) {
+  const docLinks = useDocLinks();
   const {
     getFieldProps,
     getFieldMeta,

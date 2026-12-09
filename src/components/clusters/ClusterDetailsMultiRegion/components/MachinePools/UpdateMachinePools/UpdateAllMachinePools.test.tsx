@@ -5,8 +5,9 @@ import semver from 'semver';
 
 import docLinks from '~/common/docLinks.mjs';
 import { refetchMachineOrNodePoolsQuery } from '~/queries/ClusterDetailsQueries/MachinePoolTab/useFetchMachineOrNodePools';
+import { NEW_DOCS_CMS } from '~/queries/featureGates/featureConstants';
 import apiRequest from '~/services/apiRequest';
-import { checkAccessibility, screen, within, withState } from '~/testUtils';
+import { checkAccessibility, mockUseFeatureGate, screen, within, withState } from '~/testUtils';
 import { NodePoolUpgradePolicy } from '~/types/clusters_mgmt.v1';
 
 import { UpdateAllMachinePools } from './index';
@@ -652,6 +653,12 @@ describe('<UpdateAllMachinePools />', () => {
   describe('updates the machine pools', () => {
     // This works because there is a single use of useDispatch (to get machinePools)
     const useDispatchMock = jest.spyOn(reactRedux, 'useDispatch');
+
+    beforeEach(() => {
+      // The docs hook reads the feature gate on mount. Keep that off the API mock
+      // these tests use to assert machine-pool update requests.
+      mockUseFeatureGate([[NEW_DOCS_CMS, false]]);
+    });
 
     afterEach(() => {
       useDispatchMock.mockClear();

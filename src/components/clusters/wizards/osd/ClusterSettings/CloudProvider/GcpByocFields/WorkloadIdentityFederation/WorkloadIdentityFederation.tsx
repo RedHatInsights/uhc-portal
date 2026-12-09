@@ -11,13 +11,13 @@ import {
   StackItem,
 } from '@patternfly/react-core';
 
-import docLinks from '~/common/docLinks.mjs';
 import { useFormState } from '~/components/clusters/wizards/hooks';
 import { useGetWifConfigs } from '~/components/clusters/wizards/osd/ClusterSettings/CloudProvider/GcpByocFields/WorkloadIdentityFederation/useWifConfigs';
 import { WifConfigSelector } from '~/components/clusters/wizards/osd/ClusterSettings/CloudProvider/GcpByocFields/WorkloadIdentityFederation/WifConfigSelector';
 import { WifConfigList } from '~/components/clusters/wizards/osd/ClusterSettings/CloudProvider/types';
 import { FieldId } from '~/components/clusters/wizards/osd/constants';
 import ExternalLink from '~/components/common/ExternalLink';
+import { useDocLinks } from '~/hooks/useDocLinks';
 import { WifConfig } from '~/types/clusters_mgmt.v1';
 
 export interface WorkloadIdentityFederationProps {
@@ -27,6 +27,7 @@ export interface WorkloadIdentityFederationProps {
 const createCommand = `ocm gcp create wif-config --name <wif_name> --project <gcp_project_id>`;
 
 const WorkloadIdentityFederation = (props: WorkloadIdentityFederationProps) => {
+  const docLinks = useDocLinks();
   const { getWifConfigsService } = props;
   const { isLoading, wifConfigs, getWifConfigs, error } = useGetWifConfigs(getWifConfigsService);
 

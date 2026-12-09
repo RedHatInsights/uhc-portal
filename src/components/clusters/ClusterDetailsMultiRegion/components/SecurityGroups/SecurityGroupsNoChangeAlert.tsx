@@ -2,8 +2,8 @@ import React from 'react';
 
 import { Alert, AlertActionLink } from '@patternfly/react-core';
 
-import docLinks from '~/common/docLinks.mjs';
 import installLinks from '~/common/installLinks.mjs';
+import { useDocLinks } from '~/hooks/useDocLinks';
 
 const SecurityGroupsNoChangeAlert = ({
   isRosa,
@@ -12,6 +12,7 @@ const SecurityGroupsNoChangeAlert = ({
   isRosa?: boolean;
   isHypershift?: boolean;
 }) => {
+  const docLinks = useDocLinks();
   const rosaSecurityGroupsLink = isHypershift
     ? docLinks.ROSA_SECURITY_GROUPS
     : docLinks.ROSA_CLASSIC_SECURITY_GROUPS;

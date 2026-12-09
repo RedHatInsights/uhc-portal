@@ -14,6 +14,7 @@ import { PrerequisitesInfoBox } from '~/components/clusters/wizards/rosa/common/
 import { WelcomeMessage } from '~/components/clusters/wizards/rosa/common/WelcomeMessage';
 import ExternalLink from '~/components/common/ExternalLink';
 import { ThemedImage } from '~/components/common/ThemedImage/ThemedImage';
+import { useDocLinks } from '~/hooks/useDocLinks';
 import {
   FIPS_FOR_HYPERSHIFT,
   MULTIREGION_PREVIEW_ENABLED,
@@ -46,6 +47,7 @@ const ControlPlaneField = ({
   input: { value, onChange },
   hasHostedProductQuota,
 }: ControlPlaneFieldProps) => {
+  const docLinks = useDocLinks();
   const { values: formValues, setValues, setFieldValue } = useFormState();
   const isHostedDisabled = !hasHostedProductQuota;
   const isMultiRegionEnabled = useFeatureGate(MULTIREGION_PREVIEW_ENABLED);

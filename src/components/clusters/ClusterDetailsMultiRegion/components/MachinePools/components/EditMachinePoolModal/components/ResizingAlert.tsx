@@ -2,9 +2,9 @@ import * as React from 'react';
 
 import { Alert } from '@patternfly/react-core';
 
-import docLinks from '~/common/docLinks.mjs';
 import { Link } from '~/common/routing';
 import ExternalLink from '~/components/common/ExternalLink';
+import { useDocLinks } from '~/hooks/useDocLinks';
 import { MachinePool } from '~/types/clusters_mgmt.v1';
 import { ClusterFromSubscription } from '~/types/types';
 
@@ -27,6 +27,7 @@ const ResizingAlert = ({
   selectedMachinePoolID,
   machinePools,
 }: ResizingAlertProps) => {
+  const docLinks = useDocLinks();
   const masterThreshold = masterResizeAlertThreshold({
     cluster,
     requestedNodes: autoscalingEnabled ? autoScaleMaxNodesValue : replicasValue,

@@ -3,7 +3,6 @@ import { Field } from 'formik';
 
 import { FormHelperText, HelperText, Tooltip } from '@patternfly/react-core';
 
-import docLinks from '~/common/docLinks.mjs';
 import { noQuotaTooltip } from '~/common/helpers';
 import { required, validateNumericInput } from '~/common/validators';
 import {
@@ -22,6 +21,7 @@ import { useFormState } from '~/components/clusters/wizards/hooks';
 import { FieldId } from '~/components/clusters/wizards/rosa/constants';
 import ExternalLink from '~/components/common/ExternalLink';
 import { FormGroupHelperText } from '~/components/common/FormGroupHelperText';
+import { useDocLinks } from '~/hooks/useDocLinks';
 import { useGlobalState } from '~/redux/hooks';
 
 import NodeCountInput from './NodeCountInput';
@@ -72,6 +72,7 @@ const ComputeNodeCount = ({
   isEditingCluster?: boolean;
   isMachinePool?: boolean;
 }) => {
+  const docLinks = useDocLinks();
   const {
     values: {
       [FieldId.Hypershift]: isHypershift,

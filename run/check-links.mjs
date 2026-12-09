@@ -34,7 +34,12 @@ import {
   STATUS_MARKER,
 } from '../src/common/knownFalsePositives.mjs';
 import { parseSlackSelection } from '../src/common/parseSlackSelection.mjs';
-import { getAllExternalLinks } from '../src/common/urlUtils.mjs';
+import {
+  DOCS_PREVIEW_HOST,
+  DOCS_PRODUCTION_HOST,
+  DOCS_TARGETS,
+  getAllExternalLinks,
+} from '../src/common/urlUtils.mjs';
 
 // ======================================================================
 // CONFIGURATION
@@ -144,6 +149,12 @@ Options:
                  (By default, only error URLs are displayed)
   -r, --redirects Show ONLY redirected URLs with their redirect targets
   --summary      Print summary table and broken links only
+  --docs <target>
+                 Which documentation URLs to check.
+                 legacy (default): current link modules
+                 cms: mapped ROSA/OSD links on https://docs.redhat.com
+                 preview: those same CMS paths on https://content-preview.docs.redhat.com
+                 Unmapped links stay on their current hosts.
   --slack        List real 4xx broken links (false positives excluded),
                  then draft copy/paste Slack messages for selected URLs
   -l, --list-channels
@@ -198,6 +209,13 @@ HTTP Status Codes:
 if (helpMode) {
   displayHelp();
   process.exit(0);
+}
+
+const docsFlagIndex = args.indexOf('--docs');
+const docsTarget = docsFlagIndex === -1 ? 'legacy' : args[docsFlagIndex + 1];
+if (!DOCS_TARGETS.includes(docsTarget)) {
+  console.error(`Unknown --docs value "${docsTarget ?? ''}". Expected ${DOCS_TARGETS.join(', ')}.`);
+  process.exit(1);
 }
 
 /**
@@ -1326,7 +1344,14 @@ async function main() {
   }
 
   // Get URLs to check
-  const urls = await getAllExternalLinks();
+  const urls = await getAllExternalLinks(docsTarget);
+  if (docsTarget === 'cms') {
+    console.log(`Docs target: cms (mapped ROSA/OSD links on ${DOCS_PRODUCTION_HOST})`);
+  }
+  if (docsTarget === 'preview') {
+    const previewCount = urls.filter((url) => url.startsWith(`${DOCS_PREVIEW_HOST}/`)).length;
+    console.log(`Docs target: preview (${previewCount} links on ${DOCS_PREVIEW_HOST})`);
+  }
   if (!summaryMode) {
     console.log(`Found ${urls.length} URLs to check`);
   }

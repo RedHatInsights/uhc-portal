@@ -3,13 +3,13 @@ import { Field, FormikValues } from 'formik';
 
 import { Alert, Content, ContentVariants, GridItem } from '@patternfly/react-core';
 
-import docLinks from '~/common/docLinks.mjs';
 import { constructSelectedSubnets } from '~/common/helpers';
 import validators, { required } from '~/common/validators';
 import { useFormState } from '~/components/clusters/wizards/hooks';
 import { FieldId } from '~/components/clusters/wizards/rosa/constants';
 import ExternalLink from '~/components/common/ExternalLink';
 import { ReduxCheckbox } from '~/components/common/ReduxFormComponents_deprecated';
+import { useDocLinks } from '~/hooks/useDocLinks';
 
 import ReduxVerticalFormGroup from '../../../../common/ReduxFormComponents_deprecated/ReduxVerticalFormGroup';
 import { constants } from '../../../common/CreateOSDFormConstants';
@@ -46,6 +46,7 @@ const CIDRFields = ({
   isHypershiftSelected,
   formValues,
 }: CIDRFieldsProps) => {
+  const docLinks = useDocLinks();
   const { getFieldProps, getFieldMeta, setFieldValue, validateForm } = useFormState();
 
   const isFieldDisabled = isDefaultValuesChecked || isDisabled;

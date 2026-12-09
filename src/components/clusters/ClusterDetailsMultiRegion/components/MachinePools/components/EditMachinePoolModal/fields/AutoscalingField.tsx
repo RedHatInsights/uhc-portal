@@ -3,12 +3,12 @@ import { useField } from 'formik';
 
 import { Alert, Checkbox, FormGroup } from '@patternfly/react-core';
 
-import docLinks from '~/common/docLinks.mjs';
 import { isHypershiftCluster, isROSA } from '~/components/clusters/common/clusterStates';
 import { constants } from '~/components/clusters/common/CreateOSDFormConstants';
 import ExternalLink from '~/components/common/ExternalLink';
 import PopoverHint from '~/components/common/PopoverHint';
 import useCanClusterAutoscale from '~/hooks/useCanClusterAutoscale';
+import { useDocLinks } from '~/hooks/useDocLinks';
 import { ClusterFromSubscription } from '~/types/types';
 
 const fieldId = 'autoscaling';
@@ -19,6 +19,7 @@ type AutoscalingFieldProps = {
 };
 
 const AutoscalingField = ({ cluster, isMaxReached }: AutoscalingFieldProps) => {
+  const docLinks = useDocLinks();
   const clusterFromSubscription = cluster as ClusterFromSubscription;
   const [field] = useField(fieldId);
   const canAutoScale = useCanClusterAutoscale(

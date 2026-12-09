@@ -17,7 +17,6 @@ import {
 } from '@patternfly/react-core';
 
 import { trackEvents } from '~/common/analytics';
-import docLinks from '~/common/docLinks.mjs';
 import { formatMinorVersion, isSupportedMinorVersion } from '~/common/helpers';
 import { Link } from '~/common/routing';
 import { useFormState } from '~/components/clusters/wizards/hooks';
@@ -28,6 +27,7 @@ import { ReduxSelectDropdown } from '~/components/common/ReduxFormComponents_dep
 import ReduxVerticalFormGroup from '~/components/common/ReduxFormComponents_deprecated/ReduxVerticalFormGroup';
 import { useOCPLatestVersion } from '~/components/releases/hooks';
 import useAnalytics from '~/hooks/useAnalytics';
+import { useDocLinks } from '~/hooks/useDocLinks';
 import { usePreviousProps } from '~/hooks/usePreviousProps';
 import { refetchGetOCMRole } from '~/queries/common/useFetchGetOCMRole';
 import { HCP_USE_UNMANAGED } from '~/queries/featureGates/featureConstants';
@@ -109,6 +109,7 @@ function AccountRolesARNsSection({
   onAccountChanged,
   onOCMRoleRefresh,
 }) {
+  const docLinks = useDocLinks();
   const { setFieldValue, getFieldProps, getFieldMeta, setFieldTouched, validateForm } =
     useFormState();
   const track = useAnalytics();

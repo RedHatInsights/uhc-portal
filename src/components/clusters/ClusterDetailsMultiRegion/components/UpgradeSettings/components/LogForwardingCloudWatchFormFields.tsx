@@ -2,7 +2,6 @@ import React from 'react';
 
 import { Alert, Content, Stack, StackItem } from '@patternfly/react-core';
 
-import links from '~/common/installLinks.mjs';
 import { CheckboxField, TextInputField } from '~/components/clusters/wizards/form';
 import {
   cloudWatchLogGroupTooltip,
@@ -11,6 +10,7 @@ import {
   groupsApplicationsChosenTooltip,
 } from '~/components/clusters/wizards/rosa/LogForwarding/logForwardingTooltips';
 import ExternalLink from '~/components/common/ExternalLink';
+import { useInstallLinks } from '~/hooks/useDocLinks';
 
 import { ClusterLogForwardingGroupsApplicationsSelector } from './ClusterLogForwardingGroupsApplicationsSelector';
 
@@ -29,6 +29,7 @@ export function LogForwardingCloudWatchFormFields({
   prerequisiteAckField = 'prerequisiteAck',
   showPrerequisites = false,
 }: LogForwardingCloudWatchFormFieldsProps) {
+  const links = useInstallLinks();
   return (
     <Stack hasGutter>
       {showPrerequisites ? (
