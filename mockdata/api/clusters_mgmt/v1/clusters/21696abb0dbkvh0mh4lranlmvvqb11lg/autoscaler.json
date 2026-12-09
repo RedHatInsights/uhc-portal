@@ -1,0 +1,8 @@
+{
+  "kind": "Error",
+  "id": "401",
+  "href": "/api/clusters_mgmt/v1/errors/401",
+  "code": "CLUSTERS-MGMT-401",
+  "reason": "Cluster autoscaler could not be loaded",
+  "operation_id": "12345678-abcd-1234-abcd-1234567890ab"
+}
