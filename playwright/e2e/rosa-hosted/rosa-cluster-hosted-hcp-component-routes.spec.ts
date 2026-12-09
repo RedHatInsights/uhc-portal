@@ -125,18 +125,20 @@ test.describe.serial(
       originalComponentRoutes = await readHcpComponentRouteCardValues(networkingPage);
     });
 
-    test('shows empty Console and Downloads fields on the Application ingress card by default', async ({
+    test('shows existing Console and Downloads values on the Application ingress card', async ({
       networkingPage,
     }) => {
-      await networkingPage.expectHcpComponentRouteCardValues(emptyComponentRoutes);
+      expect(originalComponentRoutes).not.toBeNull();
+      await networkingPage.expectHcpComponentRouteCardValues(originalComponentRoutes!);
       await expect(networkingPage.editApplicationIngressButton()).toBeVisible();
     });
 
-    test('pre-populates empty Console and Downloads fields when opening the edit modal', async ({
+    test('pre-populates existing Console and Downloads values when opening the edit modal', async ({
       networkingPage,
     }) => {
+      expect(originalComponentRoutes).not.toBeNull();
       await networkingPage.openEditApplicationIngressModal();
-      await networkingPage.expectHcpComponentRouteModalValues(emptyComponentRoutes);
+      await networkingPage.expectHcpComponentRouteModalValues(originalComponentRoutes!);
       await expect(networkingPage.networkingModalSaveButton()).toBeDisabled();
       await networkingPage.cancelNetworkingModal();
     });
