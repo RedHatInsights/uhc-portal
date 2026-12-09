@@ -106,6 +106,7 @@ export type AugmentedCluster = ClusterWithPermissions & {
   canViewOCMRoles?: boolean;
   canUpdateClusterResource?: boolean;
   canEditClusterAutoscaler?: boolean;
+  canViewClusterAutoscaler?: boolean;
   idpActions?: {
     [action: string]: boolean;
   };
