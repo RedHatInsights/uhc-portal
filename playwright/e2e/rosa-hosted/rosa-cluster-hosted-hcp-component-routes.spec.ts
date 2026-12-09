@@ -149,6 +149,11 @@ test.describe.serial(
       const hostname254 = `${'a'.repeat(63)}.${'a'.repeat(63)}.${'a'.repeat(63)}.${'a'.repeat(62)}`;
 
       await networkingPage.openEditApplicationIngressModal();
+      // Clear any pre-existing Console pair so incomplete-pair cases are deterministic.
+      await networkingPage.fillHcpComponentRouteFields({
+        consoleHostname: '',
+        consoleTlsSecretRef: '',
+      });
 
       await networkingPage
         .editApplicationIngressConsoleHostnameInput()
@@ -248,6 +253,11 @@ test.describe.serial(
       const hostname254 = `${'a'.repeat(63)}.${'a'.repeat(63)}.${'a'.repeat(63)}.${'a'.repeat(62)}`;
 
       await networkingPage.openEditApplicationIngressModal();
+      // Clear any pre-existing Downloads pair so incomplete-pair cases are deterministic.
+      await networkingPage.fillHcpComponentRouteFields({
+        downloadsHostname: '',
+        downloadsTlsSecretRef: '',
+      });
 
       await networkingPage
         .editApplicationIngressDownloadsHostnameInput()

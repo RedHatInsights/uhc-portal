@@ -26,20 +26,13 @@ export class NetworkingPage extends BasePage {
   }
 
   /**
-   * Opens Networking and waits for a successful ingresses GET plus a real default-router
-   * address. On ingress query error the UI still renders empty cards (`*.undefined`); do not
-   * treat that as loaded configuration.
+   * Opens Networking and waits until a real default-router address is rendered.
+   * On ingress query error the UI still renders empty cards (`*.undefined`); do not treat
+   * that as loaded configuration. Prefer this UI check over waitForResponse — the routers
+   * GET often completes while cluster details mount (before Networking is selected).
    */
   async navigateToNetworkingTabWithIngressesLoaded(): Promise<void> {
-    const ingressesLoaded = this.page.waitForResponse(
-      (response) =>
-        response.request().method() === 'GET' &&
-        /\/clusters\/[^/]+\/ingresses(?:\?|$)/.test(response.url()) &&
-        response.ok(),
-      { timeout: 60000 },
-    );
     await this.navigateToNetworkingTab();
-    await ingressesLoaded;
     await this.expectDefaultApplicationRouterLoaded();
   }
 
