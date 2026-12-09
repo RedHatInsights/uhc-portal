@@ -30,7 +30,7 @@ describe('getTabs', () => {
     const tabs = getTabs(regularTabsInfoAllShow);
 
     // Assert
-    expect(tabs.length).toBe(11);
+    expect(tabs.length).toBe(12);
     tabs.forEach((tab) => expect(tab.show).toBe(true));
 
     expect(tabs[1].title).toStrictEqual(
@@ -39,7 +39,7 @@ describe('getTabs', () => {
         {null}
       </>,
     );
-    expect(tabs[9].tooltip).toStrictEqual(<Tooltip content="whatever" />);
+    expect(tabs[10].tooltip).toStrictEqual(<Tooltip content="whatever" />);
   });
 
   it('all hiddedn', () => {
@@ -47,7 +47,7 @@ describe('getTabs', () => {
     const tabs = getTabs(regularTabsInfoAllHidden);
 
     // Assert
-    expect(tabs.length).toBe(11);
+    expect(tabs.length).toBe(12);
     expect(tabs[0].show).toBe(true);
     tabs.slice(1, tabs.length).forEach((tab) => expect(tab.show).toBe(false));
   });
@@ -57,7 +57,7 @@ describe('getTabs', () => {
     const tabs = getTabs(regularTabsInfoMonitoringUndefined);
 
     // Assert
-    expect(tabs.length).toBe(11);
+    expect(tabs.length).toBe(12);
     expect(tabs[0].show).toBe(true);
     expect(tabs[1].show).toBe(true);
     tabs.slice(2, tabs.length).forEach((tab) => expect(tab.show).toBe(false));
