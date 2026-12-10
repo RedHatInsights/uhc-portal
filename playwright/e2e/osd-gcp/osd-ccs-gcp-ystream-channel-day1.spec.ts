@@ -17,8 +17,7 @@ const versionWithChannels =
 const CHANNEL_TOOLTIP_TEXT =
   'Channels provide recommended release versions and help control the pace of updates. Update channels align to a minor version, for example 4.20. To update to the next minor release, you might need to change the channel.';
 
-const OCP_UPDATE_CHANNELS_DOC_FRAGMENT =
-  'understanding-openshift-updates-1#understanding-update-channels-releases';
+const OCP_UPDATE_CHANNELS_DOC_FRAGMENT = 'upgrade-understand_update_channels_and_releases_intro';
 
 /** Shared with osd-ccs-gcp-ystream-channel-day2.spec.ts (Day-1 create / Day-2 navigation). */
 const clusterName =

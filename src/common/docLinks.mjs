@@ -18,6 +18,8 @@ const ROSA_CLASSIC_CURRENT_BASE =
 const ROSA_CURRENT_BASE =
   'https://docs.redhat.com/en/documentation/red_hat_openshift_service_on_aws/current';
 const OSD_CURRENT_BASE = 'https://docs.redhat.com/en/documentation/openshift_dedicated/current';
+// OpenShift Container Platform pages on the docs CMS. Links with no matching page stay on OCP_DOCS_BASE.
+const RED_HAT_OPENSHIFT_BASE = 'https://docs.redhat.com/en/documentation/red_hat_openshift/latest';
 const RH_BASE = 'https://www.redhat.com/en';
 const OCM_DOCS_BASE =
   'https://docs.redhat.com/en/documentation/openshift_cluster_manager/1-latest/html/managing_clusters';
@@ -126,7 +128,7 @@ const docLinks = {
   // OCP
   AWS_CONTROL_PLANE_URL: `${OCP_DOCS_BASE}/architecture/control-plane#control-plane`,
   IDP_HTPASSWD: `${OCP_DOCS_BASE}/authentication_and_authorization/configuring-identity-providers#configuring-htpasswd-identity-provider`,
-  IDP_HTPASSWD_UTILITY: `${OCP_DOCS_BASE}/authentication_and_authorization/configuring-identity-providers#creating-htpasswd-file`,
+  IDP_HTPASSWD_UTILITY: `${RED_HAT_OPENSHIFT_BASE}/secure-identity_provider_creating_htpasswd_file`,
   IDP_LDAP: `${OCP_DOCS_BASE}/authentication_and_authorization/configuring-identity-providers#identity-provider-overview_configuring-ldap-identity-provider`,
   IDP_GITHUB: `${OCP_DOCS_BASE}/authentication_and_authorization/configuring-identity-providers#configuring-github-identity-provider`,
   IDP_GITLAB: `${OCP_DOCS_BASE}/authentication_and_authorization/configuring-identity-providers#identity-provider-overview_configuring-gitlab-identity-provider`,
@@ -137,13 +139,13 @@ const docLinks = {
   IDP_OPENID_AUTHORIZATION_CODE_FLOW:
     'https://openid.net/specs/openid-connect-core-1_0.html#CodeFlowAuth',
   CCO_MANUAL_MODE: `${OCP_DOCS_BASE}/authentication_and_authorization/managing-cloud-provider-credentials#cco-mode-manual`,
-  UNDERSTANDING_AUTHENTICATION: `${OCP_DOCS_BASE}/authentication_and_authorization/understanding-authentication`,
+  UNDERSTANDING_AUTHENTICATION: `${RED_HAT_OPENSHIFT_BASE}/secure-authentication_overview`,
   UNDERSTANDING_IDENTITY_PROVIDER: `${OCP_DOCS_BASE}/authentication_and_authorization/understanding-identity-provider`,
-  APPLYING_AUTOSCALING: `${OCP_DOCS_BASE}/machine_management/applying-autoscaling`,
+  APPLYING_AUTOSCALING: `${RED_HAT_OPENSHIFT_BASE}/configure-post_install_applying_autoscaling`,
   APPLYING_AUTOSCALING_API_DETAIL: `${OCP_DOCS_BASE}/autoscale_apis/clusterautoscaler-autoscaling-openshift-io-v1`,
-  AWS_SPOT_INSTANCES: `${OCP_DOCS_BASE}/machine_management/managing-compute-machines-with-the-machine-api#machineset-non-guaranteed-instance_creating-machineset-aws`,
+  AWS_SPOT_INSTANCES: `${RED_HAT_OPENSHIFT_BASE}/optimize-machineset_non_guaranteed_instance__creating_machineset_aws`,
   COSTMGMT_ADDING_OCP: `${COSTMGMT_DOCS_BASE}/integrating_openshift_container_platform_data_into_cost_management/index`,
-  UPDATING_CLUSTER: `${OCP_DOCS_BASE}/updating_clusters/performing-a-cluster-update#updating-cluster-web-console`,
+  UPDATING_CLUSTER: `${RED_HAT_OPENSHIFT_BASE}/upgrade-update_upgrading_web`,
   OCP_INSTALLING_FIPS:
     'https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/installation_overview/installing-fips',
 
@@ -207,7 +209,7 @@ const docLinks = {
 
   // Telemetry
   TELEMETRY_INFORMATION: `${OCP_DOCS_BASE}/support/remote-health-monitoring-with-connected-clusters#about-remote-health-monitoring`,
-  REMOTE_HEALTH_INSIGHTS: `${OCP_DOCS_BASE}/support/remote-health-monitoring-with-connected-clusters#insights-operator-advisor-overview_using-insights-to-identify-issues-with-your-cluster`,
+  REMOTE_HEALTH_INSIGHTS: `${RED_HAT_OPENSHIFT_BASE}/administer-insights_operator_advisor_overview`,
 
   // IBM Cloud
   IBM_CLOUD_LEARN_MORE: 'https://www.ibm.com/cloud/openshift',
@@ -226,7 +228,7 @@ const docLinks = {
   RH_DEVELOPER_SANDBOX: 'https://sandbox.redhat.com',
   US_SPENDING_SEARCH: 'https://www.usaspending.gov/search',
 
-  OCP_UPDATE_CHANNELS: `${OCP_DOCS_BASE}/updating_clusters/understanding-openshift-updates-1#understanding-update-channels-releases`,
+  OCP_UPDATE_CHANNELS: `${RED_HAT_OPENSHIFT_BASE}/upgrade-understand_update_channels_and_releases_intro`,
 };
 
 const getLinks = async () => combineAndSortLinks(Object.values(docLinks));

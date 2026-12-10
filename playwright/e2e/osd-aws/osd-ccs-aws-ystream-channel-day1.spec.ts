@@ -19,8 +19,7 @@ const versionWithChannels =
 const CHANNEL_TOOLTIP_TEXT =
   'Channels provide recommended release versions and help control the pace of updates. Update channels align to a minor version, for example 4.20. To update to the next minor release, you might need to change the channel.';
 
-const OCP_UPDATE_CHANNELS_DOC_FRAGMENT =
-  'understanding-openshift-updates-1#understanding-update-channels-releases';
+const OCP_UPDATE_CHANNELS_DOC_FRAGMENT = 'upgrade-understand_update_channels_and_releases_intro';
 
 test.describe.serial(
   `OSD AWS CCS Y-stream Channel wizard tests (${configName})`,
