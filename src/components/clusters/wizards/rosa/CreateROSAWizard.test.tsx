@@ -128,20 +128,27 @@ jest.mock('./CreateClusterErrorModal', () => ({
 
 const MockCreateRosaWizardFooter: jest.Mock = require('./CreateRosaWizardFooter').default;
 
-const baseInternalProps = {
+const baseInternalProps: Partial<CreateROSAWizardInternalProps> = {
   onActiveStepIdChange: jest.fn(),
   isHypershiftEnabled: true,
   isHcpLogForwardingEnabled: false,
   isHypershiftSelected: true,
   getOrganizationAndQuota: jest.fn(),
-  organization: { fulfilled: true, pending: false, error: false },
+  organization: {
+    fulfilled: true,
+    pending: false,
+    error: false,
+    details: { id: 'test-org' },
+    quotaList: undefined,
+    timestamp: 0,
+  },
   machineTypes: { fulfilled: true, pending: false, error: false },
   cloudProviders: { fulfilled: true, pending: false, error: false },
   getMachineTypes: jest.fn(),
   getCloudProviders: jest.fn(),
   getInstallableVersionsResponse: { fulfilled: false, pending: false, error: false },
   clearInstallableVersions: jest.fn(),
-  getUserRoleResponse: { fulfilled: true, pending: false, error: false, data: [] },
+  getUserRoleResponse: { fulfilled: true, pending: false, error: false },
   createClusterResponse: {
     fulfilled: false,
     pending: false,
@@ -157,7 +164,7 @@ const baseInternalProps = {
   openModal: jest.fn(),
   selectedAWSAccountID: '',
   createCluster: jest.fn(),
-} as unknown as CreateROSAWizardInternalProps;
+};
 
 const renderInternal = (
   props: Partial<CreateROSAWizardInternalProps> = {},
@@ -165,7 +172,9 @@ const renderInternal = (
 ) =>
   render(
     <Formik initialValues={{ ...initialValues(true), ...formValues }} onSubmit={jest.fn()}>
-      <CreateROSAWizardInternal {...baseInternalProps} {...props} />
+      <CreateROSAWizardInternal
+        {...({ ...baseInternalProps, ...props } as CreateROSAWizardInternalProps)}
+      />
     </Formik>,
   );
 
@@ -198,7 +207,7 @@ describe('CreateROSAWizardInternal', () => {
     // Act
     renderInternal({
       machineTypes: { fulfilled: false, pending: true, error: false },
-    } as Partial<CreateROSAWizardInternalProps>);
+    });
 
     // Assert
     expect(screen.getByRole('progressbar')).toBeInTheDocument();
@@ -213,7 +222,7 @@ describe('CreateROSAWizardInternal', () => {
         error: true,
         errorMessage: 'org failed',
       },
-    } as Partial<CreateROSAWizardInternalProps>);
+    });
 
     // Assert
     expect(
@@ -230,7 +239,7 @@ describe('CreateROSAWizardInternal', () => {
         error: false,
         cluster: { subscription: { id: 'sub-123' } },
       },
-    } as Partial<CreateROSAWizardInternalProps>);
+    });
 
     // Assert
     expect(screen.getByText('Redirected to "/details/s/sub-123"')).toBeInTheDocument();
@@ -245,7 +254,7 @@ describe('CreateROSAWizardInternal', () => {
       openModal,
       isErrorModalOpen: false,
       createClusterResponse: { fulfilled: false, pending: false, error: true, cluster: {} },
-    } as Partial<CreateROSAWizardInternalProps>);
+    });
 
     // Assert
     expect(openModal).toHaveBeenCalledWith('osd-create-error');
@@ -272,7 +281,7 @@ describe('CreateROSAWizardInternal', () => {
       machineTypes: { fulfilled: false, pending: false, error: false },
       getCloudProviders,
       getMachineTypes,
-    } as Partial<CreateROSAWizardInternalProps>);
+    });
 
     // Assert
     expect(getCloudProviders).toHaveBeenCalled();
@@ -287,7 +296,7 @@ describe('CreateROSAWizardInternal', () => {
     renderInternal({
       getInstallableVersionsResponse: { fulfilled: true, pending: false, error: false },
       clearInstallableVersions,
-    } as Partial<CreateROSAWizardInternalProps>);
+    });
 
     // Assert
     expect(clearInstallableVersions).toHaveBeenCalled();
@@ -301,7 +310,7 @@ describe('CreateROSAWizardInternal', () => {
     renderInternal({
       organization: { fulfilled: false, pending: false, error: false },
       getOrganizationAndQuota,
-    } as Partial<CreateROSAWizardInternalProps>);
+    });
 
     // Assert
     expect(getOrganizationAndQuota).toHaveBeenCalled();

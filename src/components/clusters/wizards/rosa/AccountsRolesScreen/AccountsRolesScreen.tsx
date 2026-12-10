@@ -3,7 +3,15 @@ import { Field } from 'formik';
 import get from 'lodash/get';
 import { useDispatch, useSelector } from 'react-redux';
 
-import { Button, Content, ContentVariants, Form, Grid, GridItem } from '@patternfly/react-core';
+import {
+  Alert,
+  Button,
+  Content,
+  ContentVariants,
+  Form,
+  Grid,
+  GridItem,
+} from '@patternfly/react-core';
 
 import { trackEvents } from '~/common/analytics';
 import { AWS_ACCOUNT_ROSA_LOCALSTORAGE_KEY } from '~/common/localStorageConstants';
@@ -153,6 +161,11 @@ function AccountsRolesScreen({
       setHasFinishedLoading(true);
     } else if (organizationID) {
       getAWSAccountIDs(organizationID);
+    } else {
+      // Organization loaded without an ID: do not call the API with a blank ID,
+      // but finish loading so validation and error UI can resolve the empty state.
+      setAWSAccountIDs([]);
+      setHasFinishedLoading(true);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [getAWSAccountIDsResponse]);
@@ -205,6 +218,14 @@ function AccountsRolesScreen({
             <ErrorBox
               message="Error getting associated AWS account id(s)"
               response={getAWSAccountIDsResponse}
+            />
+          ) : null}
+          {!organizationID && hasFinishedLoading ? (
+            <Alert
+              variant="danger"
+              isInline
+              title="Unable to load associated AWS accounts because organization information is unavailable."
+              className="pf-v6-u-mb-md"
             />
           ) : null}
           <Field
