@@ -3,7 +3,7 @@ import { Field } from 'formik';
 
 import { FormHelperText, HelperText, Tooltip } from '@patternfly/react-core';
 
-import docLinks from '~/common/docLinks.mjs';
+import docLinks from '~/common/docLinks';
 import { noQuotaTooltip } from '~/common/helpers';
 import { required, validateNumericInput } from '~/common/validators';
 import {

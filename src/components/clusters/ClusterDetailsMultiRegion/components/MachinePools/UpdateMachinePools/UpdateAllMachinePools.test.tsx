@@ -3,7 +3,7 @@ import type axios from 'axios';
 import * as reactRedux from 'react-redux';
 import semver from 'semver';
 
-import docLinks from '~/common/docLinks.mjs';
+import docLinks from '~/common/docLinks';
 import { refetchMachineOrNodePoolsQuery } from '~/queries/ClusterDetailsQueries/MachinePoolTab/useFetchMachineOrNodePools';
 import apiRequest from '~/services/apiRequest';
 import { checkAccessibility, screen, within, withState } from '~/testUtils';

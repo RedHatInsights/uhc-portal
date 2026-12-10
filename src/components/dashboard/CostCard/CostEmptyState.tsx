@@ -8,7 +8,7 @@ import {
   EmptyStateVariant,
 } from '@patternfly/react-core';
 
-import docLinks from '../../../common/docLinks.mjs';
+import docLinks from '../../../common/docLinks';
 import ExternalLink from '../../common/ExternalLink';
 
 import CostIcon from './CostIcon';

@@ -1,6 +1,6 @@
 import React from 'react';
 
-import docLinks from '~/common/docLinks.mjs';
+import docLinks from '~/common/docLinks';
 
 import { SimpleServiceWidget } from './simple-service-widget';
 

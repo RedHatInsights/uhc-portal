@@ -4,7 +4,7 @@ import dayjs from 'dayjs';
 import { Button, Icon, Popover } from '@patternfly/react-core';
 import ExclamationTriangleIcon from '@patternfly/react-icons/dist/esm/icons/exclamation-triangle-icon';
 
-import docLinks from '~/common/docLinks.mjs';
+import docLinks from '~/common/docLinks';
 import { ClusterTransferStatus } from '~/types/accounts_mgmt.v1';
 
 import ExternalLink from '../../common/ExternalLink';

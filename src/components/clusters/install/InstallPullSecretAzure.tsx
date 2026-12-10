@@ -2,7 +2,7 @@ import React from 'react';
 
 import { Alert, Card, PageSection, Title } from '@patternfly/react-core';
 
-import docLinks from '~/common/docLinks.mjs';
+import docLinks from '~/common/docLinks';
 import { AppPage } from '~/components/App/AppPage';
 import useAuthToken from '~/hooks/useAuthToken';
 import { ErrorState } from '~/types/types';

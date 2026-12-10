@@ -3,7 +3,7 @@ import { Field, FormikValues } from 'formik';
 
 import { Alert, Content, ContentVariants, GridItem } from '@patternfly/react-core';
 
-import docLinks from '~/common/docLinks.mjs';
+import docLinks from '~/common/docLinks';
 import { constructSelectedSubnets } from '~/common/helpers';
 import validators, { required } from '~/common/validators';
 import { useFormState } from '~/components/clusters/wizards/hooks';

@@ -4,7 +4,7 @@ import { isEqual } from 'lodash';
 
 import { Alert, Button, Content, Form, Grid, GridItem } from '@patternfly/react-core';
 
-import docLinks from '~/common/docLinks.mjs';
+import docLinks from '~/common/docLinks';
 import { stringToArray } from '~/common/helpers';
 import {
   checkNoProxyDomains,

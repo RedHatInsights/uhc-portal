@@ -2,7 +2,7 @@ import React from 'react';
 
 import { Alert, AlertActionLink } from '@patternfly/react-core';
 
-import docLinks from '~/common/docLinks.mjs';
+import docLinks from '~/common/docLinks';
 import installLinks from '~/common/installLinks.mjs';
 
 const SecurityGroupsNoChangeAlert = ({

@@ -2,7 +2,7 @@ import React from 'react';
 
 import { Alert, Content, ContentVariants, Grid, GridItem, Title } from '@patternfly/react-core';
 
-import docLinks from '~/common/docLinks.mjs';
+import docLinks from '~/common/docLinks';
 import { Prerequisites } from '~/components/clusters/wizards/common/Prerequisites/Prerequisites';
 import ExternalLink from '~/components/common/ExternalLink';
 

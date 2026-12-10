@@ -12,7 +12,7 @@ import {
 import useChrome from '@redhat-cloud-services/frontend-components/useChrome';
 
 import { trackEvents } from '~/common/analytics';
-import docLinks from '~/common/docLinks.mjs';
+import docLinks from '~/common/docLinks';
 import { defaultToOfflineTokens, hasRestrictTokensCapability } from '~/common/restrictTokensHelper';
 import { loadOfflineToken } from '~/components/CLILoginPage/TokenUtils';
 import useOrganization from '~/components/CLILoginPage/useOrganization';

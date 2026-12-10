@@ -3,7 +3,7 @@ import React from 'react';
 import { Alert, AlertVariant, Content, ContentVariants } from '@patternfly/react-core';
 
 import { trackEvents } from '~/common/analytics';
-import docLinks from '~/common/docLinks.mjs';
+import docLinks from '~/common/docLinks';
 import ExternalLink from '~/components/common/ExternalLink';
 import InstructionCommand from '~/components/common/InstructionCommand';
 

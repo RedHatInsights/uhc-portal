@@ -2,7 +2,7 @@ import React from 'react';
 
 import { Content, ContentVariants } from '@patternfly/react-core';
 
-import docLinks from '~/common/docLinks.mjs';
+import docLinks from '~/common/docLinks';
 import ExternalLink from '~/components/common/ExternalLink';
 
 const ServiceAccountPrerequisites = () => (

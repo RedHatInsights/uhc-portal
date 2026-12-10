@@ -9,7 +9,7 @@ import {
   Spinner,
 } from '@patternfly/react-core';
 
-import docLinks from '~/common/docLinks.mjs';
+import docLinks from '~/common/docLinks';
 import installLinks from '~/common/installLinks.mjs';
 import { Link } from '~/common/routing';
 

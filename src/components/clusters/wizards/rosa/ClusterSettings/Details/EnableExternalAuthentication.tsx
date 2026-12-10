@@ -2,7 +2,7 @@ import React from 'react';
 
 import { GridItem } from '@patternfly/react-core';
 
-import docLinks from '~/common/docLinks.mjs';
+import docLinks from '~/common/docLinks';
 import { FieldId } from '~/components/clusters/wizards/common/constants';
 import { CheckboxField } from '~/components/clusters/wizards/form';
 import { CheckboxDescription } from '~/components/common/CheckboxDescription';

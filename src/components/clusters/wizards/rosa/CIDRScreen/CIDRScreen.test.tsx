@@ -1,7 +1,7 @@
 import React from 'react';
 import { Formik, FormikValues } from 'formik';
 
-import docLinks from '~/common/docLinks.mjs';
+import docLinks from '~/common/docLinks';
 import { checkAccessibility, render, screen, within } from '~/testUtils';
 
 import { FieldId } from '../constants';

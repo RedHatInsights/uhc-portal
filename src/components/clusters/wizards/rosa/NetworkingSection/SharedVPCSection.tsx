@@ -3,7 +3,7 @@ import { Field } from 'formik';
 
 import { Alert, Content, Title } from '@patternfly/react-core';
 
-import docLinks from '~/common/docLinks.mjs';
+import docLinks from '~/common/docLinks';
 import { SupportedFeature } from '~/common/featureCompatibility';
 import { getIncompatibleVersionReason } from '~/common/versionCompatibility';
 import { useFormState } from '~/components/clusters/wizards/hooks';

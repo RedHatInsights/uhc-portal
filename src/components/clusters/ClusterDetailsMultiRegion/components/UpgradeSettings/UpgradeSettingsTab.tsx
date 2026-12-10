@@ -18,7 +18,7 @@ import {
   StackItem,
 } from '@patternfly/react-core';
 
-import docLinks from '~/common/docLinks.mjs';
+import docLinks from '~/common/docLinks';
 import { knownProducts } from '~/common/subscriptionTypes';
 import getClusterVersion from '~/components/clusters/common/getClusterVersion';
 import { getToVersionFromHelper } from '~/components/clusters/common/Upgrades/UpgradeAcknowledge/UpgradeAcknowledgeHelpers';

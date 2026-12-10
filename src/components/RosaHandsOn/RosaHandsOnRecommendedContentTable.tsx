@@ -3,7 +3,7 @@ import React from 'react';
 import { Label, PageSection } from '@patternfly/react-core';
 import { Table, Tbody, Td, Tr } from '@patternfly/react-table';
 
-import docLinks from '~/common/docLinks.mjs';
+import docLinks from '~/common/docLinks';
 
 import ExternalLink from '../common/ExternalLink';
 

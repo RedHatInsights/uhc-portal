@@ -9,7 +9,7 @@ import { Link } from '~/common/routing';
 import { AccessTokenCfg } from '~/types/accounts_mgmt.v1';
 import { ErrorState } from '~/types/types';
 
-import docLinks from '../../../../../common/docLinks.mjs';
+import docLinks from '../../../../../common/docLinks';
 import AlignRight from '../../../../common/AlignRight';
 import ExternalLink from '../../../../common/ExternalLink';
 import CopyPullSecret from '../../../CopyPullSecret';

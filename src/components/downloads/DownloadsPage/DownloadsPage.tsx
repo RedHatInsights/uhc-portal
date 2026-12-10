@@ -20,7 +20,7 @@ import { githubActions, tollboothActions } from '~/redux/actions';
 import { useGlobalState } from '~/redux/hooks';
 import { isRestrictedEnv } from '~/restrictedEnv';
 
-import docLinks from '../../../common/docLinks.mjs';
+import docLinks from '../../../common/docLinks';
 import { githubReleasesToFetch, urlsSelector } from '../../../common/installLinks.mjs';
 import useOrganization from '../../CLILoginPage/useOrganization';
 import ExternalLink from '../../common/ExternalLink';

@@ -6,7 +6,7 @@ import { HelpIcon } from '@patternfly/react-icons/dist/esm/icons/help-icon';
 import { PLATFORM_LIGHTSPEED_REBRAND } from '~/queries/featureGates/featureConstants';
 import { useFeatureGate } from '~/queries/featureGates/useFetchFeatureGate';
 
-import docLinks from '../../../common/docLinks.mjs';
+import docLinks from '../../../common/docLinks';
 import ExternalLink from '../../common/ExternalLink';
 
 const InfoPopover = () => {

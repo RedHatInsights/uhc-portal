@@ -4,7 +4,7 @@ import { Label } from '@patternfly/react-core';
 
 import ExternalLink from '~/components/common/ExternalLink';
 
-import docLinks from '../../../common/docLinks.mjs';
+import docLinks from '../../../common/docLinks';
 import installLinks from '../../../common/installLinks.mjs';
 import supportLinks from '../../../common/supportLinks.mjs';
 
