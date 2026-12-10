@@ -42,7 +42,7 @@ export interface AccountsRolesScreenProps {
   clearGetAWSAccountIDsResponse: any;
   clearGetAWSAccountRolesARNsResponse: any;
   clearGetUserRoleResponse: any;
-  organizationID: string;
+  organizationID?: string;
   isHypershiftEnabled: boolean;
   isHypershiftSelected: boolean;
   openDrawer: OpenAccountsAndRolesDrawer;
@@ -151,7 +151,7 @@ function AccountsRolesScreen({
       setHasFinishedLoading(true);
     } else if (getAWSAccountIDsResponse.error) {
       setHasFinishedLoading(true);
-    } else {
+    } else if (organizationID) {
       getAWSAccountIDs(organizationID);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

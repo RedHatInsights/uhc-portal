@@ -384,7 +384,7 @@ const CreateROSAWizardInternal = ({
             <WizardStep id={accountAndRolesStepId} name={stepNameById[accountAndRolesStepId]}>
               <ErrorBoundary>
                 <AccountsRolesScreen
-                  organizationID={organization.details?.id ?? ''}
+                  organizationID={organization.details?.id}
                   isHypershiftEnabled={isHypershiftEnabled}
                   isHypershiftSelected={isHypershiftSelected}
                   openDrawer={openDrawer}
