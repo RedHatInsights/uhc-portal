@@ -9,7 +9,7 @@
       "TlsSecretRef": "downloads-tls-secret"
     },
     "PendingAlertConsole": {
-      "Hostname": "ocmui-pw-console-pending.example.com",
+      "HostnamePrefix": "ocmui-pw-console-pending",
       "TlsSecretRef": "ocmui-pw-console-pending-tls"
     },
     "UpdatedConsole": {

@@ -19,9 +19,14 @@ const emptyComponentRoutes = {
   downloadsTlsSecretRef: '',
 };
 
-/** Unique hostname so Cluster console URL cannot already match (no network interception). */
+/**
+ * Per-run hostname so a leftover Cluster console URL from a prior suite cannot already match
+ * (afterAll restores component routes only, not console.url).
+ */
+const pendingAlertConsoleHostname = `${componentRoutes.PendingAlertConsole.HostnamePrefix}-${Date.now()}.example.com`;
+
 const pendingAlertConsoleOnlyRoutes = {
-  consoleHostname: componentRoutes.PendingAlertConsole.Hostname,
+  consoleHostname: pendingAlertConsoleHostname,
   consoleTlsSecretRef: componentRoutes.PendingAlertConsole.TlsSecretRef,
   downloadsHostname: '',
   downloadsTlsSecretRef: '',
@@ -33,7 +38,7 @@ const savedDownloadsOnlyFields = {
 };
 
 const consolePlusDownloadsRoutes = {
-  consoleHostname: componentRoutes.PendingAlertConsole.Hostname,
+  consoleHostname: pendingAlertConsoleHostname,
   consoleTlsSecretRef: componentRoutes.PendingAlertConsole.TlsSecretRef,
   downloadsHostname: componentRoutes.Downloads.Hostname,
   downloadsTlsSecretRef: componentRoutes.Downloads.TlsSecretRef,
@@ -93,7 +98,7 @@ const haveHcpComponentRouteFieldsChanged = (
  * saves we clear both pairs so fixture values are always a Formik dirty change (Save is
  * gated on dirty). afterAll restores the component-route values captured after a successful
  * ingresses load (no-op if unchanged or if capture never ran). After the first Console
- * hostname save (unique pending-alert hostname) we assert the Cluster console URL lag
+ * hostname save (per-run pending-alert hostname) we assert the Cluster console URL lag
  * alert is shown; we do not wait for it to clear or intercept console.url responses.
  */
 test.describe.serial(
