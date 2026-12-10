@@ -81,10 +81,12 @@ const haveHcpComponentRouteFieldsChanged = (
  * Uses the same Day-1 public advanced cluster as rosa-cluster-hosted-networking-tab.spec.ts.
  *
  * Successful save/clear tests call the real ingress API. OCM accepts hostname/TLS secret
- * name pairs without requiring the secret to already exist on the cluster. afterAll restores
- * the component-route values captured after a successful ingresses load (no-op if unchanged
- * or if capture never ran). After the first Console hostname save we assert the Cluster
- * console URL lag alert is shown; we do not wait for it to clear.
+ * name pairs without requiring the secret to already exist on the cluster. Before mutating
+ * saves we clear both pairs so fixture values are always a Formik dirty change (Save is
+ * gated on dirty). afterAll restores the component-route values captured after a successful
+ * ingresses load (no-op if unchanged or if capture never ran). After the first Console
+ * hostname save we assert the Cluster console URL lag alert is shown; we do not wait for
+ * it to clear.
  */
 test.describe.serial(
   'ROSA HCP Day2 - Application ingress component routes',
@@ -353,6 +355,18 @@ test.describe.serial(
       await expect(networkingPage.networkingModalSaveButton()).toBeDisabled();
 
       await networkingPage.cancelNetworkingModal();
+    });
+
+    test('clears Console and Downloads pairs to an empty baseline before mutating saves', async ({
+      networkingPage,
+    }) => {
+      // Fixture hostnames must differ from current card values or Formik stays !dirty and Save stays disabled.
+      await networkingPage.expectDefaultApplicationRouterLoaded();
+      const currentComponentRoutes = await readHcpComponentRouteCardValues(networkingPage);
+      if (haveHcpComponentRouteFieldsChanged(currentComponentRoutes, emptyComponentRoutes)) {
+        await networkingPage.saveHcpComponentRouteFields(emptyComponentRoutes);
+      }
+      await networkingPage.expectHcpComponentRouteCardValues(emptyComponentRoutes);
     });
 
     test('displays API errors from failed component route submission in the modal', async ({
