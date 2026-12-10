@@ -11,8 +11,9 @@ const SUPPORT_URL = `${BASE_URL}support/`;
 const ARTICLES_URL = `${BASE_URL}articles/`;
 const SOLUTIONS_URL = `${BASE_URL}solutions/`;
 const SECURITY_URL = `${BASE_URL}security/`;
-const DOCUMENTATION_URL = `${BASE_URL}documentation/`;
 const ROSA_CP_DOCS_BASE = `${BASE_URL}documentation/en-us/red_hat_openshift_service_on_aws/4/html`;
+const ROSA_CURRENT_DOCS_BASE =
+  'https://docs.redhat.com/en/documentation/red_hat_openshift_service_on_aws/current';
 
 const supportLinks = {
   // Support Case Management
@@ -44,10 +45,10 @@ const supportLinks = {
   SECURITY_CLASSIFICATION_CRITICAL: `${SECURITY_URL}updates/classification/#critical`,
 
   // Support/Troubleshooting Documentation
-  ROSA_CP_DOCS: `${DOCUMENTATION_URL}en-us/red_hat_openshift_service_on_aws/4`,
+  ROSA_CP_DOCS: ROSA_CURRENT_DOCS_BASE,
   ACCESS_REQUEST_DOC_LINK: `${ROSA_CP_DOCS_BASE}/support/approved-access#approved-access`,
-  ROSA_TROUBLESHOOTING_INSTALLATIONS: `${ROSA_CP_DOCS_BASE}/support/troubleshooting#rosa-troubleshooting-installations`,
-  ROSA_DEFINITION_DOC: `${ROSA_CP_DOCS_BASE}/introduction_to_rosa/policies-and-service-definition#rosa-service-definition`,
+  ROSA_TROUBLESHOOTING_INSTALLATIONS: `${ROSA_CURRENT_DOCS_BASE}/troubleshoot-rosa_troubleshoot_installations`,
+  ROSA_DEFINITION_DOC: `${ROSA_CURRENT_DOCS_BASE}/discover-rosa_review_the_service_definition`,
 
   // Support Offerings
   INSTALL_PRE_RELEASE_SUPPORT_KCS: `${SUPPORT_URL}offerings/devpreview`,

@@ -231,7 +231,7 @@ const links = {
   OCM_CLI_RELEASES_LATEST:
     'https://developers.redhat.com/content-gateway/rest/browse/pub/cgw/ocm/latest',
   LOG_FORWARDING_DOCS:
-    'https://docs.redhat.com/en/documentation/red_hat_openshift_service_on_aws/4/html/logging/rosa-forwarding-control-plane-logs',
+    'https://docs.redhat.com/en/documentation/red_hat_openshift_service_on_aws/current/observe-rosa_hcp_set_up_log_forwarding',
 };
 
 // Tool identifiers are public — e.g. for linking to specific tool in DownloadsPage.
