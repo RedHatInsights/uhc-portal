@@ -821,9 +821,24 @@ export class NetworkingPage extends BasePage {
 
   async dismissNetworkingModalIfOpen(): Promise<void> {
     const openDialog = this.openNetworkingModal();
-    if (await openDialog.isVisible().catch(() => false)) {
-      await this.cancelNetworkingModal();
+    if (!(await openDialog.isVisible().catch(() => false))) {
+      return;
     }
+
+    const cancel = this.networkingModalCancelButton();
+    if (await cancel.isEnabled().catch(() => false)) {
+      await this.cancelNetworkingModal();
+      return;
+    }
+
+    // Save in-flight disables Cancel; prefer dialog Close, then Escape.
+    const close = openDialog.getByRole('button', { name: 'Close' });
+    if (await close.isEnabled().catch(() => false)) {
+      await close.click();
+    } else {
+      await this.page.keyboard.press('Escape');
+    }
+    await expect(openDialog).toBeHidden({ timeout: 60000 });
   }
 
   async setApiPrivacy(makePrivate: boolean): Promise<void> {

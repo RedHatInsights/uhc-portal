@@ -8,6 +8,10 @@
       "Hostname": "downloads.example.com",
       "TlsSecretRef": "downloads-tls-secret"
     },
+    "PendingAlertConsole": {
+      "Hostname": "ocmui-pw-console-pending.example.com",
+      "TlsSecretRef": "ocmui-pw-console-pending-tls"
+    },
     "UpdatedConsole": {
       "Hostname": "console-updated.example.com",
       "TlsSecretRef": "console-tls-secret-updated"

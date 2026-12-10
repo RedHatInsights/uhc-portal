@@ -19,14 +19,22 @@ const emptyComponentRoutes = {
   downloadsTlsSecretRef: '',
 };
 
-const savedConsoleOnlyComponentRoutes = {
-  consoleHostname: componentRoutes.Console.Hostname,
-  consoleTlsSecretRef: componentRoutes.Console.TlsSecretRef,
+/** Unique hostname so Cluster console URL cannot already match (no network interception). */
+const pendingAlertConsoleOnlyRoutes = {
+  consoleHostname: componentRoutes.PendingAlertConsole.Hostname,
+  consoleTlsSecretRef: componentRoutes.PendingAlertConsole.TlsSecretRef,
   downloadsHostname: '',
   downloadsTlsSecretRef: '',
 };
 
 const savedDownloadsOnlyFields = {
+  downloadsHostname: componentRoutes.Downloads.Hostname,
+  downloadsTlsSecretRef: componentRoutes.Downloads.TlsSecretRef,
+};
+
+const consolePlusDownloadsRoutes = {
+  consoleHostname: componentRoutes.PendingAlertConsole.Hostname,
+  consoleTlsSecretRef: componentRoutes.PendingAlertConsole.TlsSecretRef,
   downloadsHostname: componentRoutes.Downloads.Hostname,
   downloadsTlsSecretRef: componentRoutes.Downloads.TlsSecretRef,
 };
@@ -85,8 +93,8 @@ const haveHcpComponentRouteFieldsChanged = (
  * saves we clear both pairs so fixture values are always a Formik dirty change (Save is
  * gated on dirty). afterAll restores the component-route values captured after a successful
  * ingresses load (no-op if unchanged or if capture never ran). After the first Console
- * hostname save we assert the Cluster console URL lag alert is shown; we do not wait for
- * it to clear.
+ * hostname save (unique pending-alert hostname) we assert the Cluster console URL lag
+ * alert is shown; we do not wait for it to clear or intercept console.url responses.
  */
 test.describe.serial(
   'ROSA HCP Day2 - Application ingress component routes',
@@ -410,8 +418,8 @@ test.describe.serial(
     });
 
     test('saves a valid Console hostname and TLS secret pair only', async ({ networkingPage }) => {
-      await networkingPage.saveHcpComponentRouteFields(savedConsoleOnlyComponentRoutes);
-      await networkingPage.expectHcpComponentRouteCardValues(savedConsoleOnlyComponentRoutes);
+      await networkingPage.saveHcpComponentRouteFields(pendingAlertConsoleOnlyRoutes);
+      await networkingPage.expectHcpComponentRouteCardValues(pendingAlertConsoleOnlyRoutes);
     });
 
     test('shows Cluster console URL pending alert after Console hostname is updated', async ({
@@ -425,14 +433,14 @@ test.describe.serial(
     }) => {
       // Console pair remains from the prior save; only Downloads is mutated here.
       await networkingPage.saveHcpComponentRouteFields(savedDownloadsOnlyFields);
-      await networkingPage.expectHcpComponentRouteCardValues(savedComponentRoutes);
+      await networkingPage.expectHcpComponentRouteCardValues(consolePlusDownloadsRoutes);
     });
 
     test('shows persisted Console and Downloads values when reopening the form', async ({
       networkingPage,
     }) => {
       await networkingPage.openEditApplicationIngressModal();
-      await networkingPage.expectHcpComponentRouteModalValues(savedComponentRoutes);
+      await networkingPage.expectHcpComponentRouteModalValues(consolePlusDownloadsRoutes);
       await networkingPage.cancelNetworkingModal();
     });
 
@@ -440,7 +448,7 @@ test.describe.serial(
       networkingPage,
     }) => {
       await networkingPage.openEditApplicationIngressModal();
-      await networkingPage.expectHcpComponentRouteModalValues(savedComponentRoutes);
+      await networkingPage.expectHcpComponentRouteModalValues(consolePlusDownloadsRoutes);
       await networkingPage.fillHcpComponentRouteFields(updatedComponentRoutes);
       await expect(networkingPage.networkingModalSaveButton()).toBeEnabled();
       await networkingPage.saveNetworkingModal();
