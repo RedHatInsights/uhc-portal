@@ -2,6 +2,8 @@ import React from 'react';
 import * as reactRedux from 'react-redux';
 
 import { useDeleteSchedule } from '~/queries/ClusterDetailsQueries/ClusterSettingsTab/useDeleteSchedule';
+import { refetchSchedules } from '~/queries/ClusterDetailsQueries/ClusterSettingsTab/useGetSchedules';
+import { invalidateClusterDetailsQueries } from '~/queries/ClusterDetailsQueries/useFetchClusterDetails';
 import { checkAccessibility, render, screen } from '~/testUtils';
 
 import { useGlobalState } from '../../../../../redux/hooks/useGlobalState';
@@ -16,6 +18,14 @@ jest.mock('react-redux', () => ({
 // Mock the useDeleteSchedule hook
 jest.mock('~/queries/ClusterDetailsQueries/ClusterSettingsTab/useDeleteSchedule');
 
+jest.mock('~/queries/ClusterDetailsQueries/ClusterSettingsTab/useGetSchedules', () => ({
+  refetchSchedules: jest.fn(),
+}));
+
+jest.mock('~/queries/ClusterDetailsQueries/useFetchClusterDetails', () => ({
+  invalidateClusterDetailsQueries: jest.fn(),
+}));
+
 jest.mock('../../../../../redux/hooks/useGlobalState', () => ({
   useGlobalState: jest.fn(),
 }));
@@ -29,13 +39,16 @@ jest.mock('../clusterUpgradeActions', () => ({
 // Type the mocked modules
 const mockUseDeleteSchedule = useDeleteSchedule as jest.Mock;
 const mockUseGlobalState = useGlobalState as jest.Mock;
+const mockInvalidateClusterDetailsQueries = invalidateClusterDetailsQueries as jest.Mock;
+const mockRefetchSchedules = refetchSchedules as jest.Mock;
 
 describe('<CancelUpgradeModal />', () => {
   let mockedDispatch: jest.Mock;
   const useDispatchMock = jest.spyOn(reactRedux, 'useDispatch');
 
   const scheduleMock = {
-    cluster_id: 'myClusterId',
+    clusterID: 'myClusterId',
+    region: 'us-east-1',
     schedule: {
       id: 'myScheduleId',
       version: 'v1.2.3',
@@ -78,6 +91,27 @@ describe('<CancelUpgradeModal />', () => {
     await checkAccessibility(container);
   });
 
+  it('does not render the modal when it is closed', () => {
+    mockUseGlobalState
+      .mockReturnValueOnce(false) // isOpen
+      .mockReturnValueOnce(scheduleMock);
+
+    render(<CancelUpgradeModal {...defaultProps} />);
+
+    expect(screen.queryByText('Cancel update')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Cancel this update' })).not.toBeInTheDocument();
+  });
+
+  it('shows the scheduled version and cancel button when the modal is open', () => {
+    mockUseGlobalState.mockReturnValueOnce(shouldShowModal).mockReturnValueOnce(scheduleMock);
+
+    render(<CancelUpgradeModal {...defaultProps} />);
+
+    expect(screen.getByText(/This update to version v1.2.3 is scheduled for/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Cancel this update' })).toBeInTheDocument();
+    expect(screen.getByTestId('btn-secondary')).toHaveTextContent('Close');
+  });
+
   it('calls deleteSchedule when button is clicked', async () => {
     mockUseGlobalState.mockReturnValue(scheduleMock);
     const { user } = await render(<CancelUpgradeModal {...defaultProps} />);
@@ -85,6 +119,58 @@ describe('<CancelUpgradeModal />', () => {
 
     await user.click(screen.getByRole('button', { name: 'Cancel this update' }));
     expect(mockMutate).toHaveBeenCalledTimes(1);
+    expect(mockMutate).toHaveBeenCalledWith('myScheduleId', {
+      onSuccess: expect.any(Function),
+    });
+  });
+
+  it('refetches cluster details and schedules when cancel succeeds', async () => {
+    mockUseGlobalState.mockReturnValueOnce(shouldShowModal).mockReturnValueOnce(scheduleMock);
+    mockMutate.mockImplementation((_scheduleId, { onSuccess }) => {
+      onSuccess();
+    });
+
+    const { user } = render(<CancelUpgradeModal {...defaultProps} />);
+
+    await user.click(screen.getByRole('button', { name: 'Cancel this update' }));
+
+    expect(mockInvalidateClusterDetailsQueries).toHaveBeenCalledTimes(1);
+    expect(mockRefetchSchedules).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not call deleteSchedule when the schedule has no id', async () => {
+    const scheduleWithoutId = {
+      ...scheduleMock,
+      schedule: {
+        version: 'v1.2.3',
+        next_run: new Date('2020-11-02').toISOString(),
+      },
+    };
+    mockUseGlobalState.mockReturnValueOnce(shouldShowModal).mockReturnValueOnce(scheduleWithoutId);
+
+    const { user } = render(<CancelUpgradeModal {...defaultProps} />);
+
+    await user.click(screen.getByRole('button', { name: 'Cancel this update' }));
+
+    expect(mockMutate).not.toHaveBeenCalled();
+  });
+
+  it('renders the schedule details when next_run is missing', () => {
+    const scheduleWithoutNextRun = {
+      ...scheduleMock,
+      schedule: {
+        id: 'myScheduleId',
+        version: 'v4.15.0',
+      },
+    };
+    mockUseGlobalState
+      .mockReturnValueOnce(shouldShowModal)
+      .mockReturnValueOnce(scheduleWithoutNextRun);
+
+    render(<CancelUpgradeModal {...defaultProps} />);
+
+    expect(screen.getByText(/This update to version v4.15.0 is scheduled for/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Cancel this update' })).toBeInTheDocument();
   });
 
   it('hides the cancel button when cancelling the update fails', () => {
@@ -106,6 +192,17 @@ describe('<CancelUpgradeModal />', () => {
     expect(screen.getByText('Error cancelling update')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Cancel this update' })).not.toBeInTheDocument();
     expect(screen.getByTestId('btn-secondary')).toHaveTextContent('Close');
+  });
+
+  it('closes the modal when the Close button is clicked', async () => {
+    mockUseGlobalState.mockReturnValueOnce(shouldShowModal).mockReturnValueOnce(scheduleMock);
+
+    const { user } = render(<CancelUpgradeModal {...defaultProps} />);
+
+    await user.click(screen.getByTestId('btn-secondary'));
+
+    expect(mockReset).toHaveBeenCalledTimes(1);
+    expect(mockedDispatch).toHaveBeenCalledWith({ type: 'CLOSE_MODAL' });
   });
 
   it('clears request state when fulfilled and closes modal', () => {
