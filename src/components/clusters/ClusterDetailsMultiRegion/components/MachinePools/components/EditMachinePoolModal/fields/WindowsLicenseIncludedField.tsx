@@ -3,11 +3,11 @@ import { useFormikContext } from 'formik';
 
 import { Content, ContentVariants } from '@patternfly/react-core';
 
-import docLinks from '~/common/docLinks.mjs';
 import { isMajorMinorEqualOrGreater, splitVersion } from '~/common/versionHelpers';
 import { CheckboxField } from '~/components/clusters/wizards/form';
 import ExternalLink from '~/components/common/ExternalLink';
 import PopoverHint from '~/components/common/PopoverHint';
+import { useDocLinks } from '~/hooks/useDocLinks';
 import { NodePool } from '~/types/clusters_mgmt.v1';
 import { ImageType } from '~/types/clusters_mgmt.v1/enums';
 
@@ -22,16 +22,15 @@ type WindowsLicenseIncludedFieldProps = {
   clusterVersion?: string;
 };
 
-const {
-  WINDOWS_LICENSE_INCLUDED_AWS_DOCS: AWS_DOCS_LINK,
-  WINDOWS_LICENSE_INCLUDED_REDHAT_DOCS: REDHAT_DOCS_LINK,
-} = docLinks;
-
 const WindowsLicenseIncludedField = ({
   isEdit = false,
   currentMP,
   clusterVersion = '',
 }: WindowsLicenseIncludedFieldProps) => {
+  const {
+    WINDOWS_LICENSE_INCLUDED_AWS_DOCS: AWS_DOCS_LINK,
+    WINDOWS_LICENSE_INCLUDED_REDHAT_DOCS: REDHAT_DOCS_LINK,
+  } = useDocLinks();
   // Instance type field -> get isWinLiCompatible from the selected instance type:
   const { values } = useFormikContext<EditMachinePoolValues>();
   const isWinLiCompatible = !!values.instanceType?.features?.win_li;

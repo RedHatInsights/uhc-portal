@@ -8,47 +8,47 @@ const docLinksCms = {
   ROSA_QUICKSTART:
     'https://docs.redhat.com/en/documentation/red_hat_openshift_service_on_aws_classic_architecture/current/get_started-rosa_classic_create_a_default_red_hat_openshift_on_aws_classic_architecture_cluster_with_the_web',
   ROSA_CLASSIC_CIDR_MACHINE:
-    'https://docs.redhat.com/en/documentation/red_hat_openshift_service_on_aws/current/plan-plan_network_capacity_and_placement_intro#machine-cidr-description',
+    'https://docs.redhat.com/en/documentation/red_hat_openshift_service_on_aws_classic_architecture/current/plan-machine_cidr_description',
   ROSA_CLASSIC_CIDR_SERVICE:
-    'https://docs.redhat.com/en/documentation/red_hat_openshift_service_on_aws/current/plan-plan_network_capacity_and_placement_intro#service-cidr-description',
+    'https://docs.redhat.com/en/documentation/red_hat_openshift_service_on_aws_classic_architecture/current/plan-service_cidr_description',
   ROSA_CLASSIC_CIDR_POD:
-    'https://docs.redhat.com/en/documentation/red_hat_openshift_service_on_aws/current/plan-plan_network_capacity_and_placement_intro#pod-cidr-description',
+    'https://docs.redhat.com/en/documentation/red_hat_openshift_service_on_aws_classic_architecture/current/plan-pod_cidr_description',
   ROSA_CLASSIC_CIDR_HOST:
-    'https://docs.redhat.com/en/documentation/red_hat_openshift_service_on_aws/current/plan-plan_network_capacity_and_placement_intro#host-prefix-description',
+    'https://docs.redhat.com/en/documentation/red_hat_openshift_service_on_aws_classic_architecture/current/plan-host_prefix_description',
   ROSA_CLASSIC_SECURITY_GROUPS:
     'https://docs.redhat.com/en/documentation/red_hat_openshift_service_on_aws_classic_architecture/current/get_started-rosa_classic_review_aws_prerequisites_for_non_sts_paths',
   ROSA_CLASSIC_UPGRADES:
     'https://docs.redhat.com/en/documentation/red_hat_openshift_service_on_aws_classic_architecture/current/upgrade-rosa_sts_upgrading_a_cluster_with_sts',
   ROSA_CLASSIC_AWS_ACCOUNT_ASSOCIATION:
-    'https://docs.redhat.com/en/documentation/red_hat_openshift_service_on_aws/current/install-rosa_prepare_to_create_a_cluster',
+    'https://docs.redhat.com/en/documentation/red_hat_openshift_service_on_aws_classic_architecture/current/install-rosa_classic_prepare_to_create_the_cluster',
   ROSA_CLASSIC_AWS_LIMITS_SCALE:
     'https://docs.redhat.com/en/documentation/red_hat_openshift_service_on_aws_classic_architecture/current/install-rosa_classic_prepare_to_create_the_cluster',
   ROSA_CLASSIC_AWS_IAM_RESOURCES:
-    'https://docs.redhat.com/en/documentation/red_hat_openshift_service_on_aws_classic_architecture/current/discover-rosa_classic_about_iam_resources_2',
+    'https://docs.redhat.com/en/documentation/red_hat_openshift_service_on_aws_classic_architecture/current/discover-rosa_classic_about_iam_resources',
   ROSA_CLASSIC_AWS_IAM_OPERATOR_ROLES:
-    'https://docs.redhat.com/en/documentation/red_hat_openshift_service_on_aws_classic_architecture/current/discover-rosa_classic_about_iam_resources_2#rosa-sts-operator-roles',
+    'https://docs.redhat.com/en/documentation/red_hat_openshift_service_on_aws_classic_architecture/current/discover-rosa_classic_about_iam_resources#rosa-sts-operator-roles',
   CIDR_RANGE_DEFINITIONS_ROSA_CLASSIC:
-    'https://docs.redhat.com/en/documentation/red_hat_openshift_service_on_aws/current/plan-plan_network_capacity_and_placement_intro',
+    'https://docs.redhat.com/en/documentation/red_hat_openshift_service_on_aws_classic_architecture/current/plan-plan_network_capacity_and_placement_intro',
   ROSA_SERVICE_DEFINITION_COMPUTE:
-    'https://docs.redhat.com/en/documentation/red_hat_openshift_service_on_aws/current/discover-rosa_review_supported_instance_types_2',
+    'https://docs.redhat.com/en/documentation/red_hat_openshift_service_on_aws/current/discover-rosa_review_supported_instance_types',
   ROSA_CIDR_MACHINE:
-    'https://docs.redhat.com/en/documentation/red_hat_openshift_service_on_aws/current/plan-plan_network_capacity_and_placement_intro#machine-cidr-description',
+    'https://docs.redhat.com/en/documentation/red_hat_openshift_service_on_aws/current/plan-machine_cidr_description',
   ROSA_CIDR_SERVICE:
-    'https://docs.redhat.com/en/documentation/red_hat_openshift_service_on_aws/current/plan-plan_network_capacity_and_placement_intro#service-cidr-description',
+    'https://docs.redhat.com/en/documentation/red_hat_openshift_service_on_aws/current/plan-service_cidr_description',
   ROSA_CIDR_POD:
-    'https://docs.redhat.com/en/documentation/red_hat_openshift_service_on_aws/current/plan-plan_network_capacity_and_placement_intro#pod-cidr-description',
+    'https://docs.redhat.com/en/documentation/red_hat_openshift_service_on_aws/current/plan-pod_cidr_description',
   ROSA_CIDR_HOST:
-    'https://docs.redhat.com/en/documentation/red_hat_openshift_service_on_aws/current/plan-plan_network_capacity_and_placement_intro#host-prefix-description',
+    'https://docs.redhat.com/en/documentation/red_hat_openshift_service_on_aws/current/plan-host_prefix_description',
   ROSA_CLUSTER_AUTOSCALING:
     'https://docs.redhat.com/en/documentation/red_hat_openshift_service_on_aws/current/administer-scale_compute_capacity_intro',
   ROSA_LIFE_CYCLE:
-    'https://docs.redhat.com/en/documentation/red_hat_openshift_service_on_aws/current/discover-rosa_update_life_cycle_2#life-cycle-overview',
+    'https://docs.redhat.com/en/documentation/red_hat_openshift_service_on_aws/current/discover-rosa_update_life_cycle#life-cycle-overview',
   ROSA_LIFE_CYCLE_DATES:
-    'https://docs.redhat.com/en/documentation/red_hat_openshift_service_on_aws/current/discover-rosa_update_life_cycle_2#sd-life-cycle-dates',
+    'https://docs.redhat.com/en/documentation/red_hat_openshift_service_on_aws/current/discover-rosa_update_life_cycle#sd-life-cycle-dates',
   ROSA_Z_STREAM:
-    'https://docs.redhat.com/en/documentation/red_hat_openshift_service_on_aws/current/discover-rosa_update_life_cycle_2#rosa-patch-versions',
+    'https://docs.redhat.com/en/documentation/red_hat_openshift_service_on_aws/current/discover-rosa_update_life_cycle#patch-versions',
   ROSA_WORKER_NODE_COUNT:
-    'https://docs.redhat.com/en/documentation/red_hat_openshift_service_on_aws/current/discover-rosa_review_supported_instance_types_2',
+    'https://docs.redhat.com/en/documentation/red_hat_openshift_service_on_aws/current/discover-rosa_review_the_service_definition#rosa-sdpolicy-instance-types',
   ROSA_SERVICE_ETCD_ENCRYPTION:
     'https://docs.redhat.com/en/documentation/red_hat_openshift_service_on_aws/current/discover-rosa_review_the_service_definition#rosa-sdpolicy-security__rosa-sdpolicy-etcd-encryption',
   ROSA_UPGRADES:
@@ -88,11 +88,11 @@ const docLinksCms = {
   ROSA_HCP_SPOT_INTERRUPTION_SET_UP:
     'https://docs.redhat.com/en/documentation/red_hat_openshift_service_on_aws/current/install-configure_aws_spot_instances_for_red_hat_openshift_service_on_aws_using_the_cli',
   OSD_CCS_AWS_LIMITS:
-    'https://docs.redhat.com/en/documentation/openshift_dedicated/current/plan-choose_the_subscription_model_aws_intro',
-  OSD_CCS_AWS_CUSTOMER_REQ:
     'https://docs.redhat.com/en/documentation/openshift_dedicated/current/install-aws_limits',
+  OSD_CCS_AWS_CUSTOMER_REQ:
+    'https://docs.redhat.com/en/documentation/openshift_dedicated/current/plan-ccs_aws_customer_requirements',
   OSD_CCS_GCP:
-    'https://docs.redhat.com/en/documentation/openshift_dedicated/current/plan-choose_the_subscription_model_gcp_intro',
+    'https://docs.redhat.com/en/documentation/openshift_dedicated/current/plan-ccs_gcp_customer_requirements',
   OSD_CCS_GCP_LIMITS:
     'https://docs.redhat.com/en/documentation/openshift_dedicated/current/install-gcp_limits',
   OSD_CCS_GCP_SHIELDED_VM:

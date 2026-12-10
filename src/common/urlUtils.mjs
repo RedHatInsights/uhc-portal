@@ -10,6 +10,12 @@ const DOCS_PREVIEW_HOST = 'https://content-preview.docs.redhat.com';
 const DOCS_TARGETS = ['legacy', 'cms', 'preview'];
 
 /**
+ * @param {string} value
+ * @returns {value is 'legacy' | 'cms' | 'preview'}
+ */
+const isDocsTarget = (value) => value === 'legacy' || value === 'cms' || value === 'preview';
+
+/**
  * @param {string} url
  * @returns {string}
  */
@@ -58,11 +64,11 @@ const applyCmsDocOverrides = (urls, legacyLinks, cmsLinks, docsTarget) => {
  * - cms: mapped ROSA/OSD links replaced with published CMS URLs
  * - preview: those same CMS paths on content-preview.docs.redhat.com
  * Unmapped links stay on their current hosts in every mode.
- * @param {'legacy' | 'cms' | 'preview'} [docsTarget]
+ * @param {string} [docsTarget]
  * @returns {Promise<Array<string>>} - Sorted array of all unique external link URLs
  */
 export const getAllExternalLinks = async (docsTarget = 'legacy') => {
-  if (!DOCS_TARGETS.includes(docsTarget)) {
+  if (!isDocsTarget(docsTarget)) {
     throw new Error(`Unknown docs target "${docsTarget}". Expected ${DOCS_TARGETS.join(', ')}.`);
   }
 

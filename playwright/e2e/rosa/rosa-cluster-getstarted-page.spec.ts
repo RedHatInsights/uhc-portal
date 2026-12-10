@@ -1,16 +1,21 @@
-import docLinks from '../../../src/common/docLinks.mjs';
 import installLinks from '../../../src/common/installLinks.mjs';
 import supportLinks from '../../../src/common/supportLinks.mjs';
+import { NEW_DOCS_CMS } from '../../../src/queries/featureGates/featureConstants';
 import { expect, test } from '../../fixtures/pages';
+import { cmsDocHref } from '../../support/cms-doc-href';
 import { getDownloadUrl } from '../../support/download-url-helper';
 
 test.describe.serial(
   'ROSA cluster Get Started page (OCP-56363)',
   { tag: ['@smoke', '@rosa', '@rosa-classic'] },
   () => {
-    test.beforeAll(async ({ navigateTo }) => {
+    let cmsDocsEnabled = false;
+
+    test.beforeAll(async ({ navigateTo, rosaGetStartedPage }) => {
+      const gatePromise = rosaGetStartedPage.isFeatureGateEnabled(NEW_DOCS_CMS);
       // Navigate to create/rosa/getstarted
       await navigateTo('create/rosa/getstarted');
+      cmsDocsEnabled = await gatePromise;
     });
     test('Launch ROSA Get Started page', async ({ rosaGetStartedPage }) => {
       await rosaGetStartedPage.isRosaGetStartedPage();
@@ -22,7 +27,7 @@ test.describe.serial(
       await rosaGetStartedPage.checkAnchorProperties(
         rosaGetStartedPage.rosaFedRampDoclink(),
         'Learn more about ROSA with hosted control planes in AWS GovCloud',
-        docLinks.ROSA_AWS_FEDRAMP,
+        cmsDocHref(cmsDocsEnabled, 'ROSA_AWS_FEDRAMP'),
       );
 
       await rosaGetStartedPage.checkAnchorProperties(
@@ -70,7 +75,7 @@ test.describe.serial(
       await rosaGetStartedPage.checkAnchorProperties(
         page.getByRole('link', { name: 'More information on ROSA setup' }),
         'More information on ROSA setup',
-        docLinks.AWS_ROSA_GET_STARTED,
+        cmsDocHref(cmsDocsEnabled, 'AWS_ROSA_GET_STARTED'),
       );
     });
 
@@ -95,7 +100,7 @@ test.describe.serial(
       await rosaGetStartedPage.checkAnchorProperties(
         step11Content.locator('..').getByRole('link', { name: 'Help with ROSA CLI setup' }),
         'Help with ROSA CLI setup',
-        docLinks.ROSA_CLI_DOCS,
+        cmsDocHref(cmsDocsEnabled, 'ROSA_CLI_DOCS'),
       );
 
       // Test ROSA client download options
@@ -122,13 +127,13 @@ test.describe.serial(
       await rosaGetStartedPage.checkAnchorProperties(
         step12Parent.getByRole('link', { name: 'installing' }),
         'installing',
-        docLinks.AWS_CLI,
+        cmsDocHref(cmsDocsEnabled, 'AWS_CLI'),
       );
 
       await rosaGetStartedPage.checkAnchorProperties(
         step12Parent.getByRole('link', { name: 'configuring' }),
         'configuring',
-        docLinks.AWS_CLI_CONFIGURATION_INSTRUCTIONS,
+        cmsDocHref(cmsDocsEnabled, 'AWS_CLI_CONFIGURATION_INSTRUCTIONS'),
       );
     });
 
@@ -159,7 +164,7 @@ test.describe.serial(
           name: 'logging into OpenShift Cluster Manager ROSA CLI with Red Hat single sign-on',
         }),
         'logging into OpenShift Cluster Manager ROSA CLI with Red Hat single sign-on',
-        docLinks.LEARN_MORE_SSO_ROSA,
+        cmsDocHref(cmsDocsEnabled, 'LEARN_MORE_SSO_ROSA'),
       );
 
       const step22Content = rosaGetStartedPage.rosaPrerequisitesStep22Content();
@@ -175,7 +180,7 @@ test.describe.serial(
       await rosaGetStartedPage.checkAnchorProperties(
         step22Content.getByRole('link', { name: 'these instructions' }),
         'these instructions',
-        docLinks.AWS_CLI_GETTING_STARTED_MANUAL,
+        cmsDocHref(cmsDocsEnabled, 'AWS_CLI_GETTING_STARTED_MANUAL'),
       );
     });
 
@@ -206,7 +211,7 @@ test.describe.serial(
       await rosaGetStartedPage.checkAnchorProperties(
         page.getByRole('link', { name: 'create a VPC' }),
         'create a VPC',
-        docLinks.CREATE_VPC_WAYS,
+        cmsDocHref(cmsDocsEnabled, 'CREATE_VPC_WAYS'),
       );
     });
 
@@ -234,7 +239,7 @@ test.describe.serial(
       await rosaGetStartedPage.checkAnchorProperties(
         cliCard.getByRole('link', { name: 'deploy ROSA clusters with the ROSA CLI' }),
         'deploy ROSA clusters with the ROSA CLI',
-        docLinks.ROSA_HCP_CLI_URL,
+        cmsDocHref(cmsDocsEnabled, 'ROSA_HCP_CLI_URL'),
       );
 
       // Deploy with web interface card
@@ -277,13 +282,13 @@ test.describe.serial(
       await rosaGetStartedPage.checkAnchorProperties(
         terraformCard.getByRole('link', { name: 'deploy a ROSA HCP cluster' }),
         'deploy a ROSA HCP cluster',
-        docLinks.TERRAFORM_ROSA_HCP_URL,
+        cmsDocHref(cmsDocsEnabled, 'TERRAFORM_ROSA_HCP_URL'),
       );
 
       await rosaGetStartedPage.checkAnchorProperties(
         terraformCard.getByRole('link', { name: 'visit the Terraform registry' }),
         'visit the Terraform registry',
-        docLinks.TERRAFORM_REGISTRY_ROSA_HCP,
+        cmsDocHref(cmsDocsEnabled, 'TERRAFORM_REGISTRY_ROSA_HCP'),
       );
     });
   },

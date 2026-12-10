@@ -2,7 +2,9 @@ import * as React from 'react';
 import { Formik, FormikValues } from 'formik';
 
 import docLinks from '~/common/docLinks.mjs';
-import { render, screen, waitFor } from '~/testUtils';
+import docLinksCms from '~/common/docLinksCms.mjs';
+import { NEW_DOCS_CMS } from '~/queries/featureGates/featureConstants';
+import { mockUseFeatureGate, render, screen, waitFor } from '~/testUtils';
 
 import { WindowsLicenseIncludedField } from '../WindowsLicenseIncludedField';
 
@@ -42,6 +44,10 @@ const buildTestComponent = (
 );
 
 describe('<WindowsLicenseIncludedField />', () => {
+  beforeEach(() => {
+    mockUseFeatureGate([[NEW_DOCS_CMS, false]]);
+  });
+
   describe('When creating a new Machine Pool', () => {
     describe('When using a compatible version cluster', () => {
       it('Shows the checkbox text when selected Machine Type is Windows LI compatible', () => {
@@ -85,6 +91,23 @@ describe('<WindowsLicenseIncludedField />', () => {
         expect(redhatDocsLink).toBeInTheDocument();
         expect(awsDocsLink).toHaveAttribute('href', AWS_DOCS_LINK);
         expect(redhatDocsLink).toHaveAttribute('href', REDHAT_DOCS_LINK);
+      });
+
+      it('Uses the new Red Hat doc URL when the docs feature flag is on', async () => {
+        mockUseFeatureGate([[NEW_DOCS_CMS, true]]);
+        const { user } = render(
+          buildTestComponent(
+            { ...initialValuesWithWindowsLIEnabledMachineTypeSelected },
+            <WindowsLicenseIncludedField clusterVersion={compatibleClusterVersion} />,
+          ),
+        );
+
+        await user.click(screen.getByLabelText('More information'));
+
+        expect(screen.getByText('how to work with AWS-Windows-LI hosts')).toHaveAttribute(
+          'href',
+          docLinksCms.WINDOWS_LICENSE_INCLUDED_REDHAT_DOCS,
+        );
       });
 
       it('Shows a disabled checkbox for Machine Types which are NOT Windows LI compatible', async () => {

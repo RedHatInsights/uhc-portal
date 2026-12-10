@@ -92,7 +92,7 @@ export const capacityReservationHint = (
       To learn more about Capacity Reservations, visit{' '}
       <ExternalLink href={docLinks.AWS_CAPACITY_RESERVATION}>AWS Documentation</ExternalLink>
     </FlexItem>
-    {showRosaLink ? (
+    {showRosaLink && rosaCapacityReservationUrl ? (
       <FlexItem>
         To learn more about configuring capacity reservations, visit{' '}
         <ExternalLink href={rosaCapacityReservationUrl}>ROSA Documentation</ExternalLink>

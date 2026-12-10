@@ -1,5 +1,6 @@
-import docLinks from '../../../src/common/docLinks.mjs';
-import { test, expect } from '../../fixtures/pages';
+import { NEW_DOCS_CMS } from '../../../src/queries/featureGates/featureConstants';
+import { expect, test } from '../../fixtures/pages';
+import { cmsDocHref } from '../../support/cms-doc-href';
 import { CREATE_CLUSTER_ROUTE } from '../../support/playwright-constants';
 
 // Import cluster field validations JSON
@@ -30,9 +31,13 @@ test.describe.serial(
     const getAvailabilityZone = (index: number): string =>
       availabilityZones[index] || clusterFieldValidations.MachinePools[index]?.AvailabilityZones;
 
-    test.beforeAll(async ({ navigateTo }) => {
+    let cmsDocsEnabled = false;
+
+    test.beforeAll(async ({ navigateTo, createRosaWizardPage }) => {
+      const gatePromise = createRosaWizardPage.isFeatureGateEnabled(NEW_DOCS_CMS);
       // Navigate to create
       await navigateTo(CREATE_CLUSTER_ROUTE);
+      cmsDocsEnabled = await gatePromise;
     });
     test('Open Rosa cluster wizard', async ({ page, createRosaWizardPage }) => {
       await createRosaWizardPage.waitAndClick(createRosaWizardPage.rosaCreateClusterButton());
@@ -564,7 +569,7 @@ test.describe.serial(
       await expect(createRosaWizardPage.sqsQueueUrlInput()).toBeVisible();
       await expect(createRosaWizardPage.spotInterruptionSetupDocLink()).toHaveAttribute(
         'href',
-        docLinks.ROSA_HCP_SPOT_INTERRUPTION_SET_UP,
+        cmsDocHref(cmsDocsEnabled, 'ROSA_HCP_SPOT_INTERRUPTION_SET_UP'),
       );
 
       await createRosaWizardPage.rosaNextButton().click();

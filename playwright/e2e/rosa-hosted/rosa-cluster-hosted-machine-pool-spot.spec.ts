@@ -1,6 +1,7 @@
-import docLinks from '../../../src/common/docLinks.mjs';
-import { test, expect } from '../../fixtures/pages';
+import { NEW_DOCS_CMS } from '../../../src/queries/featureGates/featureConstants';
+import { expect, test } from '../../fixtures/pages';
 import { resolveClusterName } from '../../support/auth-config';
+import { cmsDocHref } from '../../support/cms-doc-href';
 import { CLUSTER_LIST_ROUTE } from '../../support/playwright-constants';
 
 const clusterProfiles = require('../../fixtures/rosa-hosted/rosa-cluster-hosted-public-advanced-creation.spec.json');
@@ -42,6 +43,7 @@ test.describe.serial(
     let originalSpotMode = '';
     let originalSqsQueueUrl = '';
     let restoredSpotInterruptionHandling = false;
+    let cmsDocsEnabled = false;
 
     test.beforeAll(async ({ navigateTo, clusterListPage }) => {
       if (!privateSubnetName) {
@@ -52,8 +54,10 @@ test.describe.serial(
       if (!spotInterruptionQueueUrl) {
         throw new Error('Missing required env var: QE_SPOT_INTERRUPTION_QUEUE_URL');
       }
+      const gatePromise = clusterListPage.isFeatureGateEnabled(NEW_DOCS_CMS);
       await navigateTo(CLUSTER_LIST_ROUTE);
       await clusterListPage.waitForDataReady();
+      cmsDocsEnabled = await gatePromise;
     });
 
     test('Navigate to HCP cluster Overview page', async ({
@@ -106,7 +110,7 @@ test.describe.serial(
       await expect(clusterDetailsPage.sqsQueueUrlInput()).toBeVisible();
       await expect(clusterDetailsPage.spotInterruptionSetupDocLink()).toHaveAttribute(
         'href',
-        docLinks.ROSA_HCP_SPOT_INTERRUPTION_SET_UP,
+        cmsDocHref(cmsDocsEnabled, 'ROSA_HCP_SPOT_INTERRUPTION_SET_UP'),
       );
 
       await clusterDetailsPage.fillSqsQueueUrl('');
