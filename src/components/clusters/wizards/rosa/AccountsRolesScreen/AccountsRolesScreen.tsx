@@ -3,15 +3,7 @@ import { Field } from 'formik';
 import get from 'lodash/get';
 import { useDispatch, useSelector } from 'react-redux';
 
-import {
-  Alert,
-  Button,
-  Content,
-  ContentVariants,
-  Form,
-  Grid,
-  GridItem,
-} from '@patternfly/react-core';
+import { Button, Content, ContentVariants, Form, Grid, GridItem } from '@patternfly/react-core';
 
 import { trackEvents } from '~/common/analytics';
 import { AWS_ACCOUNT_ROSA_LOCALSTORAGE_KEY } from '~/common/localStorageConstants';
@@ -221,11 +213,10 @@ function AccountsRolesScreen({
             />
           ) : null}
           {!organizationID && hasFinishedLoading ? (
-            <Alert
-              variant="danger"
-              isInline
-              title="Unable to load associated AWS accounts because organization information is unavailable."
-              className="pf-v6-u-mb-md"
+            <ErrorBox
+              message="Unable to load associated AWS accounts because organization information is unavailable."
+              response={{}}
+              hideOperationID
             />
           ) : null}
           <Field
