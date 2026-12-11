@@ -38,7 +38,8 @@ describe('getAllExternalLinks', () => {
     expect(urls).toContain(previewUrl(installLinks.LOG_FORWARDING_DOCS));
     expect(urls).toContain(previewUrl(supportLinks.ROSA_CP_DOCS));
     expect(urls).not.toContain(docLinks.OSD_UPGRADES);
-    expect(urls).toContain(docLinks.OSD_PRIVATE_CLUSTER);
+    expect(urls).toContain(previewUrl(docLinks.OSD_PRIVATE_CLUSTER));
+    expect(urls).not.toContain(docLinks.OSD_PRIVATE_CLUSTER);
     expect(urls).toContain(docLinks.ROSA_SECURITY_GROUPS);
     expect(previewLinks).toHaveLength(new Set(currentLinks).size);
   });

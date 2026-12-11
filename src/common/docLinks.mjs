@@ -87,7 +87,7 @@ const docLinks = {
   TERRAFORM_REGISTRY_ROSA_HCP:
     'https://registry.terraform.io/providers/terraform-redhat/rhcs/latest/docs/guides/hosted-control-planes',
   ROSA_AWS_FEDRAMP: `${ROSA_CURRENT_BASE}/get_started-rosa_create_your_first_red_hat_openshift_services_on_aws_cluster_in_aws_govcloud`,
-  ROSA_HCP_CLI_URL: `${ROSA_CURRENT_BASE}/get_started-create_a_cluster_using_the_default_options`,
+  ROSA_HCP_CLI_URL: `${ROSA_CURRENT_BASE}/install-rosa_create_a_cluster_using_the_cli`,
   ROSA_CLI_DOCS: `${ROSA_CURRENT_BASE}/reference-configure_the_rosa_cli_intro`,
   ROSA_HCP_EXT_AUTH: `${ROSA_CURRENT_BASE}/install-create_a_red_hat_openshift_service_on_aws_cluster_that_uses_external_authentication`,
   ROSA_HCP_BREAK_GLASS: `${ROSA_CURRENT_BASE}/install-rosa_hcp_sts_accessing_a_break_glass_cred_cli`,
