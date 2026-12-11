@@ -1,5 +1,6 @@
 import React from 'react';
 
+import docLinks from '~/common/docLinks.mjs';
 import supportLinks from '~/common/supportLinks.mjs';
 import { refetchGetOCMRole, useFetchGetOCMRole } from '~/queries/common/useFetchGetOCMRole';
 import { checkAccessibility, render, screen } from '~/testUtils';
@@ -27,11 +28,13 @@ const UNKNOWN_STATE_COPY =
 const ocmRoleResponse = ({
   isError = false,
   errorCode,
+  errorMessage,
   isPending = false,
   isFetching = false,
 }: {
   isError?: boolean;
   errorCode?: number;
+  errorMessage?: string;
   isPending?: boolean;
   isFetching?: boolean;
 } = {}) => {
@@ -42,7 +45,7 @@ const ocmRoleResponse = ({
   return {
     data: isError || isPending ? undefined : { arn: 'arn:aws:iam::123456789012:role/OCM-Role' },
     isError,
-    error: isError ? { errorCode } : null,
+    error: isError ? { errorCode, errorMessage } : null,
     isPending,
     isFetching,
     isSuccess: !isError && !isPending,
@@ -109,14 +112,32 @@ describe('<OCMRoleVerificationFailedAlert />', () => {
     jest.clearAllMocks();
   });
 
-  it('shows the unknown-state copy and retry action', () => {
+  it('shows the unknown-state copy, OCM role docs link, and retry action', () => {
     render(<OCMRoleVerificationFailedAlert onRefresh={onRefresh} />);
 
     expect(
       screen.getByRole('heading', { name: VERIFICATION_FAILED_ALERT_TITLE }),
     ).toBeInTheDocument();
     expect(screen.getByText(UNKNOWN_STATE_COPY)).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: 'Learn more about the OCM role. (new window or tab)' }),
+    ).toHaveAttribute('href', docLinks.ROSA_ABOUT_OCM_ROLE);
     expect(screen.getByText(/After the issue is resolved, check again:/i)).toBeInTheDocument();
+  });
+
+  it('shows the AWS error message when one is provided', () => {
+    const errorMessage =
+      'CLUSTERS-MGMT-400: AccessDenied: not authorized to perform sts:AssumeRole';
+
+    render(<OCMRoleVerificationFailedAlert onRefresh={onRefresh} errorMessage={errorMessage} />);
+
+    expect(screen.getByText(errorMessage)).toBeInTheDocument();
+  });
+
+  it('does not show an error message when one is not provided', () => {
+    render(<OCMRoleVerificationFailedAlert onRefresh={onRefresh} />);
+
+    expect(screen.queryByText(/CLUSTERS-MGMT/)).not.toBeInTheDocument();
   });
 
   it('calls onRefresh when Refresh OCM role is clicked', async () => {
@@ -242,8 +263,11 @@ describe('<MissingOCMRoleAlert />', () => {
   });
 
   describe('verification failed', () => {
-    it('shows the verification failed alert when getOCMRole returns 503', () => {
-      mockUseFetchGetOCMRole.mockReturnValue(ocmRoleResponse({ isError: true, errorCode: 503 }));
+    it('shows the verification failed alert and AWS error when getOCMRole returns 503 with a reason', () => {
+      const errorMessage = 'CLUSTERS-MGMT-503: service is temporarily unavailable';
+      mockUseFetchGetOCMRole.mockReturnValue(
+        ocmRoleResponse({ isError: true, errorCode: 503, errorMessage }),
+      );
 
       render(<MissingOCMRoleAlert awsAccountId={AWS_ACCOUNT_ID} />);
 
@@ -251,9 +275,24 @@ describe('<MissingOCMRoleAlert />', () => {
         screen.getByRole('heading', { name: VERIFICATION_FAILED_ALERT_TITLE }),
       ).toBeInTheDocument();
       expect(screen.getByText(UNKNOWN_STATE_COPY)).toBeInTheDocument();
+      expect(screen.getByText(errorMessage)).toBeInTheDocument();
+      expect(
+        screen.getByRole('link', { name: 'Learn more about the OCM role. (new window or tab)' }),
+      ).toHaveAttribute('href', docLinks.ROSA_ABOUT_OCM_ROLE);
       expect(
         screen.queryByRole('heading', { name: MISSING_ROLE_ALERT_TITLE }),
       ).not.toBeInTheDocument();
+    });
+
+    it('shows the verification failed alert without an error line when getOCMRole has no message', () => {
+      mockUseFetchGetOCMRole.mockReturnValue(ocmRoleResponse({ isError: true, errorCode: 503 }));
+
+      render(<MissingOCMRoleAlert awsAccountId={AWS_ACCOUNT_ID} />);
+
+      expect(
+        screen.getByRole('heading', { name: VERIFICATION_FAILED_ALERT_TITLE }),
+      ).toBeInTheDocument();
+      expect(screen.queryByText(/CLUSTERS-MGMT/)).not.toBeInTheDocument();
     });
 
     it('shows the verification failed alert when getOCMRole returns 403', () => {

@@ -2,6 +2,7 @@ import React from 'react';
 
 import { Alert, Button, Content, ContentVariants } from '@patternfly/react-core';
 
+import docLinks from '~/common/docLinks.mjs';
 import supportLinks from '~/common/supportLinks.mjs';
 import ExternalLink from '~/components/common/ExternalLink';
 import { refetchGetOCMRole, useFetchGetOCMRole } from '~/queries/common/useFetchGetOCMRole';
@@ -44,18 +45,28 @@ export const MissingOCMRoleAlertContent = ({
 type OCMRoleVerificationFailedAlertProps = {
   onRefresh: () => void;
   isRefreshPending?: boolean;
+  errorMessage?: string;
 };
 
 export const OCMRoleVerificationFailedAlert = ({
   onRefresh,
   isRefreshPending,
+  errorMessage,
 }: OCMRoleVerificationFailedAlertProps) => (
   <Alert variant="danger" isInline title="Unable to verify OCM role">
     <Content className="pf-v6-u-font-size-sm">
       <Content component={ContentVariants.p}>
         The OCM Role configuration for the AWS account this cluster is deployed to could not be
-        verified.
+        verified.{' '}
+        <ExternalLink href={docLinks.ROSA_ABOUT_OCM_ROLE}>
+          Learn more about the OCM role.
+        </ExternalLink>
       </Content>
+      {errorMessage ? (
+        <Content component={ContentVariants.p} className="pf-v6-u-mt-sm">
+          {errorMessage}
+        </Content>
+      ) : null}
       <Content component={ContentVariants.p} className="pf-v6-u-mt-sm">
         After the issue is resolved, check again:
         <Button
@@ -100,6 +111,7 @@ export const MissingOCMRoleAlert = ({ awsAccountId }: MissingOCMRoleAlertProps) 
       <OCMRoleVerificationFailedAlert
         onRefresh={handleRefresh}
         isRefreshPending={isRefreshPending}
+        errorMessage={error.errorMessage?.trim() || undefined}
       />
     );
   }
