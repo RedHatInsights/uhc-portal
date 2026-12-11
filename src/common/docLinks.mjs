@@ -87,6 +87,7 @@ const docLinks = {
   ROSA_AUTONODE: `${ROSA_DOCS_BASE}-single/cluster_administration/index#rosa-nodes-autonode-managing`,
   ROSA_HCP_SPOT_INTERRUPTION_SET_UP: `${ROSA_DOCS_BASE}/install_clusters/rosa-hcp-config-aws-spot-instances-cli`,
   ROSA_OCM_ROLE_PERMISSIONS: `${ROSA_DOCS_BASE}/prepare_your_environment/rosa-hcp-prepare-iam-roles-resources#rosa-sts-ocm-roles-and-permissions-iam-basic-role_prepare-role-resources`,
+  ROSA_ABOUT_OCM_ROLE: `${ROSA_DOCS_BASE}/prepare_your_environment/rosa-hcp-prepare-iam-roles-resources#rosa-sts-about-ocm-role_prepare-role-resources`,
 
   // OSD
   OSD_DEDICATED_ADMIN_ROLE: `${OSD_DOCS_BASE}/authentication_and_authorization/osd-admin-roles`,
