@@ -2,7 +2,7 @@ import React from 'react';
 
 import { Alert, Split, SplitItem } from '@patternfly/react-core';
 
-import docLinks from '~/common/docLinks.mjs';
+import docLinks from '~/common/docLinks';
 import ExternalLink from '~/components/common/ExternalLink';
 
 type GcpOrgPolicyAlertProps = {

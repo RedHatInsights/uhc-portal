@@ -19,7 +19,7 @@ limitations under the License.
 
 import React from 'react';
 
-import docLinks from '../../common/docLinks.mjs';
+import docLinks from '../../common/docLinks';
 import { tools } from '../../common/installLinks.mjs';
 import ExternalLink from '../common/ExternalLink';
 

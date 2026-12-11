@@ -1,6 +1,6 @@
 import React from 'react';
 
-import docLinks from '~/common/docLinks.mjs';
+import docLinks from '~/common/docLinks';
 import supportLinks from '~/common/supportLinks.mjs';
 import { checkAccessibility, render, screen, within } from '~/testUtils';
 

@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { Formik } from 'formik';
 
-import docLinks from '~/common/docLinks.mjs';
+import docLinks from '~/common/docLinks';
 import { FieldId } from '~/components/clusters/wizards/common';
 import { render, screen, waitFor, withState } from '~/testUtils';
 

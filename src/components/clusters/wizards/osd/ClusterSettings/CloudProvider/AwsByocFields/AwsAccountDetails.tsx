@@ -3,7 +3,7 @@ import { useDispatch } from 'react-redux';
 
 import { Alert, Flex, Grid, GridItem, Title } from '@patternfly/react-core';
 
-import docLinks from '~/common/docLinks.mjs';
+import docLinks from '~/common/docLinks';
 import { awsNumericAccountID, required } from '~/common/validators';
 import {
   billingModelConstants,

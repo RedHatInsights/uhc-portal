@@ -13,7 +13,7 @@ import {
   SelectOption,
 } from '@patternfly/react-core';
 
-import docLinks from '~/common/docLinks.mjs';
+import docLinks from '~/common/docLinks';
 import { isHypershiftCluster } from '~/components/clusters/common/clusterStates';
 import {
   CAPACITY_RESERVATION_MIN_VERSION as requiredVersion,

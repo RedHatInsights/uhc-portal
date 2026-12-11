@@ -3,7 +3,7 @@ import { Field } from 'formik';
 
 import { Content, ContentVariants, Form, Grid, GridItem, Title } from '@patternfly/react-core';
 
-import docLinks from '~/common/docLinks.mjs';
+import docLinks from '~/common/docLinks';
 import { normalizedProducts } from '~/common/subscriptionTypes';
 import { clusterBillingModelToRelatedResource } from '~/components/clusters/common/billingModelMapper';
 import { QuotaTypes } from '~/components/clusters/common/quotaModel';

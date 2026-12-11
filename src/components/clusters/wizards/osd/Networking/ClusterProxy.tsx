@@ -12,7 +12,7 @@ import {
   useWizardContext,
 } from '@patternfly/react-core';
 
-import docLinks from '~/common/docLinks.mjs';
+import docLinks from '~/common/docLinks';
 import { stringToArray } from '~/common/helpers';
 import { checkNoProxyDomains, validateCA, validateUrl } from '~/common/validators';
 import { constants } from '~/components/clusters/common/CreateOSDFormConstants';

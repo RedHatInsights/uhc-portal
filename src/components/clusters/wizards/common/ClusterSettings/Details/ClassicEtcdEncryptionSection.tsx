@@ -10,7 +10,7 @@ import {
   SplitItem,
 } from '@patternfly/react-core';
 
-import docLinks from '~/common/docLinks.mjs';
+import docLinks from '~/common/docLinks';
 import { constants } from '~/components/clusters/common/CreateOSDFormConstants';
 import { FieldId } from '~/components/clusters/wizards/common/constants';
 import { CheckboxField } from '~/components/clusters/wizards/form/CheckboxField';

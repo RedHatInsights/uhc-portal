@@ -3,7 +3,7 @@ import { useDispatch } from 'react-redux';
 
 import { Content, Form, FormSection, Grid, GridItem, Switch } from '@patternfly/react-core';
 
-import docLinks from '~/common/docLinks.mjs';
+import docLinks from '~/common/docLinks';
 import { clusterAutoScalingValidators, validateListOfBalancingLabels } from '~/common/validators';
 import { getDefaultClusterAutoScaling } from '~/components/clusters/common/clusterAutoScalingValues';
 import {

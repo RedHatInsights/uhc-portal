@@ -1,4 +1,4 @@
-import docLinks from '~/common/docLinks.mjs';
+import docLinks from '~/common/docLinks';
 
 export const rosaHandsOnLinks = {
   slackChannel: docLinks.ROSA_COMMUNITY_SLACK,

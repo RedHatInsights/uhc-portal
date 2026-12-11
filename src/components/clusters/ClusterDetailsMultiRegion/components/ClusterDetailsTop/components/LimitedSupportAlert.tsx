@@ -8,7 +8,7 @@ import {
   DescriptionListTerm,
 } from '@patternfly/react-core';
 
-import docLinks from '~/common/docLinks.mjs';
+import docLinks from '~/common/docLinks';
 import MarkdownParser from '~/common/MarkdownParser';
 import ExternalLink from '~/components/common/ExternalLink';
 

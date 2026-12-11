@@ -2,7 +2,7 @@ import React from 'react';
 
 import { Content } from '@patternfly/react-core';
 
-import docLinks from '~/common/docLinks.mjs';
+import docLinks from '~/common/docLinks';
 import ErrorModal from '~/components/common/ErrorModal';
 import { ErrorModalProps } from '~/components/common/ErrorModal/ErrorModal';
 import ExternalLink from '~/components/common/ExternalLink';

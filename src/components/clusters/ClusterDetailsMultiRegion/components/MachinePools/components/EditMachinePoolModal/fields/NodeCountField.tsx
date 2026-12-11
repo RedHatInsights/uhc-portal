@@ -3,7 +3,7 @@ import { useField } from 'formik';
 
 import { FormGroup, NumberInput, Tooltip } from '@patternfly/react-core';
 
-import docLinks from '~/common/docLinks.mjs';
+import docLinks from '~/common/docLinks';
 import { noQuotaTooltip } from '~/common/helpers';
 import { normalizeProductID } from '~/common/normalize';
 import { normalizedProducts } from '~/common/subscriptionTypes';

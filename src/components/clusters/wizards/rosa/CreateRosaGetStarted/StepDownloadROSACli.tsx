@@ -2,7 +2,7 @@ import React from 'react';
 
 import { Content, ContentVariants } from '@patternfly/react-core';
 
-import docLinks from '~/common/docLinks.mjs';
+import docLinks from '~/common/docLinks';
 import { channels, tools } from '~/common/installLinks.mjs';
 import DownloadAndOSSelection from '~/components/clusters/install/instructions/components/DownloadAndOSSelection';
 import ExternalLink from '~/components/common/ExternalLink';

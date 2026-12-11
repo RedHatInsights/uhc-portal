@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { Formik, FormikValues } from 'formik';
 
-import docLinks from '~/common/docLinks.mjs';
+import docLinks from '~/common/docLinks';
 import { render, screen, waitFor } from '~/testUtils';
 
 import { WindowsLicenseIncludedField } from '../WindowsLicenseIncludedField';

@@ -1,6 +1,6 @@
 import React from 'react';
 
-import docLinks from '~/common/docLinks.mjs';
+import docLinks from '~/common/docLinks';
 import { render, screen } from '~/testUtils';
 
 import WithTerraform from './WithTerraformCard';

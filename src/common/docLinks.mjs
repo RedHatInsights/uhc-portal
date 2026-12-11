@@ -10,13 +10,54 @@ const ROSA_CLASSIC_DOCS_BASE =
 const OCP_DOCS_BASE =
   'https://docs.redhat.com/en/documentation/openshift_container_platform/latest/html';
 const OSD_DOCS_BASE = 'https://docs.redhat.com/en/documentation/openshift_dedicated/4/html';
-const ROSA_DOCS_BASE =
+export const ROSA_DOCS_BASE =
   'https://docs.redhat.com/en/documentation/red_hat_openshift_service_on_aws/4/html';
 const RH_BASE = 'https://www.redhat.com/en';
 const OCM_DOCS_BASE =
   'https://docs.redhat.com/en/documentation/openshift_cluster_manager/1-latest/html/managing_clusters';
 const COSTMGMT_DOCS_BASE =
   'https://docs.redhat.com/en/documentation/cost_management_service/1-latest/html';
+
+export const getRosaLinks = (base) => ({
+  ROSA_UNDERSTANDING_IDENTITY_PROVIDER: `${base}/authentication_and_authorization/sd-configuring-identity-providers`,
+  ROSA_SERVICE_DEFINITION_COMPUTE: `${base}/introduction_to_rosa/policies-and-service-definition#rosa-sdpolicy-instance-types_rosa-service-definition`,
+  ROSA_CIDR_MACHINE: `${base}/networking_overview/cidr-range-definitions#machine-cidr-description`,
+  ROSA_CIDR_SERVICE: `${base}/networking_overview/cidr-range-definitions#service-cidr-description`,
+  ROSA_CIDR_POD: `${base}/networking_overview/cidr-range-definitions#pod-cidr-description`,
+  ROSA_CIDR_HOST: `${base}/networking_overview/cidr-range-definitions#host-prefix-description`,
+  ROSA_CLUSTER_AUTOSCALING: `${base}/cluster_administration/rosa-cluster-autoscaling-hcp`,
+  ROSA_MONITORING: `${base}-single/monitoring/index#preparing-to-configure-the-monitoring-stack-uwm`,
+  ROSA_AUTOSCALING: `${base}/cluster_administration/managing-compute-nodes-using-machine-pools#rosa-nodes-about-autoscaling-nodes`,
+  ROSA_SECURITY_GROUPS: `${base}/prepare_your_environment/rosa-hcp-prereqs#rosa-security-groups_rosa-hcp-prereqs`,
+  ROSA_LIFE_CYCLE: `${base}/introduction_to_rosa/policies-and-service-definition#life-cycle-overview_rosa-life-cycle`,
+  ROSA_LIFE_CYCLE_DATES: `${base}/introduction_to_rosa/policies-and-service-definition#sd-life-cycle-dates_rosa-hcp-life-cycle`,
+  ROSA_Z_STREAM: `${base}/introduction_to_rosa/policies-and-service-definition#rosa-patch-versions_rosa-hcp-life-cycle`,
+  ROSA_WORKER_NODE_COUNT: `${base}/introduction_to_rosa/policies-and-service-definition#rosa-sdpolicy-compute_rosa-service-definition`,
+  ROSA_SERVICE_ETCD_ENCRYPTION: `${base}/introduction_to_rosa/policies-and-service-definition#rosa-sdpolicy-etcd-encryption_rosa-service-definition`,
+  ROSA_CLUSTER_WIDE_PROXY: `${base}/ovn-kubernetes_network_plugin/configuring-a-cluster-wide-proxy`,
+  ROSA_UPGRADES: `${base}/upgrading/rosa-hcp-upgrading`,
+  ROSA_LIMITED_SUPPORT_DEFINITION: `${base}/introduction_to_rosa/policies-and-service-definition#rosa-limited-support_rosa-service-definition`,
+  ROSA_SHARED_VPC: `${base}/install_clusters/rosa-hcp-shared-vpc-config`,
+  ROSA_PRIVATE_CONNECTIONS: `${base}/cluster_administration/configuring-private-connections#rosa-configuring-private-connections`,
+  ROSA_AWS_ACCOUNT_ASSOCIATION: `${base}/prepare_your_environment/rosa-cloud-expert-prereq-checklist`,
+  ROSA_AWS_IAM_RESOURCES: `${base}/introduction_to_rosa/rosa-hcp-about-iam-resources`,
+  ROSA_AWS_IAM_OPERATOR_ROLES: `${base}/introduction_to_rosa/rosa-hcp-about-iam-resources#rosa-sts-operator-roles_rosa-sts-about-iam-resources`,
+  CIDR_RANGE_DEFINITIONS_ROSA: `${base}/networking_overview/cidr-range-definitions`,
+  VIRTUAL_PRIVATE_CLOUD_URL: `${base}/install_clusters/rosa-hcp-quickstart-guide#rosa-hcp-quickstart-creating-vpc`,
+  WINDOWS_LICENSE_INCLUDED_REDHAT_DOCS: `${base}/cluster_administration/managing-compute-nodes-using-machine-pools#creating_machine_pools_ocm_rosa-managing-worker-nodes`,
+  ROSA_CAPACITY_RESERVATION_OVERVIEW: `${base}/cluster_administration/managing-compute-nodes-using-machine-pools#rosa-managing-worker-nodes`,
+  TERRAFORM_ROSA_HCP_URL: `${base}/install_clusters/creating-a-red-hat-openshift-service-on-aws-cluster-with-terraform`,
+  ROSA_AWS_FEDRAMP: `${base}/getting_started_with_red_hat_openshift_service_on_aws_in_aws_govcloud/index`,
+  ROSA_HCP_CLI_URL: `${base}/install_clusters/rosa-hcp-sts-creating-a-cluster-quickly`,
+  ROSA_CLI_DOCS: `${base}/cli_tools/rosa-cli`,
+  ROSA_HCP_EXT_AUTH: `${base}/install_clusters/rosa-hcp-sts-creating-a-cluster-ext-auth`,
+  ROSA_HCP_BREAK_GLASS: `${base}/install_clusters/rosa-hcp-sts-creating-a-cluster-ext-auth#rosa-hcp-sts-accessing-a-break-glass-cred-cli_rosa-hcp-sts-creating-a-cluster-ext-auth`,
+  LEARN_MORE_SSO_ROSA: `${base}/cli_tools/rosa-cli#rosa-login-sso_rosa-getting-started-cli`,
+  ROSA_AUTONODE: `${base}-single/cluster_administration/index#rosa-nodes-autonode-managing`,
+  ROSA_HCP_SPOT_INTERRUPTION_SET_UP: `${base}/install_clusters/rosa-hcp-config-aws-spot-instances-cli`,
+  ROSA_OCM_ROLE_PERMISSIONS: `${base}/prepare_your_environment/rosa-hcp-prepare-iam-roles-resources#rosa-sts-ocm-roles-and-permissions-iam-basic-role_prepare-role-resources`,
+  ROSA_HCP_AUTH_HTPASSWD_CONFIG: `${base}-single/authentication_and_authorization/index#config-htpasswd-idp_sd-configuring-identity-providers`,
+});
 
 const docLinks = {
   WHAT_IS_OPENSHIFT: 'https://www.redhat.com/en/technologies/cloud-computing/openshift',
@@ -48,49 +89,12 @@ const docLinks = {
   CIDR_RANGE_DEFINITIONS_ROSA_CLASSIC: `${ROSA_CLASSIC_DOCS_BASE}/networking_overview/cidr-range-definitions`,
 
   // Rosa
-  ROSA_UNDERSTANDING_IDENTITY_PROVIDER: `${ROSA_DOCS_BASE}/authentication_and_authorization/sd-configuring-identity-providers`,
-  ROSA_SERVICE_DEFINITION_COMPUTE: `${ROSA_DOCS_BASE}/introduction_to_rosa/policies-and-service-definition#rosa-sdpolicy-instance-types_rosa-service-definition`,
-  ROSA_CIDR_MACHINE: `${ROSA_DOCS_BASE}/networking_overview/cidr-range-definitions#machine-cidr-description`,
-  ROSA_CIDR_SERVICE: `${ROSA_DOCS_BASE}/networking_overview/cidr-range-definitions#service-cidr-description`,
-  ROSA_CIDR_POD: `${ROSA_DOCS_BASE}/networking_overview/cidr-range-definitions#pod-cidr-description`,
-  ROSA_CIDR_HOST: `${ROSA_DOCS_BASE}/networking_overview/cidr-range-definitions#host-prefix-description`,
-  ROSA_CLUSTER_AUTOSCALING: `${ROSA_DOCS_BASE}/cluster_administration/rosa-cluster-autoscaling-hcp`,
-  ROSA_MONITORING: `${ROSA_DOCS_BASE}-single/monitoring/index#preparing-to-configure-the-monitoring-stack-uwm`,
-  ROSA_AUTOSCALING: `${ROSA_DOCS_BASE}/cluster_administration/managing-compute-nodes-using-machine-pools#rosa-nodes-about-autoscaling-nodes`,
-  ROSA_SECURITY_GROUPS: `${ROSA_DOCS_BASE}/prepare_your_environment/rosa-hcp-prereqs#rosa-security-groups_rosa-hcp-prereqs`,
-  ROSA_LIFE_CYCLE: `${ROSA_DOCS_BASE}/introduction_to_rosa/policies-and-service-definition#life-cycle-overview_rosa-life-cycle`,
-  ROSA_LIFE_CYCLE_DATES: `${ROSA_DOCS_BASE}/introduction_to_rosa/policies-and-service-definition#sd-life-cycle-dates_rosa-hcp-life-cycle`,
-  ROSA_Z_STREAM: `${ROSA_DOCS_BASE}/introduction_to_rosa/policies-and-service-definition#rosa-patch-versions_rosa-hcp-life-cycle`,
-  ROSA_WORKER_NODE_COUNT: `${ROSA_DOCS_BASE}/introduction_to_rosa/policies-and-service-definition#rosa-sdpolicy-compute_rosa-service-definition`,
-  ROSA_SERVICE_ETCD_ENCRYPTION: `${ROSA_DOCS_BASE}/introduction_to_rosa/policies-and-service-definition#rosa-sdpolicy-etcd-encryption_rosa-service-definition`,
-  ROSA_CLUSTER_WIDE_PROXY: `${ROSA_DOCS_BASE}/ovn-kubernetes_network_plugin/configuring-a-cluster-wide-proxy`,
-  ROSA_UPGRADES: `${ROSA_DOCS_BASE}/upgrading/rosa-hcp-upgrading`,
-  ROSA_LIMITED_SUPPORT_DEFINITION: `${ROSA_DOCS_BASE}/introduction_to_rosa/policies-and-service-definition#rosa-limited-support_rosa-service-definition`,
-  ROSA_SHARED_VPC: `${ROSA_DOCS_BASE}/install_clusters/rosa-hcp-shared-vpc-config`,
-  ROSA_PRIVATE_CONNECTIONS: `${ROSA_DOCS_BASE}/cluster_administration/configuring-private-connections#rosa-configuring-private-connections`,
-  ROSA_AWS_ACCOUNT_ASSOCIATION: `${ROSA_DOCS_BASE}/prepare_your_environment/rosa-cloud-expert-prereq-checklist`,
-  ROSA_AWS_IAM_RESOURCES: `${ROSA_DOCS_BASE}/introduction_to_rosa/rosa-hcp-about-iam-resources`,
-  ROSA_AWS_IAM_OPERATOR_ROLES: `${ROSA_DOCS_BASE}/introduction_to_rosa/rosa-hcp-about-iam-resources#rosa-sts-operator-roles_rosa-sts-about-iam-resources`,
-  CIDR_RANGE_DEFINITIONS_ROSA: `${ROSA_DOCS_BASE}/networking_overview/cidr-range-definitions`,
-  VIRTUAL_PRIVATE_CLOUD_URL: `${ROSA_DOCS_BASE}/install_clusters/rosa-hcp-quickstart-guide#rosa-hcp-quickstart-creating-vpc`,
-  WINDOWS_LICENSE_INCLUDED_REDHAT_DOCS: `${ROSA_DOCS_BASE}/cluster_administration/managing-compute-nodes-using-machine-pools#creating_machine_pools_ocm_rosa-managing-worker-nodes`,
-  ROSA_CAPACITY_RESERVATION_OVERVIEW: `${ROSA_DOCS_BASE}/cluster_administration/managing-compute-nodes-using-machine-pools#rosa-managing-worker-nodes`,
-  TERRAFORM_ROSA_HCP_URL: `${ROSA_DOCS_BASE}/install_clusters/creating-a-red-hat-openshift-service-on-aws-cluster-with-terraform`,
+  ...getRosaLinks(ROSA_DOCS_BASE),
   TERRAFORM_REGISTRY_ROSA_HCP:
     'https://registry.terraform.io/providers/terraform-redhat/rhcs/latest/docs/guides/hosted-control-planes',
-  ROSA_AWS_FEDRAMP: `${ROSA_DOCS_BASE}/getting_started_with_red_hat_openshift_service_on_aws_in_aws_govcloud/index`,
-  ROSA_HCP_CLI_URL: `${ROSA_DOCS_BASE}/install_clusters/rosa-hcp-sts-creating-a-cluster-quickly`,
-  ROSA_CLI_DOCS: `${ROSA_DOCS_BASE}/cli_tools/rosa-cli`,
-  ROSA_HCP_EXT_AUTH: `${ROSA_DOCS_BASE}/install_clusters/rosa-hcp-sts-creating-a-cluster-ext-auth`,
-  ROSA_HCP_BREAK_GLASS: `${ROSA_DOCS_BASE}/install_clusters/rosa-hcp-sts-creating-a-cluster-ext-auth#rosa-hcp-sts-accessing-a-break-glass-cred-cli_rosa-hcp-sts-creating-a-cluster-ext-auth`,
-  LEARN_MORE_SSO_ROSA: `${ROSA_DOCS_BASE}/cli_tools/rosa-cli#rosa-login-sso_rosa-getting-started-cli`,
-  ROSA_AUTONODE: `${ROSA_DOCS_BASE}-single/cluster_administration/index#rosa-nodes-autonode-managing`,
-  ROSA_HCP_SPOT_INTERRUPTION_SET_UP: `${ROSA_DOCS_BASE}/install_clusters/rosa-hcp-config-aws-spot-instances-cli`,
-  ROSA_OCM_ROLE_PERMISSIONS: `${ROSA_DOCS_BASE}/prepare_your_environment/rosa-hcp-prepare-iam-roles-resources#rosa-sts-ocm-roles-and-permissions-iam-basic-role_prepare-role-resources`,
 
   // OSD
   OSD_DEDICATED_ADMIN_ROLE: `${OSD_DOCS_BASE}/authentication_and_authorization/osd-admin-roles`,
-  ROSA_HCP_AUTH_HTPASSWD_CONFIG: `${ROSA_DOCS_BASE}-single/authentication_and_authorization/index#config-htpasswd-idp_sd-configuring-identity-providers`,
   ROSA_CLASSIC_AUTH_HTPASSWD_CONFIG: `${ROSA_CLASSIC_DOCS_BASE}-single/authentication_and_authorization/index#config-htpasswd-idp_sd-configuring-identity-providers`,
   OSD_CCS_AWS_LIMITS: `${OSD_DOCS_BASE}/planning_your_environment/aws-ccs#aws-limits_aws-ccs`,
   OSD_CCS_AWS_CUSTOMER_REQ: `${OSD_DOCS_BASE}/planning_your_environment/aws-ccs#ccs-aws-customer-requirements_aws-ccs`,

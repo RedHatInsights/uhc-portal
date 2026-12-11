@@ -9,7 +9,7 @@ import { useEditSchedule } from '~/queries/ClusterDetailsQueries/ClusterSettings
 import { UpgradePolicy } from '~/types/clusters_mgmt.v1';
 import { AugmentedCluster } from '~/types/types';
 
-import docLinks from '../../../../../common/docLinks.mjs';
+import docLinks from '../../../../../common/docLinks';
 import ExternalLink from '../../../../common/ExternalLink';
 import { setAutomaticUpgradePolicy } from '../clusterUpgradeActions';
 

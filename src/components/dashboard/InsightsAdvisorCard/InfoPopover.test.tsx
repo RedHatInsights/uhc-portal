@@ -3,7 +3,7 @@ import React from 'react';
 import { PLATFORM_LIGHTSPEED_REBRAND } from '~/queries/featureGates/featureConstants';
 import { checkAccessibility, mockUseFeatureGate, render, screen } from '~/testUtils';
 
-import docLinks from '../../../common/docLinks.mjs';
+import docLinks from '../../../common/docLinks';
 
 import InfoPopover from './InfoPopover';
 

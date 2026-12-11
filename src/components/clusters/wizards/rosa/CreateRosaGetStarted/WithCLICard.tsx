@@ -12,7 +12,7 @@ import {
 import { CodeIcon } from '@patternfly/react-icons/dist/esm/icons/code-icon';
 
 import { trackEvents } from '~/common/analytics';
-import docLinks from '~/common/docLinks.mjs';
+import docLinks from '~/common/docLinks';
 import ExternalLink from '~/components/common/ExternalLink';
 import InstructionCommand from '~/components/common/InstructionCommand';
 

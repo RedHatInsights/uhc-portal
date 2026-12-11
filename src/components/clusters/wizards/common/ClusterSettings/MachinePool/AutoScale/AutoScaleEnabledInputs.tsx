@@ -4,7 +4,7 @@ import isEqual from 'lodash/isEqual';
 
 import { Flex, FormGroup } from '@patternfly/react-core';
 
-import docLinks from '~/common/docLinks.mjs';
+import docLinks from '~/common/docLinks';
 import { normalizedProducts } from '~/common/subscriptionTypes';
 import { required, validateNumericInput } from '~/common/validators';
 import {

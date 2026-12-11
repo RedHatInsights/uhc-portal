@@ -3,7 +3,7 @@ import semver from 'semver';
 
 import { Alert, AlertActionLink, AlertVariant, Flex, Spinner } from '@patternfly/react-core';
 
-import docLinks from '~/common/docLinks.mjs';
+import docLinks from '~/common/docLinks';
 import { Link } from '~/common/routing';
 import ExternalLink from '~/components/common/ExternalLink';
 import Modal from '~/components/common/Modal/Modal';

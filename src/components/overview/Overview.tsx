@@ -10,7 +10,7 @@ import { useCanCreateManagedCluster } from '~/queries/ClusterDetailsQueries/useF
 import { ROVS_REGISTRATION } from '~/queries/featureGates/featureConstants';
 import { useFeatureGate } from '~/queries/featureGates/useFetchFeatureGate';
 
-import docLinks from '../../common/docLinks.mjs';
+import docLinks from '../../common/docLinks';
 import OpenShiftProductIcon from '../../styles/images/OpenShiftProductIcon.svg';
 import { AppPage } from '../App/AppPage';
 

@@ -3,7 +3,7 @@ import React from 'react';
 import { Alert, Icon } from '@patternfly/react-core';
 import { ExternalLinkAltIcon } from '@patternfly/react-icons/dist/esm/icons/external-link-alt-icon';
 
-import docLinks from '~/common/docLinks.mjs';
+import docLinks from '~/common/docLinks';
 
 type BillingModelAlertProps = {
   title: string;

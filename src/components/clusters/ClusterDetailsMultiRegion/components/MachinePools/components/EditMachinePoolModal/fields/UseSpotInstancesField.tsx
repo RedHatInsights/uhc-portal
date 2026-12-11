@@ -3,7 +3,7 @@ import { useField, useFormikContext } from 'formik';
 
 import { Alert, Checkbox, Stack, StackItem } from '@patternfly/react-core';
 
-import docLinks from '~/common/docLinks.mjs';
+import docLinks from '~/common/docLinks';
 import ExternalLink from '~/components/common/ExternalLink';
 import WithTooltip from '~/components/common/WithTooltip';
 

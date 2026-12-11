@@ -13,7 +13,7 @@ import {
   Title,
 } from '@patternfly/react-core';
 
-import docLinks from '~/common/docLinks.mjs';
+import docLinks from '~/common/docLinks';
 import { constructSelectedSubnets } from '~/common/helpers';
 import validators, { required } from '~/common/validators';
 import { constants } from '~/components/clusters/common/CreateOSDFormConstants';

@@ -2,7 +2,7 @@ import React from 'react';
 
 import { Alert } from '@patternfly/react-core';
 
-import docLinks from '~/common/docLinks.mjs';
+import docLinks from '~/common/docLinks';
 import { Link } from '~/common/routing';
 
 import ExternalLink from '../common/ExternalLink';

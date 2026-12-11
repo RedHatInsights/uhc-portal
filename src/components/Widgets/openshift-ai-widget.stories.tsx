@@ -4,7 +4,7 @@ import { expect, within } from 'storybook/test';
 import { Card, CardBody, CardHeader, CardTitle } from '@patternfly/react-core';
 import type { Meta, StoryObj } from '@storybook/react-webpack5';
 
-import docLinks from '~/common/docLinks.mjs';
+import docLinks from '~/common/docLinks';
 
 import OpenShiftAiWidget from './openshift-ai-widget';
 

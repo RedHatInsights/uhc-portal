@@ -7,7 +7,7 @@ import { Formik } from 'formik';
 import { waitFor } from '@testing-library/react';
 
 import { fulfilledProviders, multiRegions, noProviders } from '~/common/__tests__/regions.fixtures';
-import docLinks from '~/common/docLinks.mjs';
+import docLinks from '~/common/docLinks';
 import { mockQuotaList } from '~/components/clusters/common/__tests__/quota.fixtures';
 import {
   FieldId,
