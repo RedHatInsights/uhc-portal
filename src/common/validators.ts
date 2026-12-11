@@ -37,8 +37,9 @@ const HOSTNAME_DOMAIN_REGEXP = /^([a-z0-9]([-a-z0-9]*[a-z0-9])?\.)+[a-z0-9]([-a-
 // OpenShift route host limits (DNS label max 63, FQDN max 253).
 // cluster_routes_hostname is a base domain; OpenShift prefixes component routes
 // (longest: downloads-openshift-console.), so the base ≤ 225.
+// Full component-route hostnames (console/downloads) are already complete, so ≤ 253.
 const MAX_HOSTNAME_LABEL_LENGTH = 63;
-const MAX_OPENSHIFT_ROUTE_HOSTNAME_LENGTH = 253;
+export const MAX_OPENSHIFT_ROUTE_HOSTNAME_LENGTH = 253;
 const LONGEST_COMPONENT_ROUTE_PREFIX = 'downloads-openshift-console.';
 const MAX_CLUSTER_ROUTES_HOSTNAME_LENGTH =
   MAX_OPENSHIFT_ROUTE_HOSTNAME_LENGTH - LONGEST_COMPONENT_ROUTE_PREFIX.length;
@@ -1890,7 +1891,11 @@ const validateTlsSecretName = (value: string, allValues: Tls) => {
   return undefined;
 };
 
-const validateTlsHostname = (value: string, allValues: Tls) => {
+const validateTlsHostname = (
+  value: string,
+  allValues: Tls,
+  maxLength: number = MAX_CLUSTER_ROUTES_HOSTNAME_LENGTH,
+) => {
   const pairError = validateTlsPair(allValues.clusterRoutesTlsSecretRef, value);
   if (pairError) {
     return pairError;
@@ -1901,8 +1906,8 @@ const validateTlsHostname = (value: string, allValues: Tls) => {
   if (!HOSTNAME_DOMAIN_REGEXP.test(value)) {
     return `Hostname '${value}' isn't valid, must contain at least two valid lower-case host labels separated by dots, for example 'mydomain.com'.`;
   }
-  if (value.length > MAX_CLUSTER_ROUTES_HOSTNAME_LENGTH) {
-    return `Hostname may not exceed ${MAX_CLUSTER_ROUTES_HOSTNAME_LENGTH} characters.`;
+  if (value.length > maxLength) {
+    return `Hostname may not exceed ${maxLength} characters.`;
   }
   if (value.split('.').some((label) => label.length > MAX_HOSTNAME_LABEL_LENGTH)) {
     return `Hostname labels may not exceed ${MAX_HOSTNAME_LABEL_LENGTH} characters.`;

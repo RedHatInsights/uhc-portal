@@ -4,7 +4,6 @@ import {
   ADD_NOTIFICATION_CONTACT,
   DELETE_NOTIFICATION_CONTACT,
   GET_NOTIFICATION_CONTACTS,
-  GET_SUPPORT_CASES,
   NOTIFICATION_CONTACTS,
 } from '~/redux/constants/supportConstants';
 import { accountsService } from '~/services';
@@ -58,11 +57,6 @@ const deleteNotificationContact = (subscriptionID: string, accountID: string) =>
     buildNotificationsMeta('Notification contact deleted successfully', accountID),
   );
 
-const getSupportCases = (subscriptionID: string) =>
-  action(GET_SUPPORT_CASES, accountsService.getSupportCases(subscriptionID), {
-    subscriptionID,
-  });
-
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 const supportActions = {
   clearNotificationContacts,
@@ -71,7 +65,6 @@ const supportActions = {
   getNotificationContacts,
   addNotificationContact,
   deleteNotificationContact,
-  getSupportCases,
 };
 
 type SupportActions = ActionType<typeof supportActions>;
@@ -83,6 +76,5 @@ export {
   getNotificationContacts,
   addNotificationContact,
   deleteNotificationContact,
-  getSupportCases,
   SupportActions,
 };

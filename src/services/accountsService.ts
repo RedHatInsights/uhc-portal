@@ -16,7 +16,6 @@ import type {
   SubscriptionList,
   SubscriptionPatchRequest,
   SubscriptionRoleBindingList,
-  SupportCasesCreatedResponse,
 } from '../types/accounts_mgmt.v1';
 import type {
   AwsstsAccountRole,
@@ -160,11 +159,6 @@ const getOrganizationQuota = (organizationID: string) =>
         fetchCloudAccounts: true,
       },
     },
-  );
-
-const getSupportCases = (subscriptionID: string) =>
-  apiRequest.get<SupportCasesCreatedResponse>(
-    `/api/accounts_mgmt/v1/subscriptions/${subscriptionID}/support_cases`,
   );
 
 const createRosaEntitlement = () =>
@@ -318,7 +312,6 @@ const accountsService = {
   editSubscription,
   registerDisconnected,
   getOnDemandMetrics,
-  getSupportCases,
   fetchSubscriptionByExternalId,
   createRosaEntitlement,
   getSubscriptionRoleBindings,
