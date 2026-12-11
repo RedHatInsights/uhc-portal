@@ -56,7 +56,7 @@ const docLinks = {
   CIDR_RANGE_DEFINITIONS_ROSA_CLASSIC: `${ROSA_CLASSIC_CURRENT_BASE}/plan-plan_network_capacity_and_placement_intro`,
 
   // Rosa
-  ROSA_UNDERSTANDING_IDENTITY_PROVIDER: `${ROSA_DOCS_BASE}/authentication_and_authorization/sd-configuring-identity-providers`,
+  ROSA_UNDERSTANDING_IDENTITY_PROVIDER: `${ROSA_CURRENT_BASE}/plan-understanding_idp`,
   ROSA_SERVICE_DEFINITION_COMPUTE: `${ROSA_CURRENT_BASE}/discover-rosa_review_supported_instance_types`,
   ROSA_CIDR_MACHINE: `${ROSA_CURRENT_BASE}/plan-machine_cidr_description`,
   ROSA_CIDR_SERVICE: `${ROSA_CURRENT_BASE}/plan-service_cidr_description`,
@@ -97,7 +97,7 @@ const docLinks = {
   ROSA_OCM_ROLE_PERMISSIONS: `${ROSA_DOCS_BASE}/prepare_your_environment/rosa-hcp-prepare-iam-roles-resources#rosa-sts-ocm-roles-and-permissions-iam-basic-role_prepare-role-resources`,
 
   // OSD
-  OSD_DEDICATED_ADMIN_ROLE: `${OSD_DOCS_BASE}/authentication_and_authorization/osd-admin-roles`,
+  OSD_DEDICATED_ADMIN_ROLE: `${OSD_CURRENT_BASE}/secure-manage_administration_roles_and_users`,
   ROSA_HCP_AUTH_HTPASSWD_CONFIG: `${ROSA_DOCS_BASE}-single/authentication_and_authorization/index#config-htpasswd-idp_sd-configuring-identity-providers`,
   ROSA_CLASSIC_AUTH_HTPASSWD_CONFIG: `${ROSA_CLASSIC_DOCS_BASE}-single/authentication_and_authorization/index#config-htpasswd-idp_sd-configuring-identity-providers`,
   OSD_CCS_AWS_LIMITS: `${OSD_CURRENT_BASE}/install-aws_limits`,
@@ -128,20 +128,20 @@ const docLinks = {
 
   // OCP
   AWS_CONTROL_PLANE_URL: `${OCP_DOCS_BASE}/architecture/control-plane#control-plane`,
-  IDP_HTPASSWD: `${OCP_DOCS_BASE}/authentication_and_authorization/configuring-identity-providers#configuring-htpasswd-identity-provider`,
+  IDP_HTPASSWD: `${RED_HAT_OPENSHIFT_BASE}/secure-identity_provider_htpasswd_about`,
   IDP_HTPASSWD_UTILITY: `${RED_HAT_OPENSHIFT_BASE}/secure-identity_provider_creating_htpasswd_file`,
-  IDP_LDAP: `${OCP_DOCS_BASE}/authentication_and_authorization/configuring-identity-providers#identity-provider-overview_configuring-ldap-identity-provider`,
-  IDP_GITHUB: `${OCP_DOCS_BASE}/authentication_and_authorization/configuring-identity-providers#configuring-github-identity-provider`,
-  IDP_GITLAB: `${OCP_DOCS_BASE}/authentication_and_authorization/configuring-identity-providers#identity-provider-overview_configuring-gitlab-identity-provider`,
+  IDP_LDAP: `${RED_HAT_OPENSHIFT_BASE}/secure-identity_provider_about_ldap`,
+  IDP_GITHUB: `${RED_HAT_OPENSHIFT_BASE}/secure-identity_provider_github_about`,
+  IDP_GITLAB: `${RED_HAT_OPENSHIFT_BASE}/secure-identity_provider_gitlab_about`,
   IDP_GITLAB_COM: 'https://gitlab.com/',
-  IDP_GOOGLE: `${OCP_DOCS_BASE}/authentication_and_authorization/configuring-identity-providers#identity-provider-overview_configuring-google-identity-provider`,
+  IDP_GOOGLE: `${RED_HAT_OPENSHIFT_BASE}/secure-identity_provider_google_about`,
   IDP_GOOGLE_OPENID_CONNECT: 'https://developers.google.com/identity/protocols/OpenIDConnect',
-  IDP_OPENID: `${OCP_DOCS_BASE}/authentication_and_authorization/configuring-identity-providers#identity-provider-overview_configuring-oidc-identity-provider`,
+  IDP_OPENID: `${RED_HAT_OPENSHIFT_BASE}/secure-identity_provider_oidc_about`,
   IDP_OPENID_AUTHORIZATION_CODE_FLOW:
     'https://openid.net/specs/openid-connect-core-1_0.html#CodeFlowAuth',
   CCO_MANUAL_MODE: `${OCP_DOCS_BASE}/authentication_and_authorization/managing-cloud-provider-credentials#cco-mode-manual`,
   UNDERSTANDING_AUTHENTICATION: `${RED_HAT_OPENSHIFT_BASE}/secure-authentication_overview`,
-  UNDERSTANDING_IDENTITY_PROVIDER: `${OCP_DOCS_BASE}/authentication_and_authorization/understanding-identity-provider`,
+  UNDERSTANDING_IDENTITY_PROVIDER: `${RED_HAT_OPENSHIFT_BASE}/secure-identity_provider_overview`,
   APPLYING_AUTOSCALING: `${RED_HAT_OPENSHIFT_BASE}/configure-post_install_applying_autoscaling`,
   APPLYING_AUTOSCALING_API_DETAIL: `${OCP_DOCS_BASE}/autoscale_apis/clusterautoscaler-autoscaling-openshift-io-v1`,
   AWS_SPOT_INSTANCES: `${RED_HAT_OPENSHIFT_BASE}/optimize-machineset_non_guaranteed_instance__creating_machineset_aws`,
@@ -205,7 +205,10 @@ const docLinks = {
 
   // OCM
   OCM_DOCS_PULL_SECRETS: `${OCM_DOCS_BASE}/assembly-managing-clusters_assembly-cluster-subscriptions#managing-pull-secrets-intro_assembly-managing-clusters`,
-  OCM_DOCS_SUBSCRIPTIONS: `${OCM_DOCS_BASE}/assembly-cluster-subscriptions_assembly-cluster-subscriptions`,
+  OCM_DOCS_SUBSCRIPTIONS:
+    'https://docs.redhat.com/en/documentation/openshift_cluster_manager/1-latest/administer-subscribing_ocp_cluster',
+  OCM_DOCS_OSD_SUBSCRIPTIONS:
+    'https://docs.redhat.com/en/documentation/openshift_cluster_manager/1-latest/administer-subscribing_osd_cluster',
   OCM_DOCS_UPGRADING_OSD_TRIAL:
     'https://docs.redhat.com/en/documentation/openshift_cluster_manager/1-latest/upgrade-con_updating_clusters#upgrading-osd-trial-cluster',
 
