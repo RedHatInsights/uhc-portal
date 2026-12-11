@@ -11,7 +11,6 @@ const SUPPORT_URL = `${BASE_URL}support/`;
 const ARTICLES_URL = `${BASE_URL}articles/`;
 const SOLUTIONS_URL = `${BASE_URL}solutions/`;
 const SECURITY_URL = `${BASE_URL}security/`;
-const ROSA_CP_DOCS_BASE = `${BASE_URL}documentation/en-us/red_hat_openshift_service_on_aws/4/html`;
 const ROSA_CURRENT_DOCS_BASE =
   'https://docs.redhat.com/en/documentation/red_hat_openshift_service_on_aws/current';
 
@@ -46,7 +45,7 @@ const supportLinks = {
 
   // Support/Troubleshooting Documentation
   ROSA_CP_DOCS: ROSA_CURRENT_DOCS_BASE,
-  ACCESS_REQUEST_DOC_LINK: `${ROSA_CP_DOCS_BASE}/support/approved-access#approved-access`,
+  ACCESS_REQUEST_DOC_LINK: `${ROSA_CURRENT_DOCS_BASE}/discover-sre_and_service_account_access`,
   ROSA_TROUBLESHOOTING_INSTALLATIONS: `${ROSA_CURRENT_DOCS_BASE}/troubleshoot-rosa_troubleshoot_installations`,
   ROSA_DEFINITION_DOC: `${ROSA_CURRENT_DOCS_BASE}/discover-rosa_review_the_service_definition`,
 
