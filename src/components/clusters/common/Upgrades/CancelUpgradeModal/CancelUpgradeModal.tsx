@@ -1,7 +1,7 @@
 import React from 'react';
 import { useDispatch } from 'react-redux';
 
-import { Form, Timestamp, TimestampFormat } from '@patternfly/react-core';
+import { Form, Stack, StackItem, Timestamp, TimestampFormat } from '@patternfly/react-core';
 
 import Modal from '~/components/common/Modal/Modal';
 import { useDeleteSchedule } from '~/queries/ClusterDetailsQueries/ClusterSettingsTab/useDeleteSchedule';
@@ -73,6 +73,7 @@ const CancelUpgradeModal: React.FC<CancelUpgradeModalProps> = ({ isHypershift })
       <Modal
         title="Cancel update"
         onClose={close}
+        showPrimary={!isDeleteScheduleError}
         primaryText="Cancel this update"
         primaryVariant="danger"
         secondaryText="Close"
@@ -80,22 +81,24 @@ const CancelUpgradeModal: React.FC<CancelUpgradeModalProps> = ({ isHypershift })
         isPending={isDeleteSchedulePending}
         onSecondaryClick={close}
       >
-        <>
-          {error}
-          <Form onSubmit={deleteScheduleFunc}>
-            <p>
-              This update to version {schedule?.version} is scheduled for{' '}
-              <Timestamp
-                date={schedule.next_run ? new Date(schedule.next_run) : undefined}
-                shouldDisplayUTC
-                locale="eng-GB"
-                dateFormat={TimestampFormat.medium}
-                timeFormat={TimestampFormat.short}
-              />
-              .{' '}
-            </p>
-          </Form>
-        </>
+        <Stack hasGutter>
+          {error && <StackItem>{error}</StackItem>}
+          <StackItem>
+            <Form onSubmit={deleteScheduleFunc}>
+              <p>
+                This update to version {schedule?.version} is scheduled for{' '}
+                <Timestamp
+                  date={schedule.next_run ? new Date(schedule.next_run) : undefined}
+                  shouldDisplayUTC
+                  locale="eng-GB"
+                  dateFormat={TimestampFormat.medium}
+                  timeFormat={TimestampFormat.short}
+                />
+                .{' '}
+              </p>
+            </Form>
+          </StackItem>
+        </Stack>
       </Modal>
     )
   );
