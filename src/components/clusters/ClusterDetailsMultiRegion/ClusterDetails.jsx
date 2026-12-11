@@ -49,7 +49,10 @@ import {
   invalidateCloudProviders,
   useFetchCloudProviders,
 } from '~/queries/common/useFetchCloudProviders';
-import { AUTO_CLUSTER_TRANSFER_OWNERSHIP } from '~/queries/featureGates/featureConstants';
+import {
+  AUTO_CLUSTER_TRANSFER_OWNERSHIP,
+  HCP_AUTOSCALER,
+} from '~/queries/featureGates/featureConstants';
 import { useFeatureGate } from '~/queries/featureGates/useFetchFeatureGate';
 import { findRegionalInstance } from '~/queries/helpers';
 import { useFetchGetAvailableRegionalInstances } from '~/queries/RosaWizardQueries/useFetchGetAvailableRegionalInstances';
@@ -92,6 +95,7 @@ import AccessControl from './components/AccessControl/AccessControl';
 import usersActions from './components/AccessControl/UsersSection/UsersActions';
 import { AccessRequest } from './components/AccessRequest/AccessRequest';
 import AddOns from './components/AddOns';
+import { Autoscalers } from './components/Autoscalers/Autoscalers';
 import ClusterDetailsTop from './components/ClusterDetailsTop/ClusterDetailsTop';
 import ClusterLogs from './components/ClusterLogs/ClusterLogs';
 import { ClusterTabsId } from './components/common/ClusterTabIds';
@@ -136,6 +140,7 @@ const ClusterDetails = (props) => {
     get(state, 'subscriptionSettings.requestState.pending', false),
   );
   const isAutoClusterTransferOwnershipEnabled = useFeatureGate(AUTO_CLUSTER_TRANSFER_OWNERSHIP);
+  const isHcpAutoscalerEnabled = useFeatureGate(HCP_AUTOSCALER);
 
   const navigate = useNavigate();
   const params = useParams();
@@ -212,6 +217,7 @@ const ClusterDetails = (props) => {
   const networkingTabRef = React.useRef();
   const supportTabRef = React.useRef();
   const machinePoolsTabRef = React.useRef();
+  const autoscalersTabRef = React.useRef();
   const upgradeSettingsTabRef = React.useRef();
   const addAssistedTabRef = React.useRef();
   const accessRequestsTabRef = React.useRef();
@@ -429,6 +435,8 @@ const ClusterDetails = (props) => {
 
   const isManaged = cluster.managed;
   const isHypershift = isHypershiftCluster(cluster);
+  const showAutoscalersTab =
+    isHypershift && isHcpAutoscalerEnabled && cluster.canViewClusterAutoscaler;
   const isClusterWaiting = cluster.state === clusterStates.waiting;
   const isClusterPending = cluster.state === clusterStates.pending;
   const isClusterInstalling = cluster.state === clusterStates.installing;
@@ -539,6 +547,10 @@ const ClusterDetails = (props) => {
               [ClusterTabsId.MACHINE_POOLS]: {
                 ref: machinePoolsTabRef,
                 show: canViewMachinePoolTab(cluster),
+              },
+              [ClusterTabsId.AUTOSCALERS]: {
+                ref: autoscalersTabRef,
+                show: showAutoscalersTab,
               },
               [ClusterTabsId.SUPPORT]: {
                 ref: supportTabRef,
@@ -711,6 +723,19 @@ const ClusterDetails = (props) => {
           >
             <ErrorBoundary>
               <MachinePools cluster={cluster} />
+            </ErrorBoundary>
+          </TabContent>
+        )}
+        {showAutoscalersTab && (
+          <TabContent
+            eventKey={ClusterTabsId.AUTOSCALERS}
+            id="autoscalersTabContent"
+            ref={autoscalersTabRef}
+            aria-label="Autoscalers"
+            hidden
+          >
+            <ErrorBoundary>
+              <Autoscalers clusterId={cluster.id} region={cluster.subscription?.rh_region_id} />
             </ErrorBoundary>
           </TabContent>
         )}

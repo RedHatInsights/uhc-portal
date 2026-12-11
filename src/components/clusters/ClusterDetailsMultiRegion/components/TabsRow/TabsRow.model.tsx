@@ -26,6 +26,7 @@ export type TabsRowInfoType = {
   [ClusterTabsId.CLUSTER_HISTORY]: TabsRowTabProperties;
   [ClusterTabsId.NETWORKING]: TabsRowTabProperties;
   [ClusterTabsId.MACHINE_POOLS]: TabsRowTabProperties;
+  [ClusterTabsId.AUTOSCALERS]: TabsRowTabProperties;
   [ClusterTabsId.SUPPORT]: TabsRowTabProperties;
   [ClusterTabsId.UPDATE_SETTINGS]: TabsRowTabProperties;
   [ClusterTabsId.ADD_ASSISTED_HOSTS]: TabsRowTabProperties;
