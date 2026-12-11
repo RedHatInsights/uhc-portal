@@ -11,22 +11,22 @@ const rhcosOptions = {
     {
       buttonText: 'Download RHCOS ISO',
       name: 'OCP-Download-RHCOS-ISO',
-      archURL: links.RHCOS_GENERIC_ISO_X86,
+      archURL: { x86: links.RHCOS_GENERIC_ISO_X86 },
     },
     {
       buttonText: 'Download RHCOS kernel',
       name: 'OCP-Download-RHCOS-kernel',
-      archURL: links.RHCOS_GENERIC_KERNEL_X86,
+      archURL: { x86: links.RHCOS_GENERIC_KERNEL_X86 },
     },
     {
       buttonText: 'Download RHCOS initramfs',
       name: 'OCP-Download-RHCOS-initramfs',
-      archURL: links.RHCOS_GENERIC_INITRAMFS_X86,
+      archURL: { x86: links.RHCOS_GENERIC_INITRAMFS_X86 },
     },
     {
       buttonText: 'Download RHCOS rootfs',
       name: 'OCP-Download-RHCOS-rootfs',
-      archURL: links.RHCOS_GENERIC_ROOTFS_X86,
+      archURL: { x86: links.RHCOS_GENERIC_ROOTFS_X86 },
     },
   ],
 };
@@ -57,14 +57,14 @@ describe('<RHCOSDownloadAndSelect />', () => {
     expect(screen.getByText('Download RHCOS rootfs')).toBeInTheDocument();
   });
 
-  it('displays the arch options', () => {
-    render(<RHCOSDownloadAndSelect {...defaultProps} />);
+  it('displays the arch options', async () => {
+    const { user } = render(<RHCOSDownloadAndSelect {...defaultProps} />);
 
-    expect(screen.getByText('Select architecture')).toBeInTheDocument();
-    expect(screen.getByText('Select architecture')).toBeDisabled();
-    expect(screen.getByText('x86_64')).toBeInTheDocument();
-    expect(screen.getByText('aarch64')).toBeInTheDocument();
-    expect(screen.getByText('ppc64le')).toBeInTheDocument();
-    expect(screen.getByText('s390x')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'select-arch-dropdown' }));
+
+    expect(screen.getByRole('option', { name: 'x86_64' })).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: 'aarch64' })).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: 'ppc64le' })).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: 's390x' })).toBeInTheDocument();
   });
 });

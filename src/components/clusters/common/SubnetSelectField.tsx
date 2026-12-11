@@ -1,7 +1,7 @@
 import React, { ChangeEvent, FocusEvent, useCallback, useEffect, useMemo, useState } from 'react';
 import { FieldInputProps, FieldMetaProps } from 'formik';
 
-import { Flex, FlexItem, FormGroup, FormSelectProps } from '@patternfly/react-core';
+import { Flex, FlexItem, FormGroup } from '@patternfly/react-core';
 
 import { isSubnetMatchingPrivacy } from '~/common/vpcHelpers';
 import { FormGroupHelperText } from '~/components/common/FormGroupHelperText';
@@ -97,9 +97,9 @@ type SampleInput = {
 export interface SubnetSelectFieldProps {
   name: string;
   label: string;
-  input: SampleInput | FieldInputProps<FormSelectProps>;
-  // meta: Pick<WrappedFieldMetaProps, 'error' | 'touched'> | FieldMetaProps<FormSelectProps>;
-  meta: Pick<FieldMetaProps<FormSelectProps>, 'error' | 'touched'>;
+  input: SampleInput | FieldInputProps<string>;
+  // meta: Pick<WrappedFieldMetaProps, 'error' | 'touched'> | FieldMetaProps<string>;
+  meta: Pick<FieldMetaProps<string>, 'error' | 'touched'>;
   isRequired?: boolean;
   className?: string;
   privacy?: 'public' | 'private';
