@@ -206,7 +206,8 @@ const docLinks = {
   // OCM
   OCM_DOCS_PULL_SECRETS: `${OCM_DOCS_BASE}/assembly-managing-clusters_assembly-cluster-subscriptions#managing-pull-secrets-intro_assembly-managing-clusters`,
   OCM_DOCS_SUBSCRIPTIONS: `${OCM_DOCS_BASE}/assembly-cluster-subscriptions_assembly-cluster-subscriptions`,
-  OCM_DOCS_UPGRADING_OSD_TRIAL: `${OCM_DOCS_BASE}/assembly-cluster-subscriptions_assembly-cluster-subscriptions#upgrading-osd-trial-cluster_assembly-cluster-subscriptions`,
+  OCM_DOCS_UPGRADING_OSD_TRIAL:
+    'https://docs.redhat.com/en/documentation/openshift_cluster_manager/1-latest/upgrade-con_updating_clusters#upgrading-osd-trial-cluster',
 
   // Telemetry
   TELEMETRY_INFORMATION: `${OCP_DOCS_BASE}/support/remote-health-monitoring-with-connected-clusters#about-remote-health-monitoring`,

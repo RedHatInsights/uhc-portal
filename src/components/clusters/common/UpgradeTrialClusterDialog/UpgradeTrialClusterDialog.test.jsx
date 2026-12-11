@@ -1,6 +1,7 @@
 import React from 'react';
 import * as reactRedux from 'react-redux';
 
+import docLinks from '~/common/docLinks.mjs';
 import * as useUpgradeClusterFromTrial from '~/queries/ClusterActionsQueries/useUpgradeClusterFromTrial';
 import * as useFetchMachineTypes from '~/queries/ClusterDetailsQueries/MachinePoolTab/MachineTypes/useFetchMachineTypes';
 import * as useFetchMachineOrNodePools from '~/queries/ClusterDetailsQueries/MachinePoolTab/useFetchMachineOrNodePools';
@@ -88,6 +89,15 @@ describe('<UpgradeTrialClusterDialog />', () => {
   });
   afterEach(() => {
     jest.clearAllMocks();
+  });
+
+  it('opens the OSD trial upgrade page', () => {
+    withState(defaultState).render(<UpgradeTrialClusterDialog isOpen onClose={onClose} />);
+
+    expect(screen.getByRole('link', { name: /Learn more/ })).toHaveAttribute(
+      'href',
+      docLinks.OCM_DOCS_UPGRADING_OSD_TRIAL,
+    );
   });
 
   it('renders no-quota alert when there is no quota', () => {
