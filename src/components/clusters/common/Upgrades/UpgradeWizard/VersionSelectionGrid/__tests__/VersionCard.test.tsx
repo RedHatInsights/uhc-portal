@@ -63,4 +63,37 @@ describe('<VersionCard>', () => {
 
     expect(screen.getByRole('button', { name: 'more information' })).toBeInTheDocument();
   });
+
+  it('shows a release notes link for a 4.x patch version', () => {
+    render(<VersionCard {...defaultProps} version="4.16.12" />);
+
+    expect(screen.getByRole('link', { name: /View release notes/ })).toHaveAttribute(
+      'href',
+      'https://docs.redhat.com/en/documentation/openshift_container_platform/4.16/html/release_notes/ocp-4-16-release-notes#ocp-4-16-12',
+    );
+  });
+
+  it('shows a release notes link without a patch anchor when the patch is 0', () => {
+    render(<VersionCard {...defaultProps} version="4.16.0" />);
+
+    expect(screen.getByRole('link', { name: /View release notes/ })).toHaveAttribute(
+      'href',
+      'https://docs.redhat.com/en/documentation/openshift_container_platform/4.16/html/release_notes/ocp-4-16-release-notes',
+    );
+  });
+
+  it('shows a release notes link when the version is 5.x', () => {
+    render(<VersionCard {...defaultProps} version="5.0.3" />);
+
+    expect(screen.getByRole('link', { name: /View release notes/ })).toHaveAttribute(
+      'href',
+      'https://docs.redhat.com/en/documentation/openshift_container_platform/5.0/html/release_notes/ocp-5-0-release-notes#ocp-5-0-3',
+    );
+  });
+
+  it('hides the release notes link when the version is a prerelease', () => {
+    render(<VersionCard {...defaultProps} version="5.0.0-rc.1" />);
+
+    expect(screen.queryByRole('link', { name: /View release notes/ })).not.toBeInTheDocument();
+  });
 });

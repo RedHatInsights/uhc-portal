@@ -1,37 +1,23 @@
-import semver from 'semver';
+import { expect, Page } from '@playwright/test';
 
-import { expect, Locator, Page } from '@playwright/test';
+import { getCandidateChannelLink, getReleaseNotesLink } from '../../src/common/ocpDocLinks.mjs';
 
 import { BasePage } from './base-page';
+
+const expectDocLink = (link: string | null, message: string): string => {
+  expect(link, message).toBeTruthy();
+  if (!link) {
+    throw new Error(message);
+  }
+  return link;
+};
 
 /**
  * Page object for the Releases page
  */
 export class ReleasesPage extends BasePage {
-  private static readonly CONTAINER_PLATFORM_DOC_PATH =
-    'https://docs.redhat.com/en/documentation/openshift_container_platform/';
-
   constructor(page: Page) {
     super(page);
-  }
-
-  /**
-   * Get the update channels documentation path for a specific version.
-   * Matches the logic in src/components/releases/getCandidateChannelLink.ts
-   *
-   * @param major - Major version number
-   * @param minor - Minor version number
-   * @returns Documentation path (legacy paths only apply to OCP 4.x)
-   */
-  private static getUpdateChannelsPath(major: number, minor: number): string {
-    // Legacy URL patterns only ever applied to OCP 4.x; 5.x always uses the current path.
-    if (major === 4 && minor < 14) {
-      if (minor < 6) {
-        return `html/updating_clusters/index#candidate-${major}-${minor}-channel`;
-      }
-      return 'html/updating_clusters/understanding-upgrade-channels-releases#candidate-version-channel_understanding-upgrade-channels-releases';
-    }
-    return 'html/updating_clusters/understanding-openshift-updates-1#understanding-update-channels-releases';
   }
 
   /**
@@ -45,13 +31,16 @@ export class ReleasesPage extends BasePage {
    * Check if the release version link is visible
    */
   async checkIndividualReleaseVersionLink(version: string): Promise<void> {
-    const parsed = semver.coerce(version);
-    expect(parsed, `Failed to parse version: ${version}`).not.toBeNull();
-    const { major, minor } = parsed!;
-    const versionLink = this.page.locator(
-      `a[href="${ReleasesPage.CONTAINER_PLATFORM_DOC_PATH}${major}.${minor}/html/release_notes/ocp-${major}-${minor}-release-notes"]`,
+    const releaseNotesLink = expectDocLink(
+      getReleaseNotesLink(version),
+      `Failed to build release notes link for version: ${version}`,
     );
+    const versionLink = this.page
+      .getByTestId(`version-${version}`)
+      .getByRole('link', { name: /^OpenShift\b/ });
+
     await expect(versionLink).toBeVisible();
+    await expect(versionLink).toHaveAttribute('href', releaseNotesLink);
   }
 
   /**
@@ -71,10 +60,10 @@ export class ReleasesPage extends BasePage {
    * Check more information modal for a version
    */
   async checkIndividualReleaseVersionMoreInfo(version: string): Promise<void> {
-    const parsed = semver.coerce(version);
-    expect(parsed, `Failed to parse version: ${version}`).not.toBeNull();
-    const { major, minor } = parsed!;
-    const normalizedVersion = `${major}.${minor}`;
+    const candidateChannelLink = expectDocLink(
+      getCandidateChannelLink(version),
+      `Failed to build candidate channel link for version: ${version}`,
+    );
 
     // Open more information modal
     await this.page
@@ -82,42 +71,30 @@ export class ReleasesPage extends BasePage {
       .getByRole('button', { name: 'More information' })
       .click();
 
-    // Verify candidate channels link (URL varies by version)
-    const updateChannelsPath = ReleasesPage.getUpdateChannelsPath(major, minor);
-    const candidateChannelLink = this.getContainerPlatformDocLink(
-      normalizedVersion,
-      updateChannelsPath,
-    ).last();
-    await expect(candidateChannelLink).toContainText('Learn more about candidate channels');
+    const candidateLink = this.page.getByRole('link', {
+      name: 'Learn more about candidate channels',
+    });
+    await expect(candidateLink).toBeVisible();
+    await expect(candidateLink).toHaveAttribute('href', candidateChannelLink);
 
     // Close modal
     await this.page.getByRole('button', { name: 'Close' }).first().click();
   }
 
   /**
-   * Get container platform documentation link locator
-   */
-  private getContainerPlatformDocLink(version: string, relativePath: string): Locator {
-    const href = `${ReleasesPage.CONTAINER_PLATFORM_DOC_PATH}${version}/${relativePath}`;
-    return this.page.locator(`a[href="${href}"]`);
-  }
-
-  /**
    * Check for cluster list link and documentation link
    */
   async checkLatestReleasePageLinks(currentVersion: string): Promise<void> {
-    const parsed = semver.coerce(currentVersion);
-    expect(parsed, `Failed to parse version: ${currentVersion}`).not.toBeNull();
-    const { major, minor } = parsed!;
-    const normalizedVersion = `${major}.${minor}`;
+    const updateChannelsLink = expectDocLink(
+      getCandidateChannelLink(currentVersion),
+      `Failed to build update channels link for version: ${currentVersion}`,
+    );
+    const updatingChannelsLink = this.page.getByRole('link', {
+      name: 'Learn more about updating channels',
+    });
 
-    // Verify updating channels link
-    const updateChannelsPath = ReleasesPage.getUpdateChannelsPath(major, minor);
-    const updatingChannelsLink = this.getContainerPlatformDocLink(
-      normalizedVersion,
-      updateChannelsPath,
-    ).first();
-    await expect(updatingChannelsLink).toContainText('Learn more about updating channels');
+    await expect(updatingChannelsLink).toBeVisible();
+    await expect(updatingChannelsLink).toHaveAttribute('href', updateChannelsLink);
 
     // Open versions modal
     await this.page

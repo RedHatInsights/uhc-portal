@@ -3,12 +3,12 @@ import semver from 'semver';
 
 import { Divider, LevelItem } from '@patternfly/react-core';
 
+import { getCandidateChannelLink, getReleaseNotesLink } from '~/common/ocpDocLinks.mjs';
+
 import ExternalLink from '../common/ExternalLink';
 import PopoverHint from '../common/PopoverHint';
 import SupportStatus from '../common/SupportStatus';
 
-import getCandidateChannelLink from './getCandidateChannelLink';
-import getReleaseNotesLink from './getReleaseNotesLink';
 import { useOCPLatestVersionInChannel } from './hooks';
 import ReleaseChannelDescription from './ReleaseChannelDescription';
 import ReleaseChannelName from './ReleaseChannelName';

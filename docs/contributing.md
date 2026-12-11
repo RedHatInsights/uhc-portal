@@ -202,7 +202,7 @@ If you have any doubts on whether data is sensitive or not, please reach out to 
 
 ## External links architecture
 
-Link URLs are separated into three different categories found in files installLinks.mjs, supportLinks.mjs and docLinks.mjs.
+Static link URLs are separated into three categories in installLinks.mjs, supportLinks.mjs, and docLinks.mjs. Versioned OpenShift Container Platform release-notes and update-channel URLs are built in ocpDocLinks.mjs so the Releases page, Upgrade wizard, and link checker share one implementation.
 
 [installLinks.mjs](../src/common/installLinks.mjs)
 
@@ -221,3 +221,10 @@ Link URLs are separated into three different categories found in files installLi
 - almost all docs.redhat.com/.. URLs
 - educational content, YouTube tutorials
 - www.redhat.com/en/.. URLs
+- `OCP_UPDATE_CHANNELS` reuses the `latest` URL from ocpDocLinks.mjs
+
+[ocpDocLinks.mjs](../src/common/ocpDocLinks.mjs)
+
+- builders for OCP release-notes URLs (`getReleaseNotesLink`) and update/candidate-channel URLs (`getCandidateChannelLink`)
+- `LATEST_UPDATE_CHANNELS_LINK`, the static "latest" docs alias used by docLinks.mjs
+- one representative release-notes URL included in docLinks `getLinks()`, which `run/check-links.mjs` validates
