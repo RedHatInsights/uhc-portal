@@ -42,7 +42,7 @@ export interface AccountsRolesScreenProps {
   clearGetAWSAccountIDsResponse: any;
   clearGetAWSAccountRolesARNsResponse: any;
   clearGetUserRoleResponse: any;
-  organizationID: string;
+  organizationID?: string;
   isHypershiftEnabled: boolean;
   isHypershiftSelected: boolean;
   openDrawer: OpenAccountsAndRolesDrawer;
@@ -151,8 +151,13 @@ function AccountsRolesScreen({
       setHasFinishedLoading(true);
     } else if (getAWSAccountIDsResponse.error) {
       setHasFinishedLoading(true);
-    } else {
+    } else if (organizationID) {
       getAWSAccountIDs(organizationID);
+    } else {
+      // Organization loaded without an ID: do not call the API with a blank ID,
+      // but finish loading so validation and error UI can resolve the empty state.
+      setAWSAccountIDs([]);
+      setHasFinishedLoading(true);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [getAWSAccountIDsResponse]);
@@ -205,6 +210,13 @@ function AccountsRolesScreen({
             <ErrorBox
               message="Error getting associated AWS account id(s)"
               response={getAWSAccountIDsResponse}
+            />
+          ) : null}
+          {!organizationID && hasFinishedLoading ? (
+            <ErrorBox
+              message="Unable to load associated AWS accounts because organization information is unavailable."
+              response={{}}
+              hideOperationID
             />
           ) : null}
           <Field

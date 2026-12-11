@@ -97,6 +97,28 @@ describe('<AccountsRolesScreen />', () => {
     });
   });
 
+  it('shows an error and does not request AWS accounts when organization ID is missing', async () => {
+    const getAWSAccountIDs = jest.fn();
+
+    withState({}).render(
+      buildTestComponent(
+        <AccountsRolesScreen
+          {...accountRolesScreenProps}
+          organizationID={undefined}
+          getAWSAccountIDs={getAWSAccountIDs}
+          getAWSAccountIDsResponse={{ pending: false, fulfilled: false, error: false }}
+        />,
+      ),
+    );
+
+    expect(
+      await screen.findByText(
+        'Unable to load associated AWS accounts because organization information is unavailable.',
+      ),
+    ).toBeInTheDocument();
+    expect(getAWSAccountIDs).not.toHaveBeenCalled();
+  });
+
   it('calls openDrawer with targetRole "user" when create the required role is clicked', async () => {
     const openDrawer = jest.fn();
     const { user } = withState({}).render(
