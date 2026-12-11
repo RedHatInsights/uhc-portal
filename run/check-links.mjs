@@ -34,7 +34,7 @@ import {
   STATUS_MARKER,
 } from '../src/common/knownFalsePositives.mjs';
 import { parseSlackSelection } from '../src/common/parseSlackSelection.mjs';
-import { DOCS_PREVIEW_HOST, DOCS_TARGETS, getAllExternalLinks } from '../src/common/urlUtils.mjs';
+import { getAllExternalLinks } from '../src/common/urlUtils.mjs';
 
 // ======================================================================
 // CONFIGURATION
@@ -144,11 +144,6 @@ Options:
                  (By default, only error URLs are displayed)
   -r, --redirects Show ONLY redirected URLs with their redirect targets
   --summary      Print summary table and broken links only
-  --docs <target>
-                 Which docs.redhat.com URLs to check.
-                 published (default): the URLs stored in the link modules
-                 preview: /current doc URLs on https://content-preview.docs.redhat.com
-                 Links that still use /4/html stay on docs.redhat.com.
   --slack        List real 4xx broken links (false positives excluded),
                  then draft copy/paste Slack messages for selected URLs
   -l, --list-channels
@@ -203,13 +198,6 @@ HTTP Status Codes:
 if (helpMode) {
   displayHelp();
   process.exit(0);
-}
-
-const docsFlagIndex = args.indexOf('--docs');
-const docsTarget = docsFlagIndex === -1 ? 'published' : args[docsFlagIndex + 1];
-if (!DOCS_TARGETS.includes(docsTarget)) {
-  console.error(`Unknown --docs value "${docsTarget ?? ''}". Expected ${DOCS_TARGETS.join(', ')}.`);
-  process.exit(1);
 }
 
 /**
@@ -1338,11 +1326,7 @@ async function main() {
   }
 
   // Get URLs to check
-  const urls = await getAllExternalLinks(docsTarget);
-  if (docsTarget === 'preview' && !summaryMode) {
-    const previewCount = urls.filter((url) => url.startsWith(`${DOCS_PREVIEW_HOST}/`)).length;
-    console.log(`Docs target: preview (${previewCount} links on ${DOCS_PREVIEW_HOST})`);
-  }
+  const urls = await getAllExternalLinks();
   if (!summaryMode) {
     console.log(`Found ${urls.length} URLs to check`);
   }
