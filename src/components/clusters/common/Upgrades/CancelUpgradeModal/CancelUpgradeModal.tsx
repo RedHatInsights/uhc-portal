@@ -82,7 +82,7 @@ const CancelUpgradeModal: React.FC<CancelUpgradeModalProps> = ({ isHypershift })
         onSecondaryClick={close}
       >
         <Stack hasGutter>
-          <StackItem>{error}</StackItem>
+          {error && <StackItem>{error}</StackItem>}
           <StackItem>
             <Form onSubmit={deleteScheduleFunc}>
               <p>
