@@ -1,0 +1,91 @@
+# Weekly force-reset of security-compliance to the tip of main (FedRAMP sync).
+# Requires a GitHub App that can force-update the security-compliance ref
+# (secrets: SYNC_SC_APP_ID, SYNC_SC_APP_PRIVATE_KEY).
+name: Sync security-compliance from main
+
+on:
+  schedule:
+    # Mondays at 14:00 UTC (~07:00 MT / 09:00 ET)
+    - cron: '0 14 * * 1'
+  workflow_dispatch:
+
+jobs:
+  sync:
+    name: Force-reset security-compliance to main
+    runs-on: ubuntu-latest
+    permissions: {}
+    concurrency:
+      group: sync-security-compliance
+      cancel-in-progress: false
+    steps:
+      - name: Generate GitHub App token
+        id: generate-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ secrets.SYNC_SC_APP_ID }}
+          private-key: ${{ secrets.SYNC_SC_APP_PRIVATE_KEY }}
+
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          token: ${{ steps.generate-token.outputs.token }}
+          fetch-depth: 0
+          # Keep credentials so the later push can authenticate.
+          persist-credentials: true
+
+      - name: Sync security-compliance to main
+        id: sync
+        run: |
+          set -euo pipefail
+
+          git fetch origin main security-compliance
+
+          MAIN_SHA=$(git rev-parse origin/main)
+          SC_SHA=$(git rev-parse origin/security-compliance)
+
+          echo "main=$MAIN_SHA"
+          echo "security-compliance=$SC_SHA"
+          echo "main_sha=$MAIN_SHA" >> "$GITHUB_OUTPUT"
+          echo "sc_sha_before=$SC_SHA" >> "$GITHUB_OUTPUT"
+
+          if [[ "$MAIN_SHA" == "$SC_SHA" ]]; then
+            echo "already_synced=true" >> "$GITHUB_OUTPUT"
+            echo "security-compliance already matches main; nothing to do."
+            exit 0
+          fi
+
+          echo "already_synced=false" >> "$GITHUB_OUTPUT"
+
+          # Force-with-lease against the SC tip we just observed so a concurrent
+          # human push is not blindly overwritten.
+          git push \
+            --force-with-lease=refs/heads/security-compliance:"$SC_SHA" \
+            origin \
+            "refs/remotes/origin/main:refs/heads/security-compliance"
+
+          echo "Synced security-compliance -> $MAIN_SHA"
+
+      - name: Write job summary
+        if: always() && steps.sync.outcome != 'skipped'
+        env:
+          MAIN_SHA: ${{ steps.sync.outputs.main_sha }}
+          SC_BEFORE: ${{ steps.sync.outputs.sc_sha_before }}
+          ALREADY_SYNCED: ${{ steps.sync.outputs.already_synced }}
+          REPO: ${{ github.repository }}
+        run: |
+          {
+            echo "## Sync security-compliance from main"
+            echo ""
+            echo "| Ref | SHA |"
+            echo "| --- | --- |"
+            echo "| \`main\` | \`${MAIN_SHA}\` |"
+            echo "| \`security-compliance\` (before) | \`${SC_BEFORE}\` |"
+            if [[ "${ALREADY_SYNCED}" == "true" ]]; then
+              echo ""
+              echo "Already in sync; no push performed."
+            else
+              echo "| \`security-compliance\` (after) | \`${MAIN_SHA}\` |"
+              echo ""
+              echo "Compare: https://github.com/${REPO}/compare/${SC_BEFORE}...${MAIN_SHA}"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
