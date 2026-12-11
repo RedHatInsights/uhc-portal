@@ -5,8 +5,11 @@
 # generates/applies ocm gcp create firewall-rules scripts, and optionally updates
 # playwright.env.json (QE_GCP_WIF_CONFIG*, QE_INFRA_GCP.*FIREWALL_RULES_NAME).
 #
-# WIF display names are seeded from playwright.env.json when CLI flags are omitted
-# (QE_GCP_WIF_CONFIG / _PRIVATE / _SHARED_VPC) so static QE WIFs are reused.
+# WIF display names: --wif-* wins. Otherwise a non-empty
+# QE_GCP_WIF_CONFIG / _PRIVATE / _SHARED_VPC value is reused.
+# A missing key or empty value gets a stable per-project name, and ensure_wif
+# creates that config when OCM does not already have it. Names stay stable
+# because cleanup never deletes WIF configs.
 #
 # Shared VPC firewalls are created in the host project against the existing shared VPC.
 # This script does not grant host-project IAM (Network/Security Admin) for WIF SAs;
@@ -76,19 +79,118 @@ read_env_string() {
   jq -r "${jq_path} // empty" "${PLAYWRIGHT_ENV_FILE}" 2>/dev/null || true
 }
 
-# Prefer CLI WIF names; otherwise reuse static names already in playwright.env.json.
+trim_whitespace() {
+  local value=$1
+  value="${value#"${value%%[![:space:]]*}"}"
+  value="${value%"${value##*[![:space:]]}"}"
+  printf '%s' "${value}"
+}
+
+# DNS-like token: lowercase, hyphens, no leading or trailing hyphen.
+sanitize_wif_token() {
+  local value=$1
+  value="$(printf '%s' "${value}" | tr '[:upper:]' '[:lower:]' | tr -c 'a-z0-9-' '-')"
+  while [[ "${value}" == *--* ]]; do
+    value="${value//--/-}"
+  done
+  value="${value#-}"
+  value="${value%-}"
+  printf '%s' "${value}"
+}
+
+# Stable display name for one role. Re-runs with a missing key reuse the same WIF.
+# Returns 1 when PROJECT_ID cannot form a name.
+default_wif_display_name() {
+  local role=$1
+  local project suffix prefix max room
+
+  if [[ -z "${PROJECT_ID}" || "${PROJECT_ID}" == "(unset)" ]]; then
+    return 1
+  fi
+
+  project="$(sanitize_wif_token "${PROJECT_ID}")"
+  if [[ -z "${project}" ]]; then
+    return 1
+  fi
+
+  case "${role}" in
+    public) suffix="" ;;
+    private) suffix="-private" ;;
+    shared) suffix="-shared" ;;
+    *) return 1 ;;
+  esac
+
+  prefix="playwright-"
+  # Stay within a 54-character display name. GCP project ids are at most 30.
+  max=54
+  room=$((max - ${#prefix} - ${#suffix}))
+  if (( room < 1 )); then
+    return 1
+  fi
+  project="${project:0:${room}}"
+  project="${project%-}"
+  if [[ -z "${project}" ]]; then
+    return 1
+  fi
+  printf '%s%s%s\n' "${prefix}" "${project}" "${suffix}"
+}
+
+# Print "env<TAB>name" or "generated<TAB>name". "missing" when no name can be chosen.
+wif_name_from_env_or_default() {
+  local jq_path=$1
+  local role=$2
+  local from_env generated
+
+  from_env="$(trim_whitespace "$(read_env_string "${jq_path}")")"
+  if [[ -n "${from_env}" ]]; then
+    printf 'env\t%s\n' "${from_env}"
+    return 0
+  fi
+
+  if generated="$(default_wif_display_name "${role}")"; then
+    printf 'generated\t%s\n' "${generated}"
+    return 0
+  fi
+  printf 'missing\t\n'
+}
+
+apply_resolved_wif_name() {
+  local env_label=$1
+  local parsed=$2
+  local source name
+
+  source="${parsed%%$'\t'*}"
+  name="${parsed#*$'\t'}"
+  case "${source}" in
+    env)
+      print_found "Reusing ${env_label} from playwright.env.json: ${name}" >&2
+      printf '%s\n' "${name}"
+      ;;
+    generated)
+      print_status "${env_label} is missing or empty; using WIF display name '${name}'" >&2
+      printf '%s\n' "${name}"
+      ;;
+    *)
+      printf '\n'
+      ;;
+  esac
+}
+
+# CLI --wif-* (already in WIF_*) wins. Otherwise reuse a non-empty env value,
+# or assign a stable name when the key is missing or the value is empty.
 seed_wif_names_from_env() {
+  local resolved
   if [[ -z "${WIF_PUBLIC}" ]]; then
-    WIF_PUBLIC="$(read_env_string '.QE_GCP_WIF_CONFIG')"
-    [[ -n "${WIF_PUBLIC}" ]] && print_found "Reusing QE_GCP_WIF_CONFIG from playwright.env.json: ${WIF_PUBLIC}"
+    resolved="$(wif_name_from_env_or_default '.QE_GCP_WIF_CONFIG' public)"
+    WIF_PUBLIC="$(apply_resolved_wif_name 'QE_GCP_WIF_CONFIG' "${resolved}")"
   fi
   if [[ -z "${WIF_PRIVATE}" ]]; then
-    WIF_PRIVATE="$(read_env_string '.QE_GCP_WIF_CONFIG_PRIVATE')"
-    [[ -n "${WIF_PRIVATE}" ]] && print_found "Reusing QE_GCP_WIF_CONFIG_PRIVATE from playwright.env.json: ${WIF_PRIVATE}"
+    resolved="$(wif_name_from_env_or_default '.QE_GCP_WIF_CONFIG_PRIVATE' private)"
+    WIF_PRIVATE="$(apply_resolved_wif_name 'QE_GCP_WIF_CONFIG_PRIVATE' "${resolved}")"
   fi
   if [[ -z "${WIF_SHARED}" ]]; then
-    WIF_SHARED="$(read_env_string '.QE_GCP_WIF_CONFIG_SHARED_VPC')"
-    [[ -n "${WIF_SHARED}" ]] && print_found "Reusing QE_GCP_WIF_CONFIG_SHARED_VPC from playwright.env.json: ${WIF_SHARED}"
+    resolved="$(wif_name_from_env_or_default '.QE_GCP_WIF_CONFIG_SHARED_VPC' shared)"
+    WIF_SHARED="$(apply_resolved_wif_name 'QE_GCP_WIF_CONFIG_SHARED_VPC' "${resolved}")"
   fi
 }
 
@@ -153,7 +255,7 @@ check_prereqs() {
     fi
 
     if [[ -z "${WIF_PUBLIC}" || -z "${WIF_PRIVATE}" || -z "${WIF_SHARED}" ]]; then
-      print_error "WIF display names are required (CLI --wif-* or playwright.env.json QE_GCP_WIF_CONFIG*)."
+      print_error "Could not resolve WIF display names. Pass --wif-* or set QE_GCP_WIF_CONFIG* in playwright.env.json (or a GCP project for auto-generated names)."
       exit 1
     fi
 
@@ -527,7 +629,9 @@ Ensure WIF configs exist and create BYO firewall rule sets for OSD GCP E2E:
   - Private / PSC (--profile=private on PSC VPC)
   - Shared VPC (host project + existing shared VPC)
 
-WIF names: CLI --wif-* wins; otherwise reuse QE_GCP_WIF_CONFIG* from playwright.env.json.
+WIF names: --wif-* wins. Otherwise reuse a non-empty QE_GCP_WIF_CONFIG* value.
+A missing key or empty value uses a stable playwright-<project>[-private|-shared] name
+and creates that WIF when it does not already exist. Cleanup does not delete WIFs.
 Create names firewalls as PREFIX-public|psc|shared. Cleanup prefers env FIREWALL_RULES_NAME.
 
 Configuration (CLI or env):
@@ -536,9 +640,9 @@ Configuration (CLI or env):
                                   PSC VPC is derived like create-gcp-infrastructure.sh
                                   (test-vpc -> test-psc-vpc) unless PSC_VPC_NAME is set
   --machine-cidr CIDR             Machine CIDR (default: 10.0.0.0/16)
-  --wif-public NAME               Public WIF display name (or QE_GCP_WIF_CONFIG)
-  --wif-private NAME              Private/PSC WIF display name (or QE_GCP_WIF_CONFIG_PRIVATE)
-  --wif-shared NAME               Shared VPC WIF display name (or QE_GCP_WIF_CONFIG_SHARED_VPC)
+  --wif-public NAME               Public WIF display name (wins over QE_GCP_WIF_CONFIG)
+  --wif-private NAME              Private/PSC WIF display name (wins over QE_GCP_WIF_CONFIG_PRIVATE)
+  --wif-shared NAME               Shared VPC WIF display name (wins over QE_GCP_WIF_CONFIG_SHARED_VPC)
   --fw-prefix PREFIX              Firewall name prefix (default: test-firewall)
                                   Creates: PREFIX-public, PREFIX-psc, PREFIX-shared
                                   Cleanup prefers env FIREWALL_RULES_NAME when set
