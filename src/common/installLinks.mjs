@@ -61,7 +61,7 @@ const OPENSHIFT_PIPELINES_BASE =
   'https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/latest';
 
 const MTV_DOCS_BASE =
-  'https://docs.redhat.com/en/documentation/migration_toolkit_for_virtualization/2.0/html';
+  'https://docs.redhat.com/en/documentation/migration_toolkit_for_virtualization/5.0';
 
 const links = {
   OSD_GOOGLE_MARKETPLACE:
@@ -230,7 +230,7 @@ const links = {
   HELM_DOCS: `${OCP_DOCS_BASE}/building_applications/working-with-helm-charts#understanding-helm`,
   OSDK_REMOVAL_DOCS_4_19: `https://docs.redhat.com/en/documentation/openshift_container_platform/4.19/html/release_notes/ocp-4-19-release-notes#ocp-4-19-removed-osdk_release-notes`,
 
-  MTV_RESOURCES: `${MTV_DOCS_BASE}/installing_and_using_the_migration_toolkit_for_virtualization/about-mtv_mtv#mtv-resources-and-services_mtv`,
+  MTV_RESOURCES: `${MTV_DOCS_BASE}/discover-assembly_understanding_mtv_migration`,
 
   OCM_CLI_RELEASES_LATEST:
     'https://developers.redhat.com/content-gateway/rest/browse/pub/cgw/ocm/latest',

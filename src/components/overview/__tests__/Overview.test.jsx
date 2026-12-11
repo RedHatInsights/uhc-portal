@@ -239,7 +239,7 @@ describe('<Overview />', () => {
       someDrawerContent:
         'Transition your virtual machines to a modern hybrid cloud application platform. Run your VMs alongside containers using the same set of tools and processes.',
       learnMoreLinkDestination:
-        'https://docs.redhat.com/en/documentation/migration_toolkit_for_virtualization/2.0/html/installing_and_using_the_migration_toolkit_for_virtualization/about-mtv_mtv#mtv-resources-and-services_mtv',
+        'https://docs.redhat.com/en/documentation/migration_toolkit_for_virtualization/5.0/discover-assembly_understanding_mtv_migration',
       learnMoreLinkTextContent: 'Learn more about Migration Toolkit for Virtualization',
     },
     {
