@@ -138,6 +138,8 @@ const EditApplicationIngressDialog: React.FC<EditApplicationIngressDialogProps> 
         const formData = { ...values };
         const previousConsoleHostname = (clusterRouters.default?.consoleHostname || '').trim();
         const nextConsoleHostname = (values.consoleHostname || '').trim();
+        const previousDownloadsHostname = (clusterRouters.default?.downloadsHostname || '').trim();
+        const nextDownloadsHostname = (values.downloadsHostname || '').trim();
         editClusterIngress(
           { formData, currentData },
           {
@@ -147,6 +149,14 @@ const EditApplicationIngressDialog: React.FC<EditApplicationIngressDialogProps> 
                   setClearedConsoleHostname(clusterID, previousConsoleHostname);
                 } else if (nextConsoleHostname) {
                   clearClearedConsoleHostname(clusterID);
+                }
+              }
+              if (canShowHcpComponentRoutes) {
+                if (previousConsoleHostname !== nextConsoleHostname) {
+                  track(trackEvents.HcpConsoleHostnameUpdated);
+                }
+                if (previousDownloadsHostname !== nextDownloadsHostname) {
+                  track(trackEvents.HcpDownloadsHostnameUpdated);
                 }
               }
               if (
