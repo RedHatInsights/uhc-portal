@@ -122,7 +122,7 @@ const SubscriptionNotFulfilled = ({ data, refresh, marketplace }: Props) => {
             </Button>
           </p>
           <br />
-          <ExternalLink href={docLinks.OCM_DOCS_SUBSCRIPTIONS}>Learn more</ExternalLink>
+          <ExternalLink href={docLinks.OCM_DOCS_OSD_SUBSCRIPTIONS}>Learn more</ExternalLink>
         </div>
       ),
       emptyButton: undefined,
