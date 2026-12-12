@@ -10,7 +10,7 @@
 #   podman build --platform linux/arm64 --build-arg TARGETARCH=arm64 \
 #     -f Dockerfile.playwright -t uhc-portal-playwright:arm64 .
 
-ARG PLAYWRIGHT_IMAGE=mcr.microsoft.com/playwright:v1.64.1-noble
+ARG PLAYWRIGHT_IMAGE=mcr.microsoft.com/playwright:v1.66.0-noble
 FROM ${PLAYWRIGHT_IMAGE}
 
 USER root
