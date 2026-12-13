@@ -13,6 +13,7 @@ import {
   EmptyStateBody,
   Spinner,
   Stack,
+  StackItem,
   Title,
 } from '@patternfly/react-core';
 
@@ -130,7 +131,11 @@ export const Autoscalers = ({ clusterId, region }: AutoscalersProps) => {
   }
 
   if (!autoscaler) {
-    return null;
+    return (
+      <EmptyState>
+        <EmptyStateBody>No cluster autoscaler is configured for this cluster.</EmptyStateBody>
+      </EmptyState>
+    );
   }
 
   const { generalFields, scaleDownFields } = getHcpClusterAutoscalerFields(autoscaler);
@@ -142,9 +147,15 @@ export const Autoscalers = ({ clusterId, region }: AutoscalersProps) => {
       </CardTitle>
       <CardBody>
         <Stack hasGutter>
-          <AutoscalerDescriptionList fields={generalFields} />
-          <Divider />
-          <AutoscalerDescriptionList fields={scaleDownFields} />
+          <StackItem>
+            <AutoscalerDescriptionList fields={generalFields} />
+          </StackItem>
+          <StackItem>
+            <Divider />
+          </StackItem>
+          <StackItem>
+            <AutoscalerDescriptionList fields={scaleDownFields} />
+          </StackItem>
         </Stack>
       </CardBody>
     </Card>

@@ -77,6 +77,22 @@ describe('<Autoscalers />', () => {
     expect(screen.queryByText('Delay after node deletion failure')).not.toBeInTheDocument();
   });
 
+  it('shows an empty state when no cluster autoscaler is configured', () => {
+    mockUseFetchHcpClusterAutoscaler.mockReturnValue({
+      autoscaler: undefined,
+      isLoading: false,
+      isError: false,
+      error: null,
+    });
+
+    renderAutoscalers();
+
+    expect(
+      screen.getByText('No cluster autoscaler is configured for this cluster.'),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Cluster autoscaler' })).not.toBeInTheDocument();
+  });
+
   it('shows an alert when the cluster autoscaler request fails', () => {
     mockUseFetchHcpClusterAutoscaler.mockReturnValue({
       autoscaler: undefined,
