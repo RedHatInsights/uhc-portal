@@ -42,12 +42,9 @@ export const MissingOCMRoleAlertContent = ({
   </Alert>
 );
 
-const VERIFICATION_CONNECTIVITY_FAILURE =
-  'The verification request could not be completed. Check your connection and try again.';
-
 type OCMRoleVerificationFailedAlertProps = {
   onRefresh: () => void;
-  failureDetail: string;
+  failureDetail?: string;
   isRefreshPending?: boolean;
 };
 
@@ -65,7 +62,7 @@ export const OCMRoleVerificationFailedAlert = ({
           Learn more about the OCM role.
         </ExternalLink>
       </Content>
-      <Content component={ContentVariants.p}>{failureDetail}</Content>
+      {failureDetail ? <Content component={ContentVariants.p}>{failureDetail}</Content> : null}
       <Content component={ContentVariants.p}>
         After the issue is resolved, check again:{' '}
         <Button variant="link" isInline isDisabled={isRefreshPending} onClick={onRefresh}>
@@ -91,17 +88,6 @@ type RetainedOcmRoleAlert = {
   failureDetail?: string;
 };
 
-const verificationFailureDetail = (error: OcmRoleInquiryError): string => {
-  const message = error?.errorMessage?.trim();
-  if (message) {
-    return message;
-  }
-  if (error?.errorCode) {
-    return `HTTP ${error.errorCode}`;
-  }
-  return VERIFICATION_CONNECTIVITY_FAILURE;
-};
-
 const settledOcmRoleAlert = (
   awsAccountId: string,
   error: OcmRoleInquiryError,
@@ -111,7 +97,7 @@ const settledOcmRoleAlert = (
   }
 
   if (error) {
-    return { awsAccountId, kind: 'failed', failureDetail: verificationFailureDetail(error) };
+    return { awsAccountId, kind: 'failed', failureDetail: error.errorMessage?.trim() || undefined };
   }
 
   return null;
@@ -143,7 +129,7 @@ export const MissingOCMRoleAlert = ({ awsAccountId }: MissingOCMRoleAlertProps) 
     );
   }
 
-  if (visibleAlert?.kind === 'failed' && visibleAlert.failureDetail) {
+  if (visibleAlert?.kind === 'failed') {
     return (
       <OCMRoleVerificationFailedAlert
         onRefresh={handleRefresh}

@@ -24,8 +24,6 @@ const MISSING_ROLE_ALERT_TITLE = /Missing or unlinked OCM role/;
 const VERIFICATION_FAILED_ALERT_TITLE = /Unable to verify OCM role/;
 const UNKNOWN_STATE_COPY =
   /The OCM Role configuration for the AWS account this cluster is deployed to could not be verified/;
-const CONNECTIVITY_FAILURE =
-  'The verification request could not be completed. Check your connection and try again.';
 
 const ocmRoleResponse = ({
   isError = false,
@@ -115,9 +113,7 @@ describe('<OCMRoleVerificationFailedAlert />', () => {
   });
 
   it('shows the unknown-state copy, OCM role docs link, and retry action', () => {
-    render(
-      <OCMRoleVerificationFailedAlert onRefresh={onRefresh} failureDetail={CONNECTIVITY_FAILURE} />,
-    );
+    render(<OCMRoleVerificationFailedAlert onRefresh={onRefresh} />);
 
     expect(
       screen.getByRole('heading', { name: VERIFICATION_FAILED_ALERT_TITLE }),
@@ -139,9 +135,7 @@ describe('<OCMRoleVerificationFailedAlert />', () => {
   });
 
   it('calls onRefresh when Refresh OCM role is clicked', async () => {
-    const { user } = render(
-      <OCMRoleVerificationFailedAlert onRefresh={onRefresh} failureDetail="HTTP 503" />,
-    );
+    const { user } = render(<OCMRoleVerificationFailedAlert onRefresh={onRefresh} />);
 
     await user.click(screen.getByRole('button', { name: 'Refresh OCM role' }));
 
@@ -149,21 +143,13 @@ describe('<OCMRoleVerificationFailedAlert />', () => {
   });
 
   it('disables Refresh OCM role button when isRefreshPending is true', () => {
-    render(
-      <OCMRoleVerificationFailedAlert
-        onRefresh={onRefresh}
-        failureDetail="HTTP 503"
-        isRefreshPending
-      />,
-    );
+    render(<OCMRoleVerificationFailedAlert onRefresh={onRefresh} isRefreshPending />);
 
     expect(screen.getByRole('button', { name: 'Refresh OCM role' })).toBeDisabled();
   });
 
   it('is accessible', async () => {
-    const { container } = render(
-      <OCMRoleVerificationFailedAlert onRefresh={onRefresh} failureDetail="HTTP 503" />,
-    );
+    const { container } = render(<OCMRoleVerificationFailedAlert onRefresh={onRefresh} />);
 
     await checkAccessibility(container);
   });
@@ -284,31 +270,41 @@ describe('<MissingOCMRoleAlert />', () => {
       ).not.toBeInTheDocument();
     });
 
-    it('shows the HTTP status when getOCMRole fails without a message', () => {
+    it('shows the verification failed alert without an API detail when getOCMRole returns 503 without a message', () => {
       mockUseFetchGetOCMRole.mockReturnValue(ocmRoleResponse({ isError: true, errorCode: 503 }));
 
       render(<MissingOCMRoleAlert awsAccountId={AWS_ACCOUNT_ID} />);
 
-      expect(screen.getByText('HTTP 503')).toBeInTheDocument();
+      expect(
+        screen.getByRole('heading', { name: VERIFICATION_FAILED_ALERT_TITLE }),
+      ).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Refresh OCM role' })).toBeInTheDocument();
+      expect(screen.queryByText('HTTP 503')).not.toBeInTheDocument();
     });
 
-    it('shows HTTP 403 when getOCMRole returns 403 without a message', () => {
+    it('shows the verification failed alert without an API detail when getOCMRole returns 403 without a message', () => {
       mockUseFetchGetOCMRole.mockReturnValue(ocmRoleResponse({ isError: true, errorCode: 403 }));
 
       render(<MissingOCMRoleAlert awsAccountId={AWS_ACCOUNT_ID} />);
 
-      expect(screen.getByText('HTTP 403')).toBeInTheDocument();
+      expect(
+        screen.getByRole('heading', { name: VERIFICATION_FAILED_ALERT_TITLE }),
+      ).toBeInTheDocument();
+      expect(screen.queryByText('HTTP 403')).not.toBeInTheDocument();
       expect(
         screen.queryByRole('heading', { name: MISSING_ROLE_ALERT_TITLE }),
       ).not.toBeInTheDocument();
     });
 
-    it('shows connectivity copy when getOCMRole fails without an HTTP status', () => {
+    it('shows the verification failed alert without an API detail when getOCMRole fails without a message or status', () => {
       mockUseFetchGetOCMRole.mockReturnValue(ocmRoleResponse({ isError: true }));
 
       render(<MissingOCMRoleAlert awsAccountId={AWS_ACCOUNT_ID} />);
 
-      expect(screen.getByText(CONNECTIVITY_FAILURE)).toBeInTheDocument();
+      expect(
+        screen.getByRole('heading', { name: VERIFICATION_FAILED_ALERT_TITLE }),
+      ).toBeInTheDocument();
+      expect(screen.queryByText(/^HTTP /)).not.toBeInTheDocument();
       expect(
         screen.queryByRole('heading', { name: MISSING_ROLE_ALERT_TITLE }),
       ).not.toBeInTheDocument();
