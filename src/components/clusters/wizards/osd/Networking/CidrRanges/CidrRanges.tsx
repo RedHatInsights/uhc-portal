@@ -119,7 +119,13 @@ export const CidrRanges = () => {
               correspond to the first IP address in their subnet.
             </p>
 
-            <ExternalLink href={docLinks.CIDR_RANGE_DEFINITIONS_OSD}>
+            <ExternalLink
+              href={
+                cloudProvider === CloudProviderType.Aws
+                  ? docLinks.CIDR_RANGE_DEFINITIONS_OSD_AWS
+                  : docLinks.CIDR_RANGE_DEFINITIONS_OSD
+              }
+            >
               Learn more to avoid conflicts
             </ExternalLink>
           </Alert>

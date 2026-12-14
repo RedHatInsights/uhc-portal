@@ -1,5 +1,6 @@
 import React from 'react';
 
+import docLinks from '~/common/docLinks.mjs';
 import { render, screen, within } from '~/testUtils';
 
 import LimitedSupportAlert from '../ClusterDetailsTop/components/LimitedSupportAlert';
@@ -118,10 +119,7 @@ describe('<LimitedSupportAlert />', () => {
 
     const singleActionLink = within(screen.getByRole('alert')).getByRole('link');
     expect(singleActionLink).toHaveTextContent(/Learn more/);
-    expect(singleActionLink).toHaveAttribute(
-      'href',
-      'https://docs.redhat.com/en/documentation/openshift_dedicated/4/html/introduction_to_openshift_dedicated/policies-and-service-definition#limited-support_osd-service-definition',
-    );
+    expect(singleActionLink).toHaveAttribute('href', docLinks.OSD_LIMITED_SUPPORT_DEFINITION);
   });
 
   it('ROSA link is shown for ROSA cluster', () => {
@@ -129,10 +127,7 @@ describe('<LimitedSupportAlert />', () => {
 
     const singleActionLink = within(screen.getByRole('alert')).getByRole('link');
     expect(singleActionLink).toHaveTextContent(/Learn more/);
-    expect(singleActionLink).toHaveAttribute(
-      'href',
-      'https://docs.redhat.com/en/documentation/red_hat_openshift_service_on_aws/4/html/introduction_to_rosa/policies-and-service-definition#rosa-limited-support_rosa-service-definition',
-    );
+    expect(singleActionLink).toHaveAttribute('href', docLinks.ROSA_LIMITED_SUPPORT_DEFINITION);
   });
 
   it('Reasons with no summary', async () => {
