@@ -124,7 +124,7 @@ export class ClusterTypesPage extends BasePage {
     const escapedClusterType = clusterType.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     await expect(learnMoreLink).toHaveAttribute(
       'href',
-      new RegExp(`/installing.*${escapedClusterType}`),
+      new RegExp(`/install.*${escapedClusterType}`),
     );
 
     // Click automated button and verify navigation
