@@ -68,6 +68,48 @@ const RETRY_BACKOFF_MS = 1500;
 const RETRYABLE_STATUSES = new Set([403, 429, 503]);
 const INTER_REQUEST_DELAY_MS = 200;
 
+// JSON object of HTTP headers (GitHub Actions secret / local env)
+const CHECK_LINKS_WAF_HEADERS_ENV = 'CHECK_LINKS_WAF_HEADERS';
+
+/**
+ * Loads optional WAF-allowlist headers from CHECK_LINKS_WAF_HEADERS.
+ * @returns {{ headers: Record<string, string>, warning: string|null }}
+ */
+function loadCheckLinksWafHeaders() {
+  const raw = process.env[CHECK_LINKS_WAF_HEADERS_ENV];
+  if (!raw) {
+    return {
+      headers: {},
+      warning: `${CHECK_LINKS_WAF_HEADERS_ENV} is not set; docs.redhat.com checks may return 403`,
+    };
+  }
+
+  try {
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      return {
+        headers: {},
+        warning: `${CHECK_LINKS_WAF_HEADERS_ENV} must be a JSON object of HTTP headers`,
+      };
+    }
+
+    const headers = Object.fromEntries(
+      Object.entries(parsed)
+        .filter(([, value]) => value != null)
+        .map(([key, value]) => [key, String(value)]),
+    );
+
+    return { headers, warning: null };
+  } catch {
+    return {
+      headers: {},
+      warning: `${CHECK_LINKS_WAF_HEADERS_ENV} is not valid JSON; continuing without WAF headers`,
+    };
+  }
+}
+
+const { headers: WAF_HEADERS, warning: WAF_HEADERS_WARNING } = loadCheckLinksWafHeaders();
+
 // ======================================================================
 // CONCURRENCY CONTROL
 // ======================================================================
@@ -151,6 +193,13 @@ Options:
   --update-channel <key> <channel(s)>
                  Overwrite slackChannels for <key> and write downloadContacts.json.
                  Quote channels (e.g. "#forum-rosa-eng"). Multiple: "#a,#b"
+
+Environment:
+  CHECK_LINKS_WAF_HEADERS
+                 Optional JSON object of HTTP headers for docs.redhat.com WAF
+                 allowlisting. Set via GitHub Actions secret
+                 or export locally. If unset/invalid, checks still run without
+                 those headers.
 
 Output:
   The script categorizes URLs by their HTTP status:
@@ -437,10 +486,15 @@ function categorizeResults(results) {
  * @returns {Promise<Response>} The fetch response
  */
 async function fetchWithFallback(url, options = {}) {
+  const merged = {
+    ...options,
+    headers: { ...WAF_HEADERS, ...(options.headers || {}) },
+  };
+
   try {
-    const headResponse = await fetch(url, { ...options, method: 'HEAD' });
+    const headResponse = await fetch(url, { ...merged, method: 'HEAD' });
     if (headResponse.status === 404 || headResponse.status === 405) {
-      const getResponse = await fetch(url, { ...options, method: 'GET' });
+      const getResponse = await fetch(url, { ...merged, method: 'GET' });
       if (getResponse.status !== headResponse.status) {
         return getResponse;
       }
@@ -449,7 +503,7 @@ async function fetchWithFallback(url, options = {}) {
     return headResponse;
   } catch (e) {
     try {
-      return await fetch(url, { ...options, method: 'GET' });
+      return await fetch(url, { ...merged, method: 'GET' });
     } catch {
       throw e;
     }
@@ -1321,6 +1375,10 @@ async function runSlackDraftFlow(categories, testedRedirects = []) {
  * Processes URLs and tests redirects
  */
 async function main() {
+  if (WAF_HEADERS_WARNING) {
+    console.warn(`${COLOR.YELLOW}${WAF_HEADERS_WARNING}${COLOR.RESET}`);
+  }
+
   if (!summaryMode) {
     console.log('Checking URLs...');
   }
