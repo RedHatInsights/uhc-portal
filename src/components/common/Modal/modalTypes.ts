@@ -1,3 +1,5 @@
+import type { AugmentedCluster } from '~/types/types';
+
 export const ADD_NOTIFICATION_CONTACT = 'add-notification-contact';
 export const ARCHIVE_CLUSTER = 'archive-cluster';
 export const DELETE_CLUSTER = 'delete-cluster';
@@ -17,6 +19,7 @@ export const EDIT_SUBSCRIPTION_SETTINGS = 'edit-subscription-settings';
 export const ACCESS_REQUEST_DETAILS = 'accessRequest-details';
 export const HIBERNATE_CLUSTER = 'hibernate-cluster';
 export const OCM_ROLES = 'ocm-roles';
+export const OVERVIEW_BILLING_ACCOUNT = 'overview-billing-account';
 export const REGISTER_CLUSTER_ERROR = 'register-cluster-error';
 export const RESUME_CLUSTER = 'resume-cluster';
 export const SCALE_CLUSTER = 'edit-cluster';
@@ -52,6 +55,7 @@ export type ModalDataMap = {
   [ACCESS_REQUEST_DETAILS]: unknown;
   [HIBERNATE_CLUSTER]: unknown;
   [OCM_ROLES]: unknown;
+  [OVERVIEW_BILLING_ACCOUNT]: { billingAccount: string; cluster: AugmentedCluster | undefined };
   [REGISTER_CLUSTER_ERROR]: unknown;
   [RESUME_CLUSTER]: unknown;
   [SCALE_CLUSTER]: unknown;
