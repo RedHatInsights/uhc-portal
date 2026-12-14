@@ -47,7 +47,7 @@ export type ModalDataMap = {
   [EDIT_DISPLAY_NAME]: unknown;
   [EDIT_MACHINE_POOL]: unknown;
   [EDIT_LOG_FORWARDING]: unknown;
-  [EDIT_SPOT_INTERRUPTION]: unknown;
+  [EDIT_SPOT_INTERRUPTION]: undefined;
   [EDIT_SUBSCRIPTION_SETTINGS]: unknown;
   [ACCESS_REQUEST_DETAILS]: unknown;
   [HIBERNATE_CLUSTER]: unknown;
