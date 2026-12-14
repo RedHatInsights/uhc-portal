@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { Alert, Button, Content, ContentVariants } from '@patternfly/react-core';
+import { Alert, Button, Content, ContentVariants, Stack } from '@patternfly/react-core';
 
 import docLinks from '~/common/docLinks.mjs';
 import supportLinks from '~/common/supportLinks.mjs';
@@ -42,19 +42,22 @@ export const MissingOCMRoleAlertContent = ({
   </Alert>
 );
 
+const VERIFICATION_CONNECTIVITY_FAILURE =
+  'The verification request could not be completed. Check your connection and try again.';
+
 type OCMRoleVerificationFailedAlertProps = {
   onRefresh: () => void;
+  failureDetail: string;
   isRefreshPending?: boolean;
-  errorMessage?: string;
 };
 
 export const OCMRoleVerificationFailedAlert = ({
   onRefresh,
+  failureDetail,
   isRefreshPending,
-  errorMessage,
 }: OCMRoleVerificationFailedAlertProps) => (
   <Alert variant="danger" isInline title="Unable to verify OCM role">
-    <Content className="pf-v6-u-font-size-sm">
+    <Stack hasGutter className="pf-v6-u-font-size-sm">
       <Content component={ContentVariants.p}>
         The OCM Role configuration for the AWS account this cluster is deployed to could not be
         verified.{' '}
@@ -62,24 +65,14 @@ export const OCMRoleVerificationFailedAlert = ({
           Learn more about the OCM role.
         </ExternalLink>
       </Content>
-      {errorMessage ? (
-        <Content component={ContentVariants.p} className="pf-v6-u-mt-sm">
-          {errorMessage}
-        </Content>
-      ) : null}
-      <Content component={ContentVariants.p} className="pf-v6-u-mt-sm">
-        After the issue is resolved, check again:
-        <Button
-          variant="link"
-          isInline
-          isDisabled={isRefreshPending}
-          onClick={onRefresh}
-          className="pf-v6-u-ml-sm"
-        >
+      <Content component={ContentVariants.p}>{failureDetail}</Content>
+      <Content component={ContentVariants.p}>
+        After the issue is resolved, check again:{' '}
+        <Button variant="link" isInline isDisabled={isRefreshPending} onClick={onRefresh}>
           Refresh OCM role
         </Button>
       </Content>
-    </Content>
+    </Stack>
   </Alert>
 );
 
@@ -87,31 +80,70 @@ type MissingOCMRoleAlertProps = {
   awsAccountId: string;
 };
 
-export const MissingOCMRoleAlert = ({ awsAccountId }: MissingOCMRoleAlertProps) => {
-  const { error } = useFetchGetOCMRole(awsAccountId);
-  const [isRefreshPending, setIsRefreshPending] = React.useState(false);
+type OcmRoleInquiryError = {
+  errorCode?: number;
+  errorMessage?: string;
+} | null;
 
-  const handleRefresh = async () => {
-    setIsRefreshPending(true);
-    try {
-      await refetchGetOCMRole(awsAccountId);
-    } finally {
-      setIsRefreshPending(false);
-    }
-  };
+type RetainedOcmRoleAlert = {
+  awsAccountId: string;
+  kind: 'missing' | 'failed';
+  failureDetail?: string;
+};
 
+const verificationFailureDetail = (error: OcmRoleInquiryError): string => {
+  const message = error?.errorMessage?.trim();
+  if (message) {
+    return message;
+  }
+  if (error?.errorCode) {
+    return `HTTP ${error.errorCode}`;
+  }
+  return VERIFICATION_CONNECTIVITY_FAILURE;
+};
+
+const settledOcmRoleAlert = (
+  awsAccountId: string,
+  error: OcmRoleInquiryError,
+): RetainedOcmRoleAlert | null => {
   if (error?.errorCode === 404) {
-    return (
-      <MissingOCMRoleAlertContent onRefresh={handleRefresh} isRefreshPending={isRefreshPending} />
-    );
+    return { awsAccountId, kind: 'missing' };
   }
 
   if (error) {
+    return { awsAccountId, kind: 'failed', failureDetail: verificationFailureDetail(error) };
+  }
+
+  return null;
+};
+
+export const MissingOCMRoleAlert = ({ awsAccountId }: MissingOCMRoleAlertProps) => {
+  const { error, isPending } = useFetchGetOCMRole(awsAccountId);
+  // Query 5.49 clears the error while a refetch with no cached data is pending.
+  const retainedAlert = React.useRef<RetainedOcmRoleAlert | null>(null);
+
+  if (!isPending) {
+    retainedAlert.current = settledOcmRoleAlert(awsAccountId, error);
+  } else if (retainedAlert.current?.awsAccountId !== awsAccountId) {
+    retainedAlert.current = null;
+  }
+
+  const visibleAlert = retainedAlert.current;
+
+  const handleRefresh = () => {
+    refetchGetOCMRole(awsAccountId);
+  };
+
+  if (visibleAlert?.kind === 'missing') {
+    return <MissingOCMRoleAlertContent onRefresh={handleRefresh} isRefreshPending={isPending} />;
+  }
+
+  if (visibleAlert?.kind === 'failed' && visibleAlert.failureDetail) {
     return (
       <OCMRoleVerificationFailedAlert
         onRefresh={handleRefresh}
-        isRefreshPending={isRefreshPending}
-        errorMessage={error.errorMessage?.trim() || undefined}
+        isRefreshPending={isPending}
+        failureDetail={visibleAlert.failureDetail}
       />
     );
   }
