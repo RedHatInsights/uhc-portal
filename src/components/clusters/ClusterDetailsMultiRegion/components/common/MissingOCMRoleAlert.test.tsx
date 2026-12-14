@@ -32,11 +32,13 @@ const ocmRoleResponse = ({
   errorCode,
   errorMessage,
   isPending = false,
+  isFetching = false,
 }: {
   isError?: boolean;
   errorCode?: number;
   errorMessage?: string;
   isPending?: boolean;
+  isFetching?: boolean;
 } = {}) => {
   let status = 'success';
   if (isError) status = 'error';
@@ -47,6 +49,7 @@ const ocmRoleResponse = ({
     isError,
     error: isError ? { errorCode, errorMessage } : null,
     isPending,
+    isFetching,
     isSuccess: !isError && !isPending,
     status,
   };
@@ -372,6 +375,24 @@ describe('<MissingOCMRoleAlert />', () => {
       await user.click(screen.getByRole('button', { name: 'Refresh OCM role' }));
 
       expect(mockRefetchGetOCMRole).toHaveBeenCalledWith(AWS_ACCOUNT_ID);
+    });
+
+    it('disables Refresh while a refetch is in flight and a previous result is still cached', () => {
+      mockUseFetchGetOCMRole.mockReturnValue(
+        ocmRoleResponse({
+          isError: true,
+          errorCode: 503,
+          errorMessage: 'CLUSTERS-MGMT-503: service is temporarily unavailable',
+          isFetching: true,
+        }),
+      );
+
+      render(<MissingOCMRoleAlert awsAccountId={AWS_ACCOUNT_ID} />);
+
+      expect(
+        screen.getByRole('heading', { name: VERIFICATION_FAILED_ALERT_TITLE }),
+      ).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Refresh OCM role' })).toBeDisabled();
     });
 
     it('keeps the verification failed alert visible while a refetch is pending with no error', () => {

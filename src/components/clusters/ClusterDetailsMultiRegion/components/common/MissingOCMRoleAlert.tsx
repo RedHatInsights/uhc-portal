@@ -118,7 +118,7 @@ const settledOcmRoleAlert = (
 };
 
 export const MissingOCMRoleAlert = ({ awsAccountId }: MissingOCMRoleAlertProps) => {
-  const { error, isPending } = useFetchGetOCMRole(awsAccountId);
+  const { error, isPending, isFetching } = useFetchGetOCMRole(awsAccountId);
   // Query 5.49 clears the error while a refetch with no cached data is pending.
   const retainedAlert = React.useRef<RetainedOcmRoleAlert | null>(null);
 
@@ -134,15 +134,20 @@ export const MissingOCMRoleAlert = ({ awsAccountId }: MissingOCMRoleAlertProps) 
     refetchGetOCMRole(awsAccountId);
   };
 
+  // A refetch that still has cached data keeps isPending false while isFetching is true.
+  const isRefreshDisabled = isPending || isFetching;
+
   if (visibleAlert?.kind === 'missing') {
-    return <MissingOCMRoleAlertContent onRefresh={handleRefresh} isRefreshPending={isPending} />;
+    return (
+      <MissingOCMRoleAlertContent onRefresh={handleRefresh} isRefreshPending={isRefreshDisabled} />
+    );
   }
 
   if (visibleAlert?.kind === 'failed' && visibleAlert.failureDetail) {
     return (
       <OCMRoleVerificationFailedAlert
         onRefresh={handleRefresh}
-        isRefreshPending={isPending}
+        isRefreshPending={isRefreshDisabled}
         failureDetail={visibleAlert.failureDetail}
       />
     );
