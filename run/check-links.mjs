@@ -68,8 +68,8 @@ const RETRY_BACKOFF_MS = 1500;
 const RETRYABLE_STATUSES = new Set([403, 429, 503]);
 const INTER_REQUEST_DELAY_MS = 200;
 
-// JSON object of HTTP headers (GitHub Actions secret / local env)
 const CHECK_LINKS_WAF_HEADERS_ENV = 'CHECK_LINKS_WAF_HEADERS';
+const DOCS_REDHAT_ORIGIN = 'https://docs.redhat.com';
 
 /**
  * Loads optional WAF-allowlist headers from CHECK_LINKS_WAF_HEADERS.
@@ -109,6 +109,25 @@ function loadCheckLinksWafHeaders() {
 }
 
 const { headers: WAF_HEADERS, warning: WAF_HEADERS_WARNING } = loadCheckLinksWafHeaders();
+
+/**
+ * Returns request headers, including WAF headers only for https://docs.redhat.com.
+ * @param {string} url
+ * @param {Record<string, string>} [requestHeaders]
+ * @returns {Record<string, string>}
+ */
+function headersForUrl(url, requestHeaders = {}) {
+  let wafHeaders = {};
+  try {
+    if (new URL(url).origin === DOCS_REDHAT_ORIGIN) {
+      wafHeaders = WAF_HEADERS;
+    }
+  } catch {
+    wafHeaders = {};
+  }
+
+  return { ...wafHeaders, ...requestHeaders };
+}
 
 // ======================================================================
 // CONCURRENCY CONTROL
@@ -197,8 +216,9 @@ Options:
 Environment:
   CHECK_LINKS_WAF_HEADERS
                  Optional JSON object of HTTP headers for docs.redhat.com WAF
-                 allowlisting. Set via GitHub Actions secret
-                 or export locally. If unset/invalid, checks still run without
+                 allowlisting. Sent only to
+                 https://docs.redhat.com. Set via GitHub Actions secret or
+                 export locally. If unset/invalid, checks still run without
                  those headers.
 
 Output:
@@ -488,7 +508,7 @@ function categorizeResults(results) {
 async function fetchWithFallback(url, options = {}) {
   const merged = {
     ...options,
-    headers: { ...WAF_HEADERS, ...(options.headers || {}) },
+    headers: headersForUrl(url, options.headers),
   };
 
   try {
