@@ -27,6 +27,7 @@ import validators, {
   createPessimisticValidator,
   domainPrefixAsyncValidation,
   domainPrefixValidation,
+  MAX_OPENSHIFT_ROUTE_HOSTNAME_LENGTH,
   required,
   validateAWSKMSKeyARN,
   validateExcludeNamespaceSelectorKey,
@@ -1961,5 +1962,35 @@ describe('validateTlsHostname and validateTlsSecretName', () => {
         clusterRoutesHostname: hostname,
       }),
     ).toBe('Hostname may not exceed 225 characters.');
+  });
+
+  it('accepts a full component-route hostname of 253 characters', () => {
+    const hostname = `${'a'.repeat(63)}.${'a'.repeat(63)}.${'a'.repeat(63)}.${'a'.repeat(61)}`;
+    expect(hostname).toHaveLength(MAX_OPENSHIFT_ROUTE_HOSTNAME_LENGTH);
+    expect(
+      validateTlsHostname(
+        hostname,
+        {
+          clusterRoutesTlsSecretRef: 'my-tls-secret',
+          clusterRoutesHostname: hostname,
+        },
+        MAX_OPENSHIFT_ROUTE_HOSTNAME_LENGTH,
+      ),
+    ).toBeUndefined();
+  });
+
+  it('returns an error when a full component-route hostname exceeds 253 characters', () => {
+    const hostname = `${'a'.repeat(63)}.${'a'.repeat(63)}.${'a'.repeat(63)}.${'a'.repeat(62)}`;
+    expect(hostname).toHaveLength(254);
+    expect(
+      validateTlsHostname(
+        hostname,
+        {
+          clusterRoutesTlsSecretRef: 'my-tls-secret',
+          clusterRoutesHostname: hostname,
+        },
+        MAX_OPENSHIFT_ROUTE_HOSTNAME_LENGTH,
+      ),
+    ).toBe('Hostname may not exceed 253 characters.');
   });
 });

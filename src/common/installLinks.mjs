@@ -55,9 +55,13 @@ const SHP_CLI_LATEST =
 
 const OCP_DOCS_BASE =
   'https://docs.redhat.com/en/documentation/openshift_container_platform/latest/html';
+// OpenShift Container Platform pages on the docs CMS. Links with no matching page stay on OCP_DOCS_BASE.
+const RED_HAT_OPENSHIFT_BASE = 'https://docs.redhat.com/en/documentation/red_hat_openshift/latest';
+const OPENSHIFT_PIPELINES_BASE =
+  'https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/latest';
 
 const MTV_DOCS_BASE =
-  'https://docs.redhat.com/en/documentation/migration_toolkit_for_virtualization/2.0/html';
+  'https://docs.redhat.com/en/documentation/migration_toolkit_for_virtualization/5.0';
 
 const links = {
   OSD_GOOGLE_MARKETPLACE:
@@ -76,7 +80,7 @@ const links = {
   INSTALL_ASSISTED_LEARN_MORE: `${OCP_DOCS_BASE}/installing_on-premise_with_assisted_installer/installing-on-prem-assisted`,
   INSTALL_AGENT_LEARN_MORE: `${OCP_DOCS_BASE}/installing_an_on-premise_cluster_with_the_agent-based_installer/preparing-to-install-with-agent-based-installer`,
 
-  INSTALL_AWSIPI_DOCS_LANDING: `${OCP_DOCS_BASE}/installing_on_aws/installing-aws-account`,
+  INSTALL_AWSIPI_DOCS_LANDING: `${RED_HAT_OPENSHIFT_BASE}/install-configure_an_aws_account_for_installation_intro_configure_an_aws_account_for_installation`,
   INSTALL_AWSIPI_LEARN_MORE: `${OCP_DOCS_BASE}/installing_on_aws/installer-provisioned-infrastructure#prerequisites`,
   INSTALL_AWSUPI_GETTING_STARTED: `${OCP_DOCS_BASE}/installing_on_aws/user-provisioned-infrastructure#installing-aws-user-infra`,
   INSTALL_AWS_CUSTOMIZATIONS: `${OCP_DOCS_BASE}/installing_on_aws/installer-provisioned-infrastructure#installing-aws-customizations`,
@@ -89,7 +93,7 @@ const links = {
   INSTALL_AZURE_CUSTOMIZATIONS: `${OCP_DOCS_BASE}/installing_on_azure/installer-provisioned-infrastructure#installing-azure-customizations`,
   INSTALL_AZURE_MULTI_ARCH: `${OCP_DOCS_BASE}/postinstallation_configuration/configuring-multi-architecture-compute-machines-on-an-openshift-cluster#creating-multi-arch-compute-nodes-azure`,
 
-  INSTALL_ASHIPI_GETTING_STARTED: `${OCP_DOCS_BASE}/installing_on_azure_stack_hub/installer-provisioned-infrastructure#ash-preparing-to-install-ipi`,
+  INSTALL_ASHIPI_GETTING_STARTED: `${RED_HAT_OPENSHIFT_BASE}/install-prepare_to_install_on_azure_stack_hub_intro_prepare_to_install_on_azure_stack_hub`,
   INSTALL_ASHUPI_GETTING_STARTED: `${OCP_DOCS_BASE}/installing_on_azure_stack_hub/user-provisioned-infrastructure#installing-azure-stack-hub-user-infra`,
   INSTALL_ASHUPI_RHCOS_LEARN_MORE: `${OCP_DOCS_BASE}/installing_on_azure_stack_hub/user-provisioned-infrastructure#installation-azure-user-infra-uploading-rhcos_installing-azure-stack-hub-user-infra`,
   INSTALL_ASH_CUSTOMIZATIONS: `${OCP_DOCS_BASE}/installing_on_azure_stack_hub/installer-provisioned-infrastructure#installing-azure-stack-hub-network-customizations`,
@@ -115,7 +119,7 @@ const links = {
 
   INSTALL_OSPIPI_GETTING_STARTED: `${OCP_DOCS_BASE}/installing_on_openstack/installing-openstack-installer-custom`,
   INSTALL_OSPUPI_GETTING_STARTED: `${OCP_DOCS_BASE}/installing_on_openstack/installing-openstack-user`,
-  INSTALL_OSPUPI_RHCOS_LEARN_MORE: `${OCP_DOCS_BASE}/installing_on_openstack/installing-openstack-user#installation-osp-creating-image_installing-openstack-user`,
+  INSTALL_OSPUPI_RHCOS_LEARN_MORE: `${RED_HAT_OPENSHIFT_BASE}/install-installation_osp_creating_image_install_on_openstack_upi`,
   INSTALL_OSP_CUSTOMIZATIONS: `${OCP_DOCS_BASE}/installing_on_openstack/installing-openstack-installer-custom`,
   RHCOS_OSPUPI_QCOW_X86: `${MIRROR_RHCOS_LATEST_X86}/rhcos-openstack.x86_64.qcow2.gz`,
 
@@ -125,14 +129,14 @@ const links = {
   INSTALL_VSPHERE_CUSTOMIZATIONS: `${OCP_DOCS_BASE}/installing_on_vmware_vsphere/installer-provisioned-infrastructure#installing-vsphere-installer-provisioned-customizations`,
   RHCOS_VSPHERE_OVA_X86: `${MIRROR_RHCOS_LATEST_X86}/rhcos-vmware.x86_64.ova`,
 
-  INSTALL_IBM_CLOUD_GETTING_STARTED: `${OCP_DOCS_BASE}/installing_on_ibm_cloud/preparing-to-install-on-ibm-cloud`,
+  INSTALL_IBM_CLOUD_GETTING_STARTED: `${RED_HAT_OPENSHIFT_BASE}/install-prepare_to_install_on_ibm_cloud_intro_prepare_to_install_on_ibm_cloud`,
   INSTALL_IBMZ_GETTING_STARTED: `${OCP_DOCS_BASE}/installing_on_ibm_z_and_ibm_linuxone/user-provisioned-infrastructure#installing-ibm-z-reqs`,
   INSTALL_IBMZ_RHCOS_LEARN_MORE_RHEL_KVM: `${OCP_DOCS_BASE}/installing_on_ibm_z_and_ibm_linuxone/user-provisioned-infrastructure#installation-user-infra-machines-iso-ibm-z_kvm_installing-ibm-z-kvm`,
   INSTALL_IBMZ_LEARN_MORE_ZVM: `${OCP_DOCS_BASE}/installing_on_ibm_z_and_ibm_linuxone/user-provisioned-infrastructure#installation-user-infra-machines-iso-ibm-z_installing-ibm-z`,
   INSTALL_IBMZ_UPI_GETTING_STARTED: `${OCP_DOCS_BASE}/installing_on_ibm_z_and_ibm_linuxone/user-provisioned-infrastructure#installing-ibm-z-reqs`,
-  INSTALL_IBMZ_AGENTS_GETTING_STARTED: `${OCP_DOCS_BASE}/installing_an_on-premise_cluster_with_the_agent-based_installer/prepare-pxe-assets-agent#installing-ocp-agent-ibm-z_prepare-pxe-assets-agent`,
-  INSTALL_IBMPOWERVS_GETTING_STARTED: `${OCP_DOCS_BASE}/installing_on_ibm_power_virtual_server/preparing-to-install-on-ibm-power-vs`,
-  INSTALL_IBMPOWERVS_PREREQUISITES: `${OCP_DOCS_BASE}/installing_on_ibm_power_virtual_server/preparing-to-install-on-ibm-power-vs`,
+  INSTALL_IBMZ_AGENTS_GETTING_STARTED: `${RED_HAT_OPENSHIFT_BASE}/install-installing_ocp_agent_ibm_z_prepare_pxe_boot_assets_for_agent_based_installation`,
+  INSTALL_IBMPOWERVS_GETTING_STARTED: `${RED_HAT_OPENSHIFT_BASE}/install-prepare_to_install_on_ibm_power_virtual_server_intro_preparing_to_install_on_ibm_power_vs`,
+  INSTALL_IBMPOWERVS_PREREQUISITES: `${RED_HAT_OPENSHIFT_BASE}/install-prepare_to_install_on_ibm_power_virtual_server_intro_preparing_to_install_on_ibm_power_vs`,
 
   RHCOS_IBMZ_INITRAMFS: `${MIRROR_RHCOS_LATEST_IBMZ}/rhcos-live-initramfs.s390x.img`,
   RHCOS_IBMZ_KERNEL: `${MIRROR_RHCOS_LATEST_IBMZ}/rhcos-live-kernel.s390x`,
@@ -177,7 +181,7 @@ const links = {
 
   OSD_CCS_GCP_WIF_GCLOUD_CLI: 'https://cloud.google.com/sdk/docs/install',
 
-  INSTALL_MIRROR_REGISTRY_LEARN_MORE: `${OCP_DOCS_BASE}/disconnected_environments/installing-mirroring-installation-images#installation-about-mirror-registry_installing-mirroring-installation-images`,
+  INSTALL_MIRROR_REGISTRY_LEARN_MORE: `${RED_HAT_OPENSHIFT_BASE}/disconnected_environments-installation_about_mirror_registry_disconnected`,
   INSTALL_OC_MIRROR_PLUGIN_LEARN_MORE: `${OCP_DOCS_BASE}/disconnected_environments/installing-mirroring-installation-images`,
 
   AWS_CONSOLE_ROSA_HOME: 'https://console.aws.amazon.com/rosa/home',
@@ -219,19 +223,19 @@ const links = {
     'https://catalog.redhat.com/software/container-stacks/detail/5fb288c70a12d20cbecc6056',
 
   KN_DOCS: `${OCP_DOCS_BASE}/cli_tools/kn-cli-tools`,
-  TKN_DOCS: `${OCP_DOCS_BASE}/cli_tools/pipelines-cli-tkn#installing-tkn`,
-  CLI_TOOLS_OCP_GETTING_STARTED: `${OCP_DOCS_BASE}/cli_tools/openshift-cli-oc#cli-about-cli_cli-developer-commands`,
-  OPM_DOCS: `${OCP_DOCS_BASE}/cli_tools/opm-cli#olm-about-opm_cli-opm-install`,
+  TKN_DOCS: `${OPENSHIFT_PIPELINES_BASE}/install-con_installing_tkn`,
+  CLI_TOOLS_OCP_GETTING_STARTED: `${RED_HAT_OPENSHIFT_BASE}/get_started-cli_about_cli`,
+  OPM_DOCS: `${RED_HAT_OPENSHIFT_BASE}/extend-olm_about_opm`,
   ODO_DOCS: 'https://odo.dev/docs/introduction',
   HELM_DOCS: `${OCP_DOCS_BASE}/building_applications/working-with-helm-charts#understanding-helm`,
   OSDK_REMOVAL_DOCS_4_19: `https://docs.redhat.com/en/documentation/openshift_container_platform/4.19/html/release_notes/ocp-4-19-release-notes#ocp-4-19-removed-osdk_release-notes`,
 
-  MTV_RESOURCES: `${MTV_DOCS_BASE}/installing_and_using_the_migration_toolkit_for_virtualization/about-mtv_mtv#mtv-resources-and-services_mtv`,
+  MTV_RESOURCES: `${MTV_DOCS_BASE}/discover-assembly_understanding_mtv_migration`,
 
   OCM_CLI_RELEASES_LATEST:
     'https://developers.redhat.com/content-gateway/rest/browse/pub/cgw/ocm/latest',
   LOG_FORWARDING_DOCS:
-    'https://docs.redhat.com/en/documentation/red_hat_openshift_service_on_aws/4/html/logging/rosa-forwarding-control-plane-logs',
+    'https://docs.redhat.com/en/documentation/red_hat_openshift_service_on_aws/current/observe-rosa_hcp_set_up_log_forwarding',
 };
 
 // Tool identifiers are public — e.g. for linking to specific tool in DownloadsPage.

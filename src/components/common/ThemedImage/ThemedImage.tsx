@@ -12,7 +12,12 @@ interface DarkModeStoreHookProps {
 }
 
 export const ThemedImage = ({ darkThemeSrc, lightThemeSrc, alt, ...rest }: ThemedImageProps) => {
-  const { hookResult, loading, error } = useRemoteHook<DarkModeStoreHookProps>({
+  const { hookResult, loading, error } = useRemoteHook<
+    DarkModeStoreHookProps,
+    'chrome',
+    './theme/useDarkModeStore',
+    'useDarkModeStore'
+  >({
     scope: 'chrome',
     module: './theme/useDarkModeStore',
     importName: 'useDarkModeStore',
