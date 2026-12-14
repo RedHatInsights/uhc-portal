@@ -244,7 +244,9 @@ describe('useFetchClusters', () => {
 
       const { result } = renderHook(() => useFetchClusters());
 
-      expect(result.current.isFetched).toBeTruthy();
+      await waitFor(() => {
+        expect(result.current.isFetched).toBeTruthy();
+      });
       expect(result.current.data?.items).toHaveLength(subscriptionMap.size);
 
       const managed1Cluster = result.current.data?.items.find(
