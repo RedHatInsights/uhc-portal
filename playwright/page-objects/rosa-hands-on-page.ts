@@ -260,7 +260,10 @@ export class RosaHandsOnPage extends BasePage {
   async expectRequestExperienceFailureAlert(status = 503): Promise<void> {
     await expect(this.requestExperienceFailureAlert()).toBeVisible();
     // Axios sets err.message from the status; getErrorMessage renders that in the alert body.
-    await this.isTextContainsInPage(`Request failed with status code ${status}`);
+    // Element-level visibility (not body.hasText) — PF request-error Alert has no role="alert".
+    await expect(
+      this.page.getByText(`Request failed with status code ${status}`, { exact: true }),
+    ).toBeVisible();
     await expect(this.requestExperienceButton()).toBeEnabled();
   }
 
@@ -286,7 +289,7 @@ export class RosaHandsOnPage extends BasePage {
 
   async expectWhatToExpectPopoverLinks(): Promise<void> {
     await this.whatToExpectHelpButton().click();
-    await this.isTextContainsInPage('ROSA community Slack channel');
+    await expect(this.page.getByText('ROSA community Slack channel')).toBeVisible();
     await expect(
       this.page.getByRole('link', { name: 'ROSA community Slack channel' }),
     ).toHaveAttribute('href', expected.slackChannel);
@@ -318,10 +321,10 @@ export class RosaHandsOnPage extends BasePage {
       }
       case 'unavailable': {
         if (unavailableReason === expected.unauthorizedReason) {
-          await this.isTextContainsInPage('business email account');
+          await expect(this.page.getByText(/business email account/i)).toBeVisible();
           await expect(this.alertContactSupportLink()).toHaveCount(0);
         } else {
-          await this.isTextContainsInPage('demo system is currently unavailable');
+          await expect(this.page.getByText(/demo system is currently unavailable/i)).toBeVisible();
           await this.expectCustomerSuccessMailto(this.alertContactSupportLink());
         }
         await expect(this.requestExperienceButton()).toBeDisabled();
@@ -342,14 +345,14 @@ export class RosaHandsOnPage extends BasePage {
         break;
       }
       case 'failed': {
-        await this.isTextContainsInPage('error on our end');
+        await expect(this.page.getByText(/error on our end/i)).toBeVisible();
         await this.expectCustomerSuccessMailto(this.alertContactSupportLink());
         await expect(this.requestExperienceButton()).toBeEnabled();
         await this.expectWhatToExpectPopoverLinks();
         break;
       }
       case 'started': {
-        await this.isTextContainsInPage('current experience demo will end');
+        await expect(this.page.getByText(/current experience demo will end/i)).toBeVisible();
         await expect(this.accessExperienceLink()).toBeVisible();
         if (experience.raw.experience_url) {
           await expect(this.accessExperienceLink()).toHaveAttribute(
