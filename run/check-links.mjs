@@ -67,6 +67,7 @@ const MAX_ATTEMPTS = 3;
 const RETRY_BACKOFF_MS = 1500;
 const RETRYABLE_STATUSES = new Set([403, 429, 503]);
 const INTER_REQUEST_DELAY_MS = 200;
+const MAX_REDIRECTS = 20;
 
 const CHECK_LINKS_WAF_HEADERS_ENV = 'CHECK_LINKS_WAF_HEADERS';
 const DOCS_REDHAT_ORIGIN = 'https://docs.redhat.com';
@@ -563,6 +564,33 @@ async function rateLimitedFetch(url, options = {}) {
 }
 
 /**
+ * Follows redirects one hop at a time so headersForUrl runs for each URL.
+ * WAF headers stay on https://docs.redhat.com and are omitted on any other hop.
+ * @param {string} url - The first redirect destination
+ * @returns {Promise<Response>} The response after redirects are exhausted
+ */
+async function fetchFinalRedirect(url) {
+  let current = url;
+
+  for (let hop = 0; hop <= MAX_REDIRECTS; hop += 1) {
+    // eslint-disable-next-line no-await-in-loop -- each hop depends on the previous Location
+    const response = await rateLimitedFetch(current, { redirect: 'manual' });
+    const location = response.headers.get('location');
+    const isRedirect = response.status >= 300 && response.status < 400 && location;
+
+    if (!isRedirect) {
+      return response;
+    }
+    if (hop === MAX_REDIRECTS) {
+      break;
+    }
+    current = new URL(location, response.url || current).toString();
+  }
+
+  throw new Error(`maximum redirect reached at: ${current}`);
+}
+
+/**
  * Tests redirect URLs to check their final status
  * @param {Object} statusByUrl - Status results by URL
  * @returns {Promise<Array>} Results of redirect tests
@@ -609,7 +637,7 @@ async function testRedirectUrls(statusByUrl) {
   await Promise.all(
     redirectItems.map(async (item) => {
       try {
-        const { status: finalStatus } = await rateLimitedFetch(item.redirectUrl);
+        const { status: finalStatus } = await fetchFinalRedirect(item.redirectUrl);
         Object.assign(item, { finalStatus });
       } catch (e) {
         Object.assign(item, { error: e.toString() });
