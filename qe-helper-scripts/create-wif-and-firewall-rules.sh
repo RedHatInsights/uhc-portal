@@ -15,8 +15,10 @@
 # This script does not grant host-project IAM (Network/Security Admin) for WIF SAs;
 # that must be done by a host-project admin when Shared VPC create fails validation.
 #
-# Cleanup (--cleanup) deletes firewall rule sets and clears FIREWALL_RULES_NAME keys.
-# WIF configs are never deleted (they are scarce and meant to be reused).
+# Cleanup (--cleanup) deletes firewall rule sets and clears FIREWALL_RULES_NAME keys
+# that match the deleted names. --names-from-prefix deletes PREFIX-* even when the
+# file still has older names. WIF configs are never deleted (they are scarce and
+# meant to be reused).
 
 set -euo pipefail
 
@@ -34,6 +36,9 @@ WIF_PRIVATE="${WIF_PRIVATE:-}"
 WIF_SHARED="${WIF_SHARED:-}"
 
 FW_PREFIX="${FW_PREFIX:-test-firewall}"
+# Cleanup normally prefers FIREWALL_RULES_NAME from playwright.env.json.
+# --names-from-prefix keeps PREFIX-public|psc|shared instead.
+NAMES_FROM_PREFIX="${NAMES_FROM_PREFIX:-false}"
 
 # Existing Shared VPC host resources (not created by this script).
 SHARED_HOST_PROJECT_ID="${SHARED_HOST_PROJECT_ID:-ocm-ui-dev-shared-vpc}"
@@ -196,6 +201,7 @@ seed_wif_names_from_env() {
 
 # Create: always PREFIX-public|psc|shared.
 # Cleanup: prefer FIREWALL_RULES_NAME from playwright.env.json, else PREFIX-*.
+# --names-from-prefix keeps PREFIX-* on cleanup as well.
 seed_firewall_names() {
   local prefer_env=${1:-false}
   local env_public env_private env_shared
@@ -296,7 +302,7 @@ derive_resource_names() {
     fi
   fi
 
-  if [[ "${MODE}" == "cleanup" ]]; then
+  if [[ "${MODE}" == "cleanup" && "${NAMES_FROM_PREFIX}" != "true" ]]; then
     seed_firewall_names true
   else
     seed_firewall_names false
@@ -572,8 +578,9 @@ clear_firewall_names_from_env() {
     return 0
   fi
 
-  # Only clear keys for profiles whose delete ran (CREATE_*=true). Preserve names
-  # for --skip-public / --skip-private / --skip-shared so skipped rule sets stay configured.
+  # Clear a key only when its value is the name just targeted, and only for
+  # profiles whose delete ran (CREATE_*=true). A secret name that differs from
+  # this run's PREFIX-* stays in the file. --skip-* leaves those keys unchanged.
   cp "${PLAYWRIGHT_ENV_FILE}" "${PLAYWRIGHT_ENV_FILE}.backup.$(date +%Y%m%d_%H%M%S)"
   print_status "Clearing FIREWALL_RULES_NAME keys for deleted firewall profiles in ${PLAYWRIGHT_ENV_FILE}"
   if ! replace_file_from_stdout "${PLAYWRIGHT_ENV_FILE}" \
@@ -581,13 +588,18 @@ clear_firewall_names_from_env() {
       --arg clear_public "${CREATE_PUBLIC}" \
       --arg clear_private "${CREATE_PRIVATE}" \
       --arg clear_shared "${CREATE_SHARED}" \
+      --arg fw_public "${FW_NAME_PUBLIC}" \
+      --arg fw_private "${FW_NAME_PRIVATE}" \
+      --arg fw_shared "${FW_NAME_SHARED}" \
       '
       if .QE_INFRA_GCP then
-        (if $clear_public == "true" then del(.QE_INFRA_GCP.FIREWALL_RULES_NAME) else . end)
-        | (if $clear_private == "true" and (.QE_INFRA_GCP.PSC_INFRA // null) != null then
+        (if $clear_public == "true" and .QE_INFRA_GCP.FIREWALL_RULES_NAME == $fw_public then
+           del(.QE_INFRA_GCP.FIREWALL_RULES_NAME)
+         else . end)
+        | (if $clear_private == "true" and (.QE_INFRA_GCP.PSC_INFRA.FIREWALL_RULES_NAME // "") == $fw_private then
              del(.QE_INFRA_GCP.PSC_INFRA.FIREWALL_RULES_NAME)
            else . end)
-        | (if $clear_shared == "true" and (.QE_INFRA_GCP.SHARED_VPC_INFRA // null) != null then
+        | (if $clear_shared == "true" and (.QE_INFRA_GCP.SHARED_VPC_INFRA.FIREWALL_RULES_NAME // "") == $fw_shared then
              del(.QE_INFRA_GCP.SHARED_VPC_INFRA.FIREWALL_RULES_NAME)
            else . end)
       else .
@@ -632,7 +644,8 @@ Ensure WIF configs exist and create BYO firewall rule sets for OSD GCP E2E:
 WIF names: --wif-* wins. Otherwise reuse a non-empty QE_GCP_WIF_CONFIG* value.
 A missing key or empty value uses a stable playwright-<project>[-private|-shared] name
 and creates that WIF when it does not already exist. Cleanup does not delete WIFs.
-Create names firewalls as PREFIX-public|psc|shared. Cleanup prefers env FIREWALL_RULES_NAME.
+Create names firewalls as PREFIX-public|psc|shared. Cleanup prefers env FIREWALL_RULES_NAME
+unless --names-from-prefix is set.
 
 Configuration (CLI or env):
   --project PROJECT_ID            Service / WIF GCP project (default: gcloud config project)
@@ -646,6 +659,8 @@ Configuration (CLI or env):
   --fw-prefix PREFIX              Firewall name prefix (default: test-firewall)
                                   Creates: PREFIX-public, PREFIX-psc, PREFIX-shared
                                   Cleanup prefers env FIREWALL_RULES_NAME when set
+  --names-from-prefix             On --cleanup, delete PREFIX-public|psc|shared
+                                  and do not replace those names from playwright.env.json
   --shared-host-project ID        Shared VPC host project (default: ocm-ui-dev-shared-vpc or env)
   --shared-vpc-name NAME          Shared VPC name (default: ocmui-osd-shared-vpc or env)
   --mode manual|auto              Firewall create mode (default: manual)
@@ -771,6 +786,10 @@ while [[ $# -gt 0 ]]; do
     --fw-prefix)
       FW_PREFIX="$2"
       shift 2
+      ;;
+    --names-from-prefix)
+      NAMES_FROM_PREFIX="true"
+      shift
       ;;
     --shared-host-project)
       SHARED_HOST_PROJECT_ID="$2"
