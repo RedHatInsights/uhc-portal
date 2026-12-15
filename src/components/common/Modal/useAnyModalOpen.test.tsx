@@ -4,9 +4,9 @@ import { act, renderHook } from '@testing-library/react';
 
 import { withState } from '~/testUtils';
 
-import { ModalProvider, useModal } from '../ModalContext';
-import { ARCHIVE_CLUSTER, DELETE_CLUSTER } from '../modalTypes';
-import { useAnyModalOpen } from '../useAnyModalOpen';
+import { ModalProvider, useModal } from './ModalContext';
+import { ARCHIVE_CLUSTER, DELETE_CLUSTER } from './modalTypes';
+import { useAnyModalOpen } from './useAnyModalOpen';
 
 const createWrapper = (reduxState?: object) => {
   const { Wrapper } = withState(reduxState);

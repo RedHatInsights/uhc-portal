@@ -2,8 +2,8 @@ import React from 'react';
 
 import { act, renderHook } from '@testing-library/react';
 
-import { ModalProvider, useModal, useModalData } from '../ModalContext';
-import { ARCHIVE_CLUSTER, DELETE_CLUSTER } from '../modalTypes';
+import { ModalProvider, useModal, useModalData } from './ModalContext';
+import { ARCHIVE_CLUSTER, DELETE_CLUSTER } from './modalTypes';
 
 const wrapper = ({ children }: { children: React.ReactNode }) => (
   <ModalProvider>{children}</ModalProvider>
