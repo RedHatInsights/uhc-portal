@@ -1,5 +1,7 @@
 import { expect, Locator, Page, Response } from '@playwright/test';
 
+import { DEFAULT_NAVIGATION_TIMEOUT, ROSA_HANDS_ON_ROUTE } from '../support/playwright-constants';
+
 import { BasePage } from './base-page';
 
 const DEMO_EXPERIENCE_ROUTE = '**/demoExperience/rosa-hands-on**';
@@ -73,7 +75,7 @@ export class RosaHandsOnPage extends BasePage {
   }
 
   async isRosaHandsOnPage(): Promise<void> {
-    await this.assertUrlIncludes('/overview/rosa/hands-on');
+    await this.assertUrlIncludes(ROSA_HANDS_ON_ROUTE);
     await expect(
       this.page.getByRole('heading', { name: /Hands-on Experience/i }).first(),
     ).toBeVisible();
@@ -186,7 +188,7 @@ export class RosaHandsOnPage extends BasePage {
         res.request().method() === 'GET' &&
         res.url().includes('/demoExperience/rosa-hands-on') &&
         res.ok(),
-      { timeout: 60_000 },
+      { timeout: DEFAULT_NAVIGATION_TIMEOUT },
     );
   }
 
@@ -249,7 +251,7 @@ export class RosaHandsOnPage extends BasePage {
         res.request().method() === 'POST' &&
         res.url().includes('/demoExperience/rosa-hands-on') &&
         res.status() === status,
-      { timeout: 60_000 },
+      { timeout: DEFAULT_NAVIGATION_TIMEOUT },
     );
   }
 
