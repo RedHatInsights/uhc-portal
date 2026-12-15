@@ -12,6 +12,7 @@
  * - Color-coded output for easy identification of issues
  * - Multiple output modes (default, verbose, redirects-only, summary, slack draft)
  */
+import http from 'node:http';
 import { stdin as input, stdout as output } from 'node:process';
 import readline from 'node:readline/promises';
 import fetch from 'node-fetch';
@@ -71,6 +72,23 @@ const MAX_REDIRECTS = 20;
 
 const CHECK_LINKS_WAF_HEADERS_ENV = 'CHECK_LINKS_WAF_HEADERS';
 const DOCS_REDHAT_ORIGIN = 'https://docs.redhat.com';
+const INVALID_WAF_HEADER_WARNING = `${CHECK_LINKS_WAF_HEADERS_ENV} contains an invalid HTTP header name or value; continuing without WAF headers`;
+
+/**
+ * Returns true when name and value are safe to pass to node-fetch.
+ * @param {string} name
+ * @param {string} value
+ * @returns {boolean}
+ */
+function isValidHttpHeader(name, value) {
+  try {
+    http.validateHeaderName(name);
+    http.validateHeaderValue(name, value);
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 /**
  * Loads optional WAF-allowlist headers from CHECK_LINKS_WAF_HEADERS.
@@ -99,6 +117,13 @@ function loadCheckLinksWafHeaders() {
         .filter(([, value]) => value != null)
         .map(([key, value]) => [key, String(value)]),
     );
+
+    const hasInvalidHeader = Object.entries(headers).some(
+      ([name, value]) => !isValidHttpHeader(name, value),
+    );
+    if (hasInvalidHeader) {
+      return { headers: {}, warning: INVALID_WAF_HEADER_WARNING };
+    }
 
     return { headers, warning: null };
   } catch {
