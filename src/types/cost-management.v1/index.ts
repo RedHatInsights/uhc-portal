@@ -2153,6 +2153,27 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/settings/currency/enabled/{code}/': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Enable a currency for the tenant
+     * @description Enable a current tender ISO 4217 currency. When CURRENCY_URL is not configured, enablement requires static exchange rate coverage from the currency to the system default and account display currency across the retained reporting window through the next month.
+     */
+    post: operations['postSettingsCurrencyEnabled'];
+    /** Disable a currency for the tenant */
+    delete: operations['deleteSettingsCurrencyEnabled'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/settings/cost-groups/': {
     parameters: {
       query?: never;
@@ -9699,6 +9720,88 @@ export interface operations {
           'application/json': components['schemas']['Error'];
           'text/csv': components['schemas']['Error'];
         };
+      };
+    };
+  };
+  postSettingsCurrencyEnabled: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description ISO 4217 currency code to enable */
+        code: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Currency enabled (or already enabled) */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Invalid code, or static exchange rates required before enable when dynamic market rates are unavailable */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Error'];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Unexpected Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Error'];
+        };
+      };
+    };
+  };
+  deleteSettingsCurrencyEnabled: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        code: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Currency disabled */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Cannot disable (in use or last enabled currency) */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Error'];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
     };
   };
