@@ -260,9 +260,7 @@ export class RosaHandsOnPage extends BasePage {
   async expectRequestExperienceFailureAlert(status = 503): Promise<void> {
     await expect(this.requestExperienceFailureAlert()).toBeVisible();
     // Axios sets err.message from the status; getErrorMessage renders that in the alert body.
-    await expect(
-      this.page.getByText(`Request failed with status code ${status}`, { exact: true }),
-    ).toBeVisible();
+    await this.isTextContainsInPage(`Request failed with status code ${status}`);
     await expect(this.requestExperienceButton()).toBeEnabled();
   }
 
@@ -288,12 +286,12 @@ export class RosaHandsOnPage extends BasePage {
 
   async expectWhatToExpectPopoverLinks(): Promise<void> {
     await this.whatToExpectHelpButton().click();
-    await expect(this.page.getByText('ROSA community Slack channel')).toBeVisible();
+    await this.isTextContainsInPage('ROSA community Slack channel');
     await expect(
       this.page.getByRole('link', { name: 'ROSA community Slack channel' }),
     ).toHaveAttribute('href', expected.slackChannel);
     await this.expectCustomerSuccessMailto(this.customerSuccessTeamLink());
-    await this.page.keyboard.press('Escape');
+    await this.pressKey('Escape');
   }
 
   /**
@@ -320,10 +318,10 @@ export class RosaHandsOnPage extends BasePage {
       }
       case 'unavailable': {
         if (unavailableReason === expected.unauthorizedReason) {
-          await expect(this.page.getByText(/business email account/i)).toBeVisible();
+          await this.isTextContainsInPage('business email account');
           await expect(this.alertContactSupportLink()).toHaveCount(0);
         } else {
-          await expect(this.page.getByText(/demo system is currently unavailable/i)).toBeVisible();
+          await this.isTextContainsInPage('demo system is currently unavailable');
           await this.expectCustomerSuccessMailto(this.alertContactSupportLink());
         }
         await expect(this.requestExperienceButton()).toBeDisabled();
@@ -344,14 +342,14 @@ export class RosaHandsOnPage extends BasePage {
         break;
       }
       case 'failed': {
-        await expect(this.page.getByText(/error on our end/i)).toBeVisible();
+        await this.isTextContainsInPage('error on our end');
         await this.expectCustomerSuccessMailto(this.alertContactSupportLink());
         await expect(this.requestExperienceButton()).toBeEnabled();
         await this.expectWhatToExpectPopoverLinks();
         break;
       }
       case 'started': {
-        await expect(this.page.getByText(/current experience demo will end/i)).toBeVisible();
+        await this.isTextContainsInPage('current experience demo will end');
         await expect(this.accessExperienceLink()).toBeVisible();
         if (experience.raw.experience_url) {
           await expect(this.accessExperienceLink()).toHaveAttribute(

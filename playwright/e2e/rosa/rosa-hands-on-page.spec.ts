@@ -24,8 +24,8 @@ const payloads = handsOnFixture.demoExperience;
  * Does not click "Request experience" except the intentional POST-failure case — otherwise
  * side-effect free.
  */
-// Plain describe: each mocked test reloads its own payload (independent).
-test.describe(
+// Serial: worker-scoped page fixture; each mocked test still reloads its own payload.
+test.describe.serial(
   'ROSA Hands-on Experience page — mocked mailto and chrome (ROSAENG-75830)',
   { tag: ['@ci', '@rosa'] },
   () => {
@@ -42,6 +42,7 @@ test.describe(
     test('renders page chrome, header Slack, Learn more, and recommended content links', async ({
       rosaHandsOnPage,
     }) => {
+      await rosaHandsOnPage.reloadWithMockedExperience(payloads.availableUnused);
       await expect(rosaHandsOnPage.pageHeading()).toBeVisible();
       await rosaHandsOnPage.expectStaticChromeLinks();
     });
@@ -112,7 +113,7 @@ test.describe(
   },
 );
 
-test.describe(
+test.describe.serial(
   'ROSA Hands-on Experience page — live demo status (ROSAENG-75830)',
   { tag: ['@smoke', '@rosa'] },
   () => {
