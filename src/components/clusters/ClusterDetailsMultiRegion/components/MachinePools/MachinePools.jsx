@@ -118,7 +118,7 @@ const MachinePools = ({ cluster }) => {
     hasClusterAutoscaler,
     isStale: isClusterAutoscalerStale,
     isRefetching: isClusterAutoscalerRefetching,
-  } = useFetchClusterAutoscaler(clusterID, region);
+  } = useFetchClusterAutoscaler(clusterID, region, isHypershift);
 
   const {
     mutate: deleteMachinePoolMutation,
