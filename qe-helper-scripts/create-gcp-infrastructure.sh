@@ -9,6 +9,8 @@
 # Optional --with-firewall orchestrates create-wif-and-firewall-rules.sh after VPC/KMS
 # (keeps WIF/FW logic in a separate script). Infra --cleanup also deletes FW rules when
 # FIREWALL_RULES_NAME keys are present in playwright.env.json or --with-firewall is set.
+# --with-firewall cleanup deletes PREFIX-public|psc|shared. Cleanup without
+# --with-firewall still uses FIREWALL_RULES_NAME from playwright.env.json.
 
 set -euo pipefail
 
@@ -1285,6 +1287,11 @@ run_wif_firewall_helper() {
   args=(--project "${PROJECT_ID}" --fw-prefix "${FW_PREFIX}")
   if [[ "${action}" == "cleanup" ]]; then
     args+=(--cleanup)
+    # This run's firewalls are named from --fw-prefix. Do not substitute
+    # FIREWALL_RULES_NAME left in playwright.env.json by the secret.
+    if [[ "${WITH_FIREWALL}" == "true" ]]; then
+      args+=(--names-from-prefix)
+    fi
   else
     args+=(--vpc-name "${NON_PSC_VPC_NAME}" --machine-cidr "${MACHINE_CIDR}" --mode "${FIREWALL_MODE}")
   fi
@@ -1425,6 +1432,8 @@ BYO firewall (optional; runs create-wif-and-firewall-rules.sh):
   --wif-private NAME            Private WIF (CLI wins; else QE_GCP_WIF_CONFIG_PRIVATE; else create)
   --wif-shared NAME             Shared VPC WIF (CLI wins; else QE_GCP_WIF_CONFIG_SHARED_VPC; else create)
   --fw-prefix PREFIX            Firewall name prefix (default: test-firewall)
+                                --with-firewall cleanup deletes PREFIX-public,
+                                PREFIX-psc, and PREFIX-shared
   --firewall-mode manual|auto   Firewall create mode (default: manual)
   --update-wif                  Update existing WIF configs before creating FW
   --skip-fw-public              Skip public firewall create/cleanup
