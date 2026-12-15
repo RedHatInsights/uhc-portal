@@ -150,7 +150,7 @@ export type RosaHandsOnPageContentProps = {
   error: unknown;
   requestError: unknown;
   loading: boolean;
-  demoExperience: AugmentedDemoExperience;
+  demoExperience?: AugmentedDemoExperience;
   onRequestCluster: () => void;
 };
 
@@ -170,9 +170,11 @@ const RosaHandsOnPageContent = ({
       <RosaHandsOnPageHeader />
       <PageSection hasBodyWrapper={false}>
         <Flex direction={{ default: 'column' }} rowGap={{ default: 'rowGapMd' }}>
-          <FlexItem>
-            <StatusAlert demoExperience={demoExperience} />
-          </FlexItem>
+          {demoExperience ? (
+            <FlexItem>
+              <StatusAlert demoExperience={demoExperience} />
+            </FlexItem>
+          ) : null}
           {requestError ? (
             <FlexItem>
               <Alert title="Failed to request an experience" variant="danger" isInline>
@@ -184,18 +186,19 @@ const RosaHandsOnPageContent = ({
       </PageSection>
       <>
         <PageSection hasBodyWrapper={false}>
-          {loading ? (
+          {loading && (
             <Card>
               <CardBody style={{ height: '200px' }}>
                 <Skeleton height="100%" screenreaderText="Loading Rosa handson demo experience" />
               </CardBody>
             </Card>
-          ) : (
+          )}
+          {!loading && demoExperience ? (
             <RosaHandsOnGetStartedCard
               onRequestCluster={onRequestCluster}
               demoExperience={demoExperience}
             />
-          )}
+          ) : null}
         </PageSection>
         <PageSection hasBodyWrapper={false} style={{ paddingTop: 'unset' }}>
           <Content>
