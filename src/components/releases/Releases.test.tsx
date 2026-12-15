@@ -42,7 +42,7 @@ describe('<Releases />', () => {
     render(<Releases />);
 
     expect(await screen.findByText('Releases')).toBeInTheDocument();
-    expect(screen.getByText('OpenShift 5.0')).toBeInTheDocument();
+    expect(await screen.findByText('OpenShift 5.0')).toBeInTheDocument();
     // 5.0 has concrete EUS dates in the mock; 5.1 does not
     expect(screen.getByText('eus-5.0')).toBeInTheDocument();
     expect(screen.getByText('No 5.1 EUS channel')).toBeInTheDocument();
@@ -117,11 +117,11 @@ describe('<Releases />', () => {
       isRestrictedEnv.mockReturnValue(true);
 
       render(<Releases />);
+
       await waitFor(() => {
         expect(apiRequestMock.get).toHaveBeenCalled();
+        expect(screen.queryAllByText(/^stable/).length > 0).toBeTruthy();
       });
-
-      expect(screen.queryAllByText(/^stable/).length > 0).toBeTruthy();
       expect(screen.queryAllByText(/^fast/)).toHaveLength(0);
       expect(screen.queryAllByText(/^eus/).length > 0).toBeTruthy();
     });

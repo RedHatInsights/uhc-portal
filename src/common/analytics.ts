@@ -402,6 +402,16 @@ const trackEvents: { [key: string]: TrackEvent } = {
     link_name: 'ocm_ingress_exclude_namespace_selectors_set',
     ocm_resource_type: ocmResourceType.OSD,
   },
+  HcpConsoleHostnameUpdated: {
+    event: eventNames.VALUE_SELECTED,
+    link_name: 'hcp-console-hostname-updated',
+    ocm_resource_type: ocmResourceType.MOA,
+  },
+  HcpDownloadsHostnameUpdated: {
+    event: eventNames.VALUE_SELECTED,
+    link_name: 'hcp-downloads-hostname-updated',
+    ocm_resource_type: ocmResourceType.MOA,
+  },
   AutonodeEnableModalOpened: {
     event: eventNames.BUTTON_CLICKED,
     link_name: 'autonode-enable-modal-opened',
