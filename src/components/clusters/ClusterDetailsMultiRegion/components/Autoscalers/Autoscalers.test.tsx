@@ -55,6 +55,28 @@ describe('<Autoscalers />', () => {
     expect(screen.getByText('Delay after node deletion failure')).toBeInTheDocument();
   });
 
+  it('shows N/A when a value is missing or a list is empty', () => {
+    mockUseFetchHcpClusterAutoscaler.mockReturnValue({
+      autoscaler: {
+        max_pod_grace_period: 0,
+        pod_priority_threshold: -10,
+        balancing_ignored_labels: [],
+        resource_limits: { max_nodes_total: 0 },
+      },
+      isLoading: false,
+      isError: false,
+      error: null,
+    });
+
+    renderAutoscalers();
+
+    expect(screen.getByText('Labels ignored for node balancing')).toBeInTheDocument();
+    expect(screen.getByText('Expanders')).toBeInTheDocument();
+    expect(screen.getAllByText('N/A')).toHaveLength(6);
+    expect(screen.getByText('-10')).toBeInTheDocument();
+    expect(screen.getAllByText('0')).toHaveLength(2);
+  });
+
   it('omits the scale-down rows when scale down is disabled', () => {
     mockUseFetchHcpClusterAutoscaler.mockReturnValue({
       autoscaler: {

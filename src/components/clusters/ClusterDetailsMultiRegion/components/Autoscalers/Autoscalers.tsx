@@ -32,10 +32,10 @@ type AutoscalerField = {
 };
 
 const formatValue = (value: string | number | undefined) =>
-  value === undefined ? '' : String(value);
+  value === undefined ? 'N/A' : String(value);
 
 const formatList = (values: string[] | undefined) =>
-  values && values.length > 0 ? values.join(', ') : '';
+  values && values.length > 0 ? values.join(', ') : 'N/A';
 
 const getHcpClusterAutoscalerFields = (autoscaler: ClusterAutoscaler) => {
   const isScaleDownEnabled = autoscaler.scale_down?.enabled === true;
