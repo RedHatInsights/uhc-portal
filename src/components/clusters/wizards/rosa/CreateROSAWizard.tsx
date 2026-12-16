@@ -252,14 +252,6 @@ const CreateROSAWizardInternal = ({
   const ariaTitle = 'Create ROSA cluster wizard';
   const onClose = () => navigate('/create/cloud');
 
-  const trackStepChange = (event: TrackEvent, stepIdForTrack: string | number = '') =>
-    track(event, {
-      resourceType: ocmResourceType.MOA,
-      customProperties: {
-        step_name: getStepName(stepIdForTrack),
-      },
-    });
-
   const onStepChange = (
     _event: React.MouseEvent<HTMLButtonElement>,
     nextStep: WizardStepType,
@@ -283,7 +275,7 @@ const CreateROSAWizardInternal = ({
         trackEvent = trackEvents.WizardLinkNav;
     }
 
-    trackStepChange(trackEvent, nextStep.id);
+    trackWizardNavigation(track, trackEvent, nextStep.id);
 
     closeDrawer({ skipOnClose: true });
   };
