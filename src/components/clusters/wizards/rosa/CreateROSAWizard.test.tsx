@@ -230,6 +230,25 @@ describe('CreateROSAWizardInternal', () => {
     ).toBeInTheDocument();
   });
 
+  it('shows Unavailable when organization loaded without an ID', () => {
+    // Act
+    renderInternal({
+      organization: {
+        fulfilled: true,
+        pending: false,
+        error: false,
+        details: {},
+        quotaList: undefined,
+        timestamp: 0,
+      },
+    });
+
+    // Assert
+    expect(
+      screen.getByText('Error while loading required form data (Organization & Quota)'),
+    ).toBeInTheDocument();
+  });
+
   it('redirects to cluster details when create succeeds', () => {
     // Act
     renderInternal({

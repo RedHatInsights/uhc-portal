@@ -328,6 +328,24 @@ const CreateROSAWizardInternal = ({
     );
   }
 
+  // Organization schema allows id to be undefined even when the request succeeded.
+  const organizationID = organization.details?.id;
+  if (!organizationID) {
+    return (
+      <PageSection hasBodyWrapper={false}>
+        <Unavailable
+          message="Error while loading required form data (Organization & Quota)"
+          response={{
+            pending: false,
+            fulfilled: false,
+            error: true,
+            errorMessage: 'Organization ID is unavailable.',
+          }}
+        />
+      </PageSection>
+    );
+  }
+
   // Create cluster request has completed
   if (createClusterResponse.fulfilled) {
     return <Navigate replace to={`/details/s/${createClusterResponse.cluster.subscription?.id}`} />;
@@ -376,7 +394,7 @@ const CreateROSAWizardInternal = ({
             <WizardStep id={accountAndRolesStepId} name={stepNameById[accountAndRolesStepId]}>
               <ErrorBoundary>
                 <AccountsRolesScreen
-                  organizationID={organization.details?.id}
+                  organizationID={organizationID}
                   isHypershiftEnabled={isHypershiftEnabled}
                   isHypershiftSelected={isHypershiftSelected}
                   openDrawer={openDrawer}
