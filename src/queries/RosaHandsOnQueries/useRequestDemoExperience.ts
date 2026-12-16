@@ -15,7 +15,8 @@ export const useRequestDemoExperience = () => {
     },
     onSuccess: async (demoExperience) => {
       // Cancel first so a late GET cannot overwrite the POST seed (and stop polling).
-      await queryClient.cancelQueries({ queryKey: DEMO_EXPERIENCE_QUERY_KEY });
+      // revert: false — do not restore pre-fetch cache after abort; we replace it next.
+      await queryClient.cancelQueries({ queryKey: DEMO_EXPERIENCE_QUERY_KEY }, { revert: false });
       queryClient.setQueryData(DEMO_EXPERIENCE_QUERY_KEY, demoExperience);
     },
   });
