@@ -1,4 +1,3 @@
-/* global module */
 const config = {
   roots: ['<rootDir>/src'],
   verbose: true,
@@ -14,15 +13,13 @@ const config = {
     '^.+\\.(js|jsx|mjs)$': 'babel-jest',
   },
   transformIgnorePatterns: [
-    '<rootDir>/node_modules/(?!(@patternfly|react-monaco-editor|monaco-.*|lodash-es|screenfull|uuid|@openshift/dynamic-plugin-sdk|cidr-tools|ip-bigint|ip-cidr)/)',
+    '<rootDir>/node_modules/(?!(@patternfly|react-monaco-editor|monaco-.*|lodash-es|screenfull|uuid|@openshift/dynamic-plugin-sdk|cidr-tools|ip-bigint)/)',
   ],
   testPathIgnorePatterns: [
     '^.+\\.(fixtures?)\\.[jt]sx?$',
     '.*(TestUtils|Utils|Helper)(?!.*\\.(test|spec))\\.[jt]sx?$',
   ],
   moduleNameMapper: {
-    /* ip-cidr (ESM) imports ip-address via default import; babel-jest needs a default export */
-    '^ip-address$': '<rootDir>/__mocks__/ipAddressJest.js',
     /* Map Assisted UI lib to a mock that defines the same API but won't import the actual code */
     '@openshift-assisted/ui-lib/ocm': '<rootDir>/__mocks__/assistedUiMock.ts',
     /* Map Assisted UI lib translations to a mock file too */
