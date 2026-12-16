@@ -51,6 +51,8 @@ export const fetchPermissions = async (params: SelfAccessReview) => {
  * @param subscriptionID subscription ID to pass into api call
  * @param mainQueryKey used for invalidation of the query (refetch)
  * @param subscriptionStatus status of the subscription for query enablement
+ * @param clusterID cluster ID for cluster-scoped permission checks
+ * @param isViewClusterAutoscalerEnabled The Autoscalers tab exists only for a ROSA HCP cluster with the HCP autoscaler feature enabled.
  * @returns actions and permissions data
  */
 export const useFetchActionsPermissions = (
@@ -58,6 +60,7 @@ export const useFetchActionsPermissions = (
   mainQueryKey: string,
   subscriptionStatus?: string,
   clusterID?: string,
+  isViewClusterAutoscalerEnabled = false,
 ) => {
   const { isLoading, data, isError, error, isFetching } = useQueries({
     queries: [
@@ -115,7 +118,9 @@ export const useFetchActionsPermissions = (
           });
           return canViewClusterAutoscaler;
         },
-        enabled: subscriptionStatus !== SubscriptionCommonFieldsStatus.Deprovisioned,
+        enabled:
+          isViewClusterAutoscalerEnabled &&
+          subscriptionStatus !== SubscriptionCommonFieldsStatus.Deprovisioned,
       },
       {
         queryKey: [

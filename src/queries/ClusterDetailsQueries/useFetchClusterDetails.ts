@@ -1,3 +1,6 @@
+import { normalizedProducts } from '~/common/subscriptionTypes';
+import { HCP_AUTOSCALER } from '~/queries/featureGates/featureConstants';
+import { useFeatureGate } from '~/queries/featureGates/useFetchFeatureGate';
 import { AugmentedClusterResponse } from '~/types/types';
 
 import { normalizeCluster, normalizeMetrics } from '../../common/normalize';
@@ -38,6 +41,9 @@ export const useFetchClusterDetails = (subscriptionID: string) => {
     isFetching: isSubscriptionFetching,
   } = useFetchSubscription(subscriptionID, queryConstants.FETCH_CLUSTER_DETAILS_QUERY_KEY);
 
+  const isHcpAutoscalerEnabled = useFeatureGate(HCP_AUTOSCALER);
+  const isHypershift = subscription?.subscription.plan?.id === normalizedProducts.ROSA_HyperShift;
+
   const {
     isActionQueriesLoading,
     isError: isActionsError,
@@ -57,6 +63,7 @@ export const useFetchClusterDetails = (subscriptionID: string) => {
     queryConstants.FETCH_CLUSTER_DETAILS_QUERY_KEY,
     subscription?.subscription.status,
     subscription?.subscription.cluster_id as string,
+    isHypershift && isHcpAutoscalerEnabled,
   );
 
   const {
