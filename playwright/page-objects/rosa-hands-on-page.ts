@@ -78,7 +78,7 @@ export class RosaHandsOnPage extends BasePage {
     await this.assertUrlIncludes(ROSA_HANDS_ON_ROUTE);
     await expect(
       this.page.getByRole('heading', { name: /Hands-on Experience/i }).first(),
-    ).toBeVisible();
+    ).toBeVisible({ timeout: DEFAULT_NAVIGATION_TIMEOUT });
   }
 
   pageHeading(): Locator {
