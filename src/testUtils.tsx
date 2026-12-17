@@ -13,9 +13,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, render, renderHook, RenderOptions } from '@testing-library/react';
 import userEvent, { UserEvent } from '@testing-library/user-event';
 
-import { ModalProvider } from '~/components/common/Modal/ModalContext';
-
 import * as wizardHooks from '~/components/clusters/wizards/hooks';
+import { ModalProvider } from '~/components/common/Modal/ModalContext';
 import * as featureGates from '~/queries/featureGates/useFetchFeatureGate';
 
 import promiseRejectionMiddleware from './redux/promiseRejectionMiddleware';

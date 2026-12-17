@@ -4,6 +4,8 @@ import PropTypes from 'prop-types';
 
 import AddHtpasswdUserModal from '~/components/clusters/ClusterDetailsMultiRegion/components/IdentityProvidersPage/components/HtpasswdDetails/AddUserModal';
 import EditHtpasswdUserModal from '~/components/clusters/ClusterDetailsMultiRegion/components/IdentityProvidersPage/components/HtpasswdDetails/EditUserModal';
+import { useModal } from '~/components/common/Modal/ModalContext';
+import modals from '~/components/common/Modal/modals';
 
 import ConnectedModal from '../../common/Modal/ConnectedModal';
 import { ConnectedEditMachinePoolModal as ConnectedEditMachinePoolModalMR } from '../ClusterDetailsMultiRegion/components/MachinePools/components/EditMachinePoolModal/EditMachinePoolModal';
@@ -24,10 +26,12 @@ import UnarchiveClusterDialogMR from './UnarchiveClusterDialog';
 import UpgradeTrialClusterDialogMR from './UpgradeTrialClusterDialog';
 
 function CommonClusterModals({ onClose, onClusterDeleted, clearMachinePools }) {
+  const { isModalOpen } = useModal();
+
   return (
     <>
-      <ConnectedModal ModalComponent={EditDisplayNameDialogMR} onClose={onClose} />
-      <ConnectedModal ModalComponent={EditConsoleURLDialogMR} onClose={onClose} />
+      {isModalOpen(modals.EDIT_DISPLAY_NAME) ? <EditDisplayNameDialogMR onClose={onClose} /> : null}
+      {isModalOpen(modals.EDIT_CONSOLE_URL) ? <EditConsoleURLDialogMR onClose={onClose} /> : null}
       <ConnectedModal
         ModalComponent={EditSubscriptionSettingsDialogMR}
         onClose={onClose}

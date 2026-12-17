@@ -16,7 +16,6 @@ const mapDispatchToProps = {
   getCloudProviders: cloudProviderActions.getCloudProviders,
   getMachineTypes: machineTypesActions.getMachineTypes,
   getOrganizationAndQuota: userActions.getOrganizationAndQuota,
-  openModal: modalActions.openModal,
   closeModal: modalActions.closeModal,
   clearGlobalError,
 };

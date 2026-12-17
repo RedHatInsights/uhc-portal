@@ -37,6 +37,7 @@ import Breadcrumbs from '~/components/common/Breadcrumbs';
 import ButtonWithTooltip from '~/components/common/ButtonWithTooltip';
 import { modalActions } from '~/components/common/Modal/ModalActions';
 import modals from '~/components/common/Modal/modals';
+import { useOpenModal } from '~/components/common/Modal/useOpenModal';
 import RefreshButton from '~/components/common/RefreshButton/RefreshButton';
 import useAnalytics from '~/hooks/useAnalytics';
 import { usePreviousProps } from '~/hooks/usePreviousProps';
@@ -157,6 +158,7 @@ function ClusterDetailsTop(props) {
   let topCard = null;
   // Temporary solution needs update inside the component. (class based into functional) - OCMUI-2357
   const { openModal } = modalActions;
+  const openModalBridge = useOpenModal();
   const isUninstalling = cluster.state === clusterStates.uninstalling;
 
   if (isHibernating(cluster)) {
@@ -213,7 +215,7 @@ function ClusterDetailsTop(props) {
     : {};
 
   const addConsoleURLModal = () => {
-    dispatch(modalActions.openModal(modals.EDIT_CONSOLE_URL, cluster));
+    openModalBridge(modals.EDIT_CONSOLE_URL, cluster);
   };
 
   let launchConsole;

@@ -35,10 +35,10 @@ import {
 import { useAWSVPCFromCluster } from '~/components/clusters/common/useAWSVPCFromCluster';
 import { IMDSType } from '~/components/clusters/wizards/common';
 import EditButton from '~/components/common/EditButton';
-import { useModal } from '~/components/common/Modal/ModalContext';
-import { EDIT_SPOT_INTERRUPTION } from '~/components/common/Modal/modalTypes';
 import { closeModal, openModal } from '~/components/common/Modal/ModalActions';
+import { useModal } from '~/components/common/Modal/ModalContext';
 import modals from '~/components/common/Modal/modals';
+import { EDIT_SPOT_INTERRUPTION } from '~/components/common/Modal/modalTypes';
 import useAnalytics from '~/hooks/useAnalytics';
 import useCanClusterAutoscale from '~/hooks/useCanClusterAutoscale';
 import { useFetchMachineOrNodePools } from '~/queries/ClusterDetailsQueries/MachinePoolTab/useFetchMachineOrNodePools';

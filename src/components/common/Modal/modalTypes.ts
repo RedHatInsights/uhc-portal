@@ -1,4 +1,8 @@
-import type { AugmentedCluster } from '~/types/types';
+import type {
+  AugmentedCluster,
+  ClusterFromSubscription,
+  ClusterWithPermissions,
+} from '~/types/types';
 
 export const ADD_NOTIFICATION_CONTACT = 'add-notification-contact';
 export const ARCHIVE_CLUSTER = 'archive-cluster';
@@ -35,6 +39,16 @@ export const BULK_DELETE_HTPASSWD_USER = 'BULK_DELETE_HTPASSWD_USER';
 export const DELETE_HTPASSWD_USER = 'DELETE_HTPASSWD_USER';
 export const UPLOAD_HTPASSWD_FILE = 'UPLOAD_HTPASSWD_FILE';
 
+export type EditDisplayNameModalData = ClusterFromSubscription & {
+  shouldDisplayClusterName?: boolean;
+};
+
+export type EditConsoleURLModalData = ClusterWithPermissions & {
+  shouldDisplayClusterName?: boolean;
+  /** Some list/detail payloads flatten console URL onto the cluster object. */
+  console_url?: string;
+};
+
 export type ModalDataMap = {
   [ADD_NOTIFICATION_CONTACT]: unknown;
   [ARCHIVE_CLUSTER]: unknown;
@@ -46,8 +60,8 @@ export type ModalDataMap = {
   [EDIT_CLUSTER_AUTOSCALING_V2]: unknown;
   [EDIT_CLUSTER_INGRESS]: unknown;
   [EDIT_CLUSTER_WIDE_PROXY]: unknown;
-  [EDIT_CONSOLE_URL]: unknown;
-  [EDIT_DISPLAY_NAME]: unknown;
+  [EDIT_CONSOLE_URL]: EditConsoleURLModalData;
+  [EDIT_DISPLAY_NAME]: EditDisplayNameModalData;
   [EDIT_MACHINE_POOL]: unknown;
   [EDIT_LOG_FORWARDING]: unknown;
   [EDIT_SPOT_INTERRUPTION]: undefined;
