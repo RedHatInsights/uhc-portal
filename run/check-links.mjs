@@ -524,12 +524,13 @@ function categorizeResults(results) {
 }
 
 /**
- * Fetches a URL with HEAD method, falling back to GET if HEAD returns
- * 404 or 405 (some servers like Google Cloud return 404 for HEAD but
- * serve correct responses for GET).
+ * Fetches a URL with HEAD, falling back to GET when HEAD cannot be trusted.
+ * A 4xx/5xx HEAD is retried with GET when GET returns a different status
+ * (IBM Cloud returns 400 for HEAD and 200 or 308 for GET; some hosts return
+ * 404/405 for HEAD only). `options.method === 'GET'` skips HEAD.
  * @param {string} url - The URL to fetch
- * @param {Object} options - Fetch options (e.g., redirect: 'manual')
- * @returns {Promise<Response>} The fetch response
+ * @param {Object} options - Fetch options (e.g., redirect: 'manual', method)
+ * @returns {Promise<{ response: Response, method: 'HEAD' | 'GET' }>}
  */
 async function fetchWithFallback(url, options = {}) {
   const merged = {
@@ -537,21 +538,32 @@ async function fetchWithFallback(url, options = {}) {
     headers: headersForUrl(url, options.headers),
   };
 
+  if (options.method === 'GET') {
+    const response = await fetch(url, { ...merged, method: 'GET' });
+    return { response, method: 'GET' };
+  }
+
   try {
     const headResponse = await fetch(url, { ...merged, method: 'HEAD' });
-    if (headResponse.status === 404 || headResponse.status === 405) {
+    if (headResponse.status < 400) {
+      return { response: headResponse, method: 'HEAD' };
+    }
+
+    try {
       const getResponse = await fetch(url, { ...merged, method: 'GET' });
       if (getResponse.status !== headResponse.status) {
-        return getResponse;
+        return { response: getResponse, method: 'GET' };
       }
-      return headResponse;
-    }
-    return headResponse;
-  } catch (e) {
-    try {
-      return await fetch(url, { ...merged, method: 'GET' });
     } catch {
-      throw e;
+      // GET failed after HEAD returned an error status; report the HEAD status.
+    }
+    return { response: headResponse, method: 'HEAD' };
+  } catch (headError) {
+    try {
+      const response = await fetch(url, { ...merged, method: 'GET' });
+      return { response, method: 'GET' };
+    } catch {
+      throw headError;
     }
   }
 }
@@ -561,26 +573,26 @@ async function fetchWithFallback(url, options = {}) {
  * control, and retry with exponential backoff for transient errors.
  * @param {string} url - The URL to fetch
  * @param {Object} options - Fetch options
- * @returns {Promise<Response>} The fetch response
+ * @returns {Promise<{ response: Response, method: 'HEAD' | 'GET' }>}
  */
 async function rateLimitedFetch(url, options = {}) {
   const hostSem = getHostSemaphore(url);
   await globalSemaphore.acquire();
   await hostSem.acquire();
   try {
-    let lastResponse;
+    let lastResult;
     for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
       if (attempt > 0) {
         // eslint-disable-next-line no-await-in-loop -- intentional backoff between retries
         await sleep(RETRY_BACKOFF_MS * attempt);
       }
       // eslint-disable-next-line no-await-in-loop -- each attempt depends on the previous result
-      lastResponse = await fetchWithFallback(url, options);
-      if (!RETRYABLE_STATUSES.has(lastResponse.status) || attempt === MAX_ATTEMPTS - 1) {
-        return lastResponse;
+      lastResult = await fetchWithFallback(url, options);
+      if (!RETRYABLE_STATUSES.has(lastResult.response.status) || attempt === MAX_ATTEMPTS - 1) {
+        return lastResult;
       }
     }
-    return lastResponse;
+    return lastResult;
   } finally {
     await sleep(INTER_REQUEST_DELAY_MS);
     hostSem.release();
@@ -591,15 +603,18 @@ async function rateLimitedFetch(url, options = {}) {
 /**
  * Follows redirects one hop at a time so headersForUrl runs for each URL.
  * WAF headers stay on https://docs.redhat.com and are omitted on any other hop.
+ * After a GET fallback, later hops stay on GET. A 303 response also switches to GET.
  * @param {string} url - The first redirect destination
  * @returns {Promise<Response>} The response after redirects are exhausted
  */
 async function fetchFinalRedirect(url) {
   let current = url;
+  let method = 'HEAD';
 
   for (let hop = 0; hop <= MAX_REDIRECTS; hop += 1) {
     // eslint-disable-next-line no-await-in-loop -- each hop depends on the previous Location
-    const response = await rateLimitedFetch(current, { redirect: 'manual' });
+    const result = await rateLimitedFetch(current, { redirect: 'manual', method });
+    const { response } = result;
     const location = response.headers.get('location');
     const isRedirect = response.status >= 300 && response.status < 400 && location;
 
@@ -609,6 +624,9 @@ async function fetchFinalRedirect(url) {
     if (hop === MAX_REDIRECTS) {
       break;
     }
+    // 303 switches to GET. Any other redirect keeps the method that produced it,
+    // so a HEAD 405 → GET 302 chain does not send HEAD again on the next hop.
+    method = response.status === 303 ? 'GET' : result.method;
     current = new URL(location, response.url || current).toString();
   }
 
@@ -1481,7 +1499,7 @@ async function main() {
         statusByUrl[url] = 'not checked';
       } else {
         try {
-          const response = await rateLimitedFetch(url, { redirect: 'manual' });
+          const { response } = await rateLimitedFetch(url, { redirect: 'manual' });
           if (response.status === 200) {
             statusByUrl[url] = 200;
           } else {
