@@ -567,6 +567,7 @@ export interface components {
     }[];
     /** @description Response data type for GET /clusters endpoint */
     clusterListResponse: {
+      /** @description Returns a list of clusters, total number of hitting rules and a count of impacting rules by total risk */
       data?: components['schemas']['clusterList'];
       meta?: {
         /** Format: int32 */
@@ -687,6 +688,7 @@ export interface components {
     }[];
     /** @description Response data type for GET /rule endpoint */
     recommendationListResponse: {
+      /** @description List of recommendations and number of impacting clusters */
       recommendations?: components['schemas']['recommendationList'];
       /** @description Request response status */
       status?: string;
@@ -743,6 +745,18 @@ export interface components {
       more_info?: string;
       /** @description Reason for the issue, giving the user more accurate description of the cause. */
       reason?: string;
+      /** @description Outcome of the server-side template rendering, present only when the render query parameter is used. Fields that failed to render keep their unresolved templates and are listed in errors. */
+      rendering?: {
+        /** @description Error messages of the fields that failed to render, keyed by field name */
+        errors?: {
+          [key: string]: string;
+        };
+        /**
+         * @description Status of the template rendering
+         * @enum {string}
+         */
+        status?: ReportDataRenderingStatus;
+      };
       /** @description Resolution steps of the issue, possibly linking to a resolution article in the knowledge base. */
       resolution?: string;
       /** @description ID of a rule. */
@@ -1138,6 +1152,8 @@ export interface operations {
       query?: {
         /** @description If true, disabled rules will be sent too. */
         get_disabled?: boolean;
+        /** @description If true, DoT.js templates in recommendation fields are rendered by the template renderer service. Fields that fail to render keep their unresolved templates and the failure is reported in the recommendation's rendering status. */
+        render?: boolean;
       };
       header?: never;
       path: {
@@ -1171,6 +1187,17 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+      /** @description Template renderer service is unreachable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            status?: string;
+          };
+        };
       };
     };
   };
@@ -1651,7 +1678,10 @@ export interface operations {
   };
   getDVONamespaceCluster: {
     parameters: {
-      query?: never;
+      query?: {
+        /** @description If true, DoT.js templates in recommendation fields are rendered by the template renderer service. Fields that fail to render keep their unresolved templates and the failure is reported in the recommendation's rendering status. */
+        render?: boolean;
+      };
       header?: never;
       path: {
         clusterId: components['schemas']['clusterId'];
@@ -1715,6 +1745,18 @@ export interface operations {
               }[];
               /** @description Reason for the issue, giving the user more accurate description of the cause. */
               reason?: string;
+              /** @description Outcome of the server-side template rendering, present only when the render query parameter is used. Fields that failed to render keep their unresolved templates and are listed in errors. */
+              rendering?: {
+                /** @description Error messages of the fields that failed to render, keyed by field name */
+                errors?: {
+                  [key: string]: string;
+                };
+                /**
+                 * @description Status of the template rendering
+                 * @enum {string}
+                 */
+                status?: PathsNamespacesDvoNamespaceIdClusterClusterIdGetResponses200ContentApplicationJsonRecommendationsRenderingStatus;
+              };
               /** @description Resolution steps of the issue, possibly linking to a resolution article in the knowledge base. */
               resolution?: string;
               /**
@@ -1741,6 +1783,17 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+      /** @description Template renderer service is unreachable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            status?: string;
+          };
+        };
       };
     };
   };
@@ -2190,6 +2243,10 @@ export enum PathsContentGetResponses200ContentApplicationJsonContentError_keysTo
   Value3 = 3,
   Value4 = 4,
 }
+export enum PathsNamespacesDvoNamespaceIdClusterClusterIdGetResponses200ContentApplicationJsonRecommendationsRenderingStatus {
+  ok = 'ok',
+  failed = 'failed',
+}
 export enum PathsNamespacesDvoNamespaceIdClusterClusterIdGetResponses200ContentApplicationJsonRecommendationsTotal_risk {
   Value0 = 0,
   Value1 = 1,
@@ -2283,6 +2340,10 @@ export enum RecommendationListTotal_risk {
   Value2 = 2,
   Value3 = 3,
   Value4 = 4,
+}
+export enum ReportDataRenderingStatus {
+  ok = 'ok',
+  failed = 'failed',
 }
 export enum ReportDataTotal_risk {
   Value0 = 0,
