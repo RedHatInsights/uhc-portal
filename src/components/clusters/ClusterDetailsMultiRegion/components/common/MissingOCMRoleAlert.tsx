@@ -44,12 +44,14 @@ export const MissingOCMRoleAlertContent = ({
 
 type OCMRoleVerificationFailedAlertProps = {
   onRefresh: () => void;
+  docsHref: string;
   failureDetail?: string;
   isRefreshPending?: boolean;
 };
 
 export const OCMRoleVerificationFailedAlert = ({
   onRefresh,
+  docsHref,
   failureDetail,
   isRefreshPending,
 }: OCMRoleVerificationFailedAlertProps) => (
@@ -57,10 +59,7 @@ export const OCMRoleVerificationFailedAlert = ({
     <Stack hasGutter className="pf-v6-u-font-size-sm">
       <Content component={ContentVariants.p}>
         The OCM Role configuration for the AWS account this cluster is deployed to could not be
-        verified.{' '}
-        <ExternalLink href={docLinks.ROSA_ABOUT_OCM_ROLE}>
-          Learn more about the OCM role.
-        </ExternalLink>
+        verified. <ExternalLink href={docsHref}>Learn more about the OCM role.</ExternalLink>
       </Content>
       {failureDetail ? <Content component={ContentVariants.p}>{failureDetail}</Content> : null}
       <Content component={ContentVariants.p}>
@@ -75,6 +74,7 @@ export const OCMRoleVerificationFailedAlert = ({
 
 type MissingOCMRoleAlertProps = {
   awsAccountId: string;
+  isHypershift?: boolean;
 };
 
 type OcmRoleInquiryError = {
@@ -83,35 +83,33 @@ type OcmRoleInquiryError = {
 } | null;
 
 type RetainedOcmRoleAlert = {
-  awsAccountId: string;
   kind: 'missing' | 'failed';
   failureDetail?: string;
 };
 
-const settledOcmRoleAlert = (
-  awsAccountId: string,
-  error: OcmRoleInquiryError,
-): RetainedOcmRoleAlert | null => {
+const settledOcmRoleAlert = (error: OcmRoleInquiryError): RetainedOcmRoleAlert | null => {
   if (error?.errorCode === 404) {
-    return { awsAccountId, kind: 'missing' };
+    return { kind: 'missing' };
   }
 
   if (error) {
-    return { awsAccountId, kind: 'failed', failureDetail: error.errorMessage?.trim() || undefined };
+    return { kind: 'failed', failureDetail: error.errorMessage?.trim() || undefined };
   }
 
   return null;
 };
 
-export const MissingOCMRoleAlert = ({ awsAccountId }: MissingOCMRoleAlertProps) => {
+export const MissingOCMRoleAlert = ({
+  awsAccountId,
+  isHypershift = false,
+}: MissingOCMRoleAlertProps) => {
   const { error, isPending, isFetching } = useFetchGetOCMRole(awsAccountId);
   // Query 5.49 clears the error while a refetch with no cached data is pending.
+  // The parent sets key={awsAccountId}, so a different account remounts this ref.
   const retainedAlert = React.useRef<RetainedOcmRoleAlert | null>(null);
 
   if (!isPending) {
-    retainedAlert.current = settledOcmRoleAlert(awsAccountId, error);
-  } else if (retainedAlert.current?.awsAccountId !== awsAccountId) {
-    retainedAlert.current = null;
+    retainedAlert.current = settledOcmRoleAlert(error);
   }
 
   const visibleAlert = retainedAlert.current;
@@ -133,6 +131,9 @@ export const MissingOCMRoleAlert = ({ awsAccountId }: MissingOCMRoleAlertProps) 
     return (
       <OCMRoleVerificationFailedAlert
         onRefresh={handleRefresh}
+        docsHref={
+          isHypershift ? docLinks.ROSA_HCP_ABOUT_OCM_ROLE : docLinks.ROSA_CLASSIC_ABOUT_OCM_ROLE
+        }
         isRefreshPending={isRefreshDisabled}
         failureDetail={visibleAlert.failureDetail}
       />
