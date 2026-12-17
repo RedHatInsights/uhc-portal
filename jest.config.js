@@ -13,7 +13,7 @@ const config = {
     '^.+\\.(js|jsx|mjs)$': 'babel-jest',
   },
   transformIgnorePatterns: [
-    '<rootDir>/node_modules/(?!(@patternfly|react-monaco-editor|monaco-.*|lodash-es|screenfull|uuid|@openshift/dynamic-plugin-sdk|cidr-tools|ip-bigint)/)',
+    '<rootDir>/node_modules/(?!(@patternfly|react-monaco-editor|monaco-.*|lodash-es|screenfull|uuid|@openshift/dynamic-plugin-sdk|cidr-tools|ip-bigint|cidr-regex)/)',
   ],
   testPathIgnorePatterns: [
     '^.+\\.(fixtures?)\\.[jt]sx?$',
