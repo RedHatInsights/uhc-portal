@@ -17,9 +17,10 @@ import {
   Title,
 } from '@patternfly/react-core';
 
-import ErrorBox from '~/components/common/ErrorBox';
+import Unavailable from '~/components/common/Unavailable';
 import { useFetchHcpClusterAutoscaler } from '~/queries/ClusterDetailsQueries/useFetchHcpClusterAutoscaler';
 import { ClusterAutoscaler } from '~/types/clusters_mgmt.v1';
+import { ErrorState } from '~/types/types';
 
 type AutoscalersProps = {
   clusterId: string;
@@ -121,20 +122,21 @@ export const Autoscalers = ({ clusterId, region }: AutoscalersProps) => {
     );
   }
 
-  if (isError) {
-    return (
-      <ErrorBox
-        message="Error retrieving cluster autoscaler"
-        response={error ?? { errorMessage: 'Error retrieving cluster autoscaler' }}
-      />
-    );
-  }
+  if (isError || !autoscaler) {
+    const response: ErrorState = {
+      pending: false,
+      fulfilled: false,
+      error: true,
+      errorMessage: 'Error retrieving cluster autoscaler',
+      ...error,
+    };
 
-  if (!autoscaler) {
     return (
-      <EmptyState>
-        <EmptyStateBody>No cluster autoscaler is configured for this cluster.</EmptyStateBody>
-      </EmptyState>
+      <Unavailable
+        message="Error retrieving cluster autoscaler"
+        response={response}
+        statusPageUrl="https://status.redhat.com/"
+      />
     );
   }
 

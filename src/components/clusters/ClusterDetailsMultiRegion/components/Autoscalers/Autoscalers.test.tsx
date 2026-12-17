@@ -99,23 +99,7 @@ describe('<Autoscalers />', () => {
     expect(screen.queryByText('Delay after node deletion failure')).not.toBeInTheDocument();
   });
 
-  it('shows an empty state when no cluster autoscaler is configured', () => {
-    mockUseFetchHcpClusterAutoscaler.mockReturnValue({
-      autoscaler: undefined,
-      isLoading: false,
-      isError: false,
-      error: null,
-    });
-
-    renderAutoscalers();
-
-    expect(
-      screen.getByText('No cluster autoscaler is configured for this cluster.'),
-    ).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: 'Cluster autoscaler' })).not.toBeInTheDocument();
-  });
-
-  it('shows an alert when the cluster autoscaler request fails', () => {
+  it('shows an unavailable state when the cluster autoscaler request fails', () => {
     mockUseFetchHcpClusterAutoscaler.mockReturnValue({
       autoscaler: undefined,
       isLoading: false,
@@ -125,7 +109,13 @@ describe('<Autoscalers />', () => {
 
     renderAutoscalers();
 
+    expect(screen.getByText('This page is temporarily unavailable')).toBeInTheDocument();
     expect(screen.getByText('Error retrieving cluster autoscaler')).toBeInTheDocument();
+    expect(screen.getByText('The autoscaler could not be loaded')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Status Page' })).toHaveAttribute(
+      'href',
+      'https://status.redhat.com/',
+    );
   });
 
   it('shows a loading spinner when the cluster autoscaler request is in progress', () => {
