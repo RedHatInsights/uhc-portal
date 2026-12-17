@@ -30,8 +30,7 @@ import {
   stepNameById,
 } from '~/components/clusters/wizards/rosa/rosaWizardConstants';
 import config from '~/config';
-import withAnalytics, { WithAnalyticsProps } from '~/hoc/withAnalytics';
-import useAnalytics, { Track } from '~/hooks/useAnalytics';
+import useAnalytics from '~/hooks/useAnalytics';
 import usePreventBrowserNav from '~/hooks/usePreventBrowserNav';
 import {
   HCP_LOG_FORWARDING,
@@ -103,11 +102,9 @@ type CreateROSAWizardProps = CreateROSAWizardConnectedProps & {
   onActiveStepIdChange: (id: string | number) => void;
 };
 
-type CreateROSAWizardFormikProps = WithAnalyticsProps &
-  CreateROSAWizardConnectedProps & {
-    track: Track;
-    onSubmit: (formikValues: FormikValues) => void;
-  };
+type CreateROSAWizardFormikProps = CreateROSAWizardConnectedProps & {
+  onSubmit: (formikValues: FormikValues) => void;
+};
 
 const breadcrumbs = buildBreadcrumbs(
   BREADCRUMB_PATHS.CLUSTER_LIST,
@@ -123,17 +120,17 @@ const title = (
 const getStepName = (wizardStepId: string | number = ''): string | undefined =>
   stepNameById[Number(wizardStepId)];
 
-const trackWizardNavigation = (
-  track: Track,
-  event: TrackEvent,
-  currentStepId: string | number = '',
-) => {
-  track(event, {
-    resourceType: ocmResourceType.MOA,
-    customProperties: {
-      step_name: getStepName(currentStepId),
-    },
-  });
+const useTrackWizardNavigation = () => {
+  const track = useAnalytics();
+
+  return (event: TrackEvent, currentStepId: string | number = '') => {
+    track(event, {
+      resourceType: ocmResourceType.MOA,
+      customProperties: {
+        step_name: getStepName(currentStepId),
+      },
+    });
+  };
 };
 
 const CreateROSAWizardInternal = ({
@@ -164,6 +161,7 @@ const CreateROSAWizardInternal = ({
   const navigate = useNavigate();
   const { openDrawer, closeDrawer } = useAccountsAndRolesDrawer(isHypershiftSelected);
   const track = useAnalytics();
+  const trackWizardNavigation = useTrackWizardNavigation();
   const { resetForm, values } = useFormState();
 
   const accountAndRolesStepId = getAccountAndRolesStepId(isHypershiftEnabled);
@@ -275,7 +273,7 @@ const CreateROSAWizardInternal = ({
         trackEvent = trackEvents.WizardLinkNav;
     }
 
-    trackWizardNavigation(track, trackEvent, nextStep.id);
+    trackWizardNavigation(trackEvent, nextStep.id);
 
     closeDrawer({ skipOnClose: true });
   };
@@ -568,7 +566,8 @@ function CreateROSAWizard({ onActiveStepIdChange, ...connectedProps }: CreateROS
 }
 
 const CreateROSAWizardFormik = (props: CreateROSAWizardFormikProps) => {
-  const { onSubmit, track } = props;
+  const { onSubmit } = props;
+  const trackWizardNavigation = useTrackWizardNavigation();
   const activeStepIdRef = React.useRef<string | number>();
   const onActiveStepIdChange = React.useCallback((id: string | number) => {
     activeStepIdRef.current = id;
@@ -580,7 +579,7 @@ const CreateROSAWizardFormik = (props: CreateROSAWizardFormikProps) => {
       validate={(values) => rosaWizardFormValidator(values, activeStepIdRef.current)}
       validateOnChange
       onSubmit={(formikValues) => {
-        trackWizardNavigation(track, trackEvents.WizardSubmit);
+        trackWizardNavigation(trackEvents.WizardSubmit);
         onSubmit(formikValues);
       }}
     >
@@ -590,4 +589,4 @@ const CreateROSAWizardFormik = (props: CreateROSAWizardFormikProps) => {
 };
 
 export { CreateROSAWizardInternal };
-export default withAnalytics(CreateROSAWizardFormik);
+export default CreateROSAWizardFormik;
