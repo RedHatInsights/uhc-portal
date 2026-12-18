@@ -15,8 +15,10 @@ set -e  # Exit on any error
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 
-# Configuration file location (always in repo root)
-PLAYWRIGHT_ENV_FILE="$REPO_ROOT/playwright.env.json"
+# Configuration file location (repo root by default; override for CI work copies)
+PLAYWRIGHT_ENV_FILE="${PLAYWRIGHT_ENV_FILE:-$REPO_ROOT/playwright.env.json}"
+# When false (--skip-env-update), create/cleanup leave playwright.env.json untouched.
+UPDATE_PLAYWRIGHT_ENV="${UPDATE_PLAYWRIGHT_ENV:-true}"
 
 # Configuration Variables (can be overridden via command line)
 VPC_NAME="${VPC_NAME:-playwright-ocmui}"
@@ -86,13 +88,33 @@ print_found() {
 # Copy src over dest then remove src. Prefer over mv: file bind mounts
 # (podman -v file:file) cannot be replaced with mv ("Device or resource busy").
 # On write failure keep src so the updated JSON is not lost and can be retried.
+# Restrict dest before writing and again after so umask 022 cannot leave
+# credential JSON world-readable during or after the replace.
 replace_file_in_place() {
     local src=$1
     local dest=$2
+    touch "${dest}" 2>/dev/null || true
+    chmod 600 "${dest}" || true
     if ! cat "${src}" > "${dest}"; then
         return 1
     fi
+    chmod 600 "${dest}" || true
     rm -f "${src}"
+}
+
+# Run a command that writes JSON to stdout into a mode-0600 temp, then replace dest.
+# Avoids `cmd > dest.tmp` inheriting umask 022 → 0644 while credentials sit on disk.
+write_json_secure() {
+    local dest=$1
+    shift
+    local tmp
+    tmp="$(mktemp "${dest}.XXXXXX")"
+    chmod 600 "${tmp}" || true
+    if ! "$@" > "${tmp}"; then
+        rm -f "${tmp}"
+        return 1
+    fi
+    replace_file_in_place "${tmp}" "${dest}"
 }
 
 # SQS/EventBridge/S3 names must be lowercase alphanumeric + hyphen.
@@ -1415,6 +1437,12 @@ output_summary() {
         },'
     fi
 
+    if [[ "${UPDATE_PLAYWRIGHT_ENV}" != "true" ]]; then
+        print_warning "Skipping playwright.env.json update (UPDATE_PLAYWRIGHT_ENV=false)"
+        print_status "VPC infrastructure created successfully!"
+        return 0
+    fi
+
     # Create the new VPC infrastructure JSON structure
     NEW_VPC_DATA='{
         "VPC-ID": "'$VPC_ID'",
@@ -1455,7 +1483,9 @@ output_summary() {
             s3_bucket="$S3_BUCKET_NAME"
             s3_prefix="$S3_BUCKET_PREFIX"
         fi
-        jq --arg region "$REGION" --argjson vpc_data "$NEW_VPC_DATA" --arg queue_url "${QUEUE_URL:-}" \
+        if ! write_json_secure "$PLAYWRIGHT_ENV_FILE" \
+            jq --arg region "$REGION" --argjson vpc_data "$NEW_VPC_DATA" \
+            --arg queue_url "${QUEUE_URL:-}" \
             --arg s3_bucket "$s3_bucket" --arg s3_prefix "$s3_prefix" \
             --arg cw_role_arn "${CLOUDWATCH_ROLE_ARN:-}" \
             --arg autonode_role_arn "${AUTONODE_ROLE_ARN:-}" \
@@ -1468,8 +1498,7 @@ output_summary() {
              | if $cw_role_arn != "" then .QE_LOG_FORWARDING_CLOUDWATCH_ROLE_ARN = $cw_role_arn else . end
              | if $autonode_role_arn != "" then .QE_AUTONODE_ROLE_ARN = $autonode_role_arn else . end
              | if $autonode_role_arn_secondary != "" then .QE_AUTONODE_ROLE_ARN_SECONDARY = $autonode_role_arn_secondary else . end' \
-            "$PLAYWRIGHT_ENV_FILE" > "${PLAYWRIGHT_ENV_FILE}.tmp"
-        if ! replace_file_in_place "${PLAYWRIGHT_ENV_FILE}.tmp" "$PLAYWRIGHT_ENV_FILE"; then
+            "$PLAYWRIGHT_ENV_FILE"; then
             print_error "Failed to update $PLAYWRIGHT_ENV_FILE"
             exit 1
         fi
@@ -1508,6 +1537,7 @@ output_summary() {
   }$extra_fields
 }
 EOF
+        chmod 600 "$PLAYWRIGHT_ENV_FILE" || true
         print_status "Created new $PLAYWRIGHT_ENV_FILE"
     fi
     
@@ -1899,6 +1929,11 @@ cleanup_vpc() {
 
 # Function to update playwright.env.json after cleanup
 cleanup_playwright_config() {
+    if [[ "${UPDATE_PLAYWRIGHT_ENV}" != "true" ]]; then
+        print_warning "Skipping playwright.env.json cleanup (UPDATE_PLAYWRIGHT_ENV=false)"
+        return 0
+    fi
+
     print_status "Cleaning up playwright.env.json configuration..."
     
     if [[ -f "$PLAYWRIGHT_ENV_FILE" ]]; then
@@ -1923,12 +1958,13 @@ cleanup_playwright_config() {
                 print_status "Removing AutoNode role ARNs from $PLAYWRIGHT_ENV_FILE"
                 jq_filter="$jq_filter | del(.QE_AUTONODE_ROLE_ARN) | del(.QE_AUTONODE_ROLE_ARN_SECONDARY)"
             fi
-            jq --arg region "$REGION" "$jq_filter" \
-                "$PLAYWRIGHT_ENV_FILE" > "${PLAYWRIGHT_ENV_FILE}.tmp"
-            if ! replace_file_in_place "${PLAYWRIGHT_ENV_FILE}.tmp" "$PLAYWRIGHT_ENV_FILE"; then
+            if ! write_json_secure "$PLAYWRIGHT_ENV_FILE" \
+                jq --arg region "$REGION" "$jq_filter" \
+                "$PLAYWRIGHT_ENV_FILE"; then
                 print_error "Failed to update $PLAYWRIGHT_ENV_FILE"
                 exit 1
             fi
+
             # If QE_INFRA_REGIONS is now empty, you might want to keep the structure or remove it entirely
             # This keeps the empty object for now
             print_status "Configuration cleaned up in $PLAYWRIGHT_ENV_FILE"
@@ -2059,6 +2095,7 @@ show_usage() {
     echo "  --skip-s3-bucket          Skip creating/validating/cleaning up the S3 bucket (env: SKIP_S3_BUCKET)"
     echo "  --skip-capacity-reservation"
     echo "                            Skip the targeted EC2 capacity reservation (env: SKIP_CAPACITY_RESERVATION)"
+    echo "  --skip-env-update         Do not update playwright.env.json on create/cleanup (env: UPDATE_PLAYWRIGHT_ENV)"
     echo "  --validate-only           Only validate existing resources, don't create new ones"
     echo "  --cleanup                 Delete all created AWS resources (DESTRUCTIVE)"
     echo "  --help                    Show this help message"
@@ -2172,6 +2209,10 @@ while [[ $# -gt 0 ]]; do
             ;;
         --skip-capacity-reservation)
             SKIP_CAPACITY_RESERVATION="true"
+            shift
+            ;;
+        --skip-env-update)
+            UPDATE_PLAYWRIGHT_ENV="false"
             shift
             ;;
         --validate-only)
