@@ -21,8 +21,6 @@ const OSD_CURRENT_BASE = 'https://docs.redhat.com/en/documentation/openshift_ded
 // OpenShift Container Platform pages on the docs CMS. Links with no matching page stay on OCP_DOCS_BASE.
 const RED_HAT_OPENSHIFT_BASE = 'https://docs.redhat.com/en/documentation/red_hat_openshift/latest';
 const RH_BASE = 'https://www.redhat.com/en';
-const OCM_DOCS_BASE =
-  'https://docs.redhat.com/en/documentation/openshift_cluster_manager/1-latest/html/managing_clusters';
 const COSTMGMT_DOCS_BASE =
   'https://docs.redhat.com/en/documentation/cost_management_service/1-latest/html';
 
@@ -204,7 +202,8 @@ const docLinks = {
   RH_ROSA_LIGHTBOARD: `${RH_BASE}/about/videos/rosa-lightboard`,
 
   // OCM
-  OCM_DOCS_PULL_SECRETS: `${OCM_DOCS_BASE}/assembly-managing-clusters_assembly-cluster-subscriptions#managing-pull-secrets-intro_assembly-managing-clusters`,
+  OCM_DOCS_PULL_SECRETS:
+    'https://docs.redhat.com/en/documentation/openshift_cluster_manager/1-latest/secure-con_managing_pull_secrets_intro',
   OCM_DOCS_SUBSCRIPTIONS:
     'https://docs.redhat.com/en/documentation/openshift_cluster_manager/1-latest/administer-subscribing_ocp_cluster',
   OCM_DOCS_OSD_SUBSCRIPTIONS:
@@ -225,9 +224,9 @@ const docLinks = {
 
   // Misc
   LEARN_MORE_SSO:
-    'https://docs.redhat.com/en/documentation/openshift_cluster_manager/1-latest/html-single/managing_clusters/index#con-ocm-with-rhsso_downloading-and-updating-pull-secrets',
+    'https://docs.redhat.com/en/documentation/openshift_cluster_manager/1-latest/secure-ocm_cli_authentication_with_sso',
   TRANSFER_CLUSTER_OWNERSHIP:
-    'https://docs.redhat.com/en/documentation/openshift_cluster_manager/1-latest/html-single/managing_clusters/index#transferring-cluster-ownership_downloading-and-updating-pull-secrets',
+    'https://docs.redhat.com/en/documentation/openshift_cluster_manager/1-latest/administer-transferring_cluster_ownership',
 
   RH_DEV_TOOLS: 'https://developers.redhat.com/topics/developer-tools',
   RH_DEVELOPER_SANDBOX: 'https://sandbox.redhat.com',
