@@ -562,6 +562,8 @@ async function fetchWithFallback(url, options = {}) {
       if (getResponse.status !== headResponse.status) {
         return { response: getResponse, method: 'GET' };
       }
+    } catch {
+      // GET failed or timed out. Keep the HEAD status instead of failing the URL.
     } finally {
       clearTimeout(timer);
     }
