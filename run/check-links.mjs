@@ -70,6 +70,8 @@ const RETRYABLE_STATUSES = new Set([403, 429, 503]);
 const INTER_REQUEST_DELAY_MS = 200;
 const MAX_REDIRECTS = 20;
 
+const GET_FALLBACK_TIMEOUT_MS = 10000;
+
 const CHECK_LINKS_WAF_HEADERS_ENV = 'CHECK_LINKS_WAF_HEADERS';
 const DOCS_REDHAT_ORIGIN = 'https://docs.redhat.com';
 const INVALID_WAF_HEADER_WARNING = `${CHECK_LINKS_WAF_HEADERS_ENV} contains an invalid HTTP header name or value; continuing without WAF headers`;
@@ -549,13 +551,19 @@ async function fetchWithFallback(url, options = {}) {
       return { response: headResponse, method: 'HEAD' };
     }
 
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), GET_FALLBACK_TIMEOUT_MS);
     try {
-      const getResponse = await fetch(url, { ...merged, method: 'GET' });
+      const getResponse = await fetch(url, {
+        ...merged,
+        method: 'GET',
+        signal: controller.signal,
+      });
       if (getResponse.status !== headResponse.status) {
         return { response: getResponse, method: 'GET' };
       }
-    } catch {
-      // GET failed after HEAD returned an error status; report the HEAD status.
+    } finally {
+      clearTimeout(timer);
     }
     return { response: headResponse, method: 'HEAD' };
   } catch (headError) {
