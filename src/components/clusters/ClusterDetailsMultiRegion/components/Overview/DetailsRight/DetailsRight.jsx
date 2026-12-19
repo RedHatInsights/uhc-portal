@@ -35,6 +35,8 @@ import {
 import { useAWSVPCFromCluster } from '~/components/clusters/common/useAWSVPCFromCluster';
 import { IMDSType } from '~/components/clusters/wizards/common';
 import EditButton from '~/components/common/EditButton';
+import { useModal } from '~/components/common/Modal/ModalContext';
+import { EDIT_SPOT_INTERRUPTION } from '~/components/common/Modal/modalTypes';
 import { closeModal, openModal } from '~/components/common/Modal/ModalActions';
 import modals from '~/components/common/Modal/modals';
 import useAnalytics from '~/hooks/useAnalytics';
@@ -90,6 +92,7 @@ function DetailsRight({
   const showControlPlaneLogForwarding = isHypershift && isHcpLogForwardingEnabled;
   const track = useAnalytics();
   const dispatch = useDispatch();
+  const { openModal: openContextModal, closeModal: closeContextModal, isModalOpen } = useModal();
 
   const { data: machinePools } = useFetchMachineOrNodePools(
     clusterID,
@@ -112,8 +115,6 @@ function DetailsRight({
   const [hasAutoscaleMachinePools, setHasAutoscaleMachinePools] = React.useState();
   const [limitedSupport, setLimitedSupport] = React.useState();
   const [isEditAutoNodeModalOpen, setIsEditAutoNodeModalOpen] = React.useState(false);
-  const [isEditSpotInterruptionModalOpen, setIsEditSpotInterruptionModalOpen] =
-    React.useState(false);
 
   // Pause auto-refresh while the edit Autonode modal is open.
   const openEditAutoNodeModal = () => {
@@ -128,13 +129,7 @@ function DetailsRight({
   };
 
   const openEditSpotInterruptionModal = () => {
-    setIsEditSpotInterruptionModalOpen(true);
-    dispatch(openModal(modals.EDIT_SPOT_INTERRUPTION));
-  };
-
-  const closeEditSpotInterruptionModal = () => {
-    setIsEditSpotInterruptionModalOpen(false);
-    dispatch(closeModal());
+    openContextModal(EDIT_SPOT_INTERRUPTION, undefined);
   };
 
   const clusterVersion = cluster?.openshift_version || cluster?.version?.raw_id || '';
@@ -570,11 +565,11 @@ function DetailsRight({
       )}
       {showSpotInterruptionHandling ? (
         <>
-          {isEditSpotInterruptionModalOpen ? (
+          {isModalOpen(EDIT_SPOT_INTERRUPTION) ? (
             <EditSpotInterruptionHandlingModal
               cluster={cluster}
               region={region}
-              onClose={closeEditSpotInterruptionModal}
+              onClose={closeContextModal}
             />
           ) : null}
           <DescriptionListGroup>
