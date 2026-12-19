@@ -1,0 +1,24 @@
+{
+  "kind": "ClusterAutoscaler",
+  "id": "21696acc0dbkvh0mh4lranlmvvqb11lg",
+  "href": "/api/clusters_mgmt/v1/clusters/21696acc0dbkvh0mh4lranlmvvqb11lg/autoscaler",
+  "max_node_provision_time": "15m",
+  "max_pod_grace_period": 600,
+  "pod_priority_threshold": -10,
+  "balancing_ignored_labels": ["custom.label/zone"],
+  "expanders": ["Priority", "LeastWaste"],
+  "max_free_difference_ratio": "0.1",
+  "kube_client_qps": 200,
+  "kube_client_burst": 300,
+  "resource_limits": {
+    "max_nodes_total": 100
+  },
+  "scale_down": {
+    "enabled": true,
+    "unneeded_time": "10m",
+    "utilization_threshold": "0.5",
+    "delay_after_add": "10m",
+    "delay_after_delete": "0s",
+    "delay_after_failure": "3m"
+  }
+}

@@ -51,6 +51,7 @@ export const fetchPermissions = async (params: SelfAccessReview) => {
  * @param subscriptionID subscription ID to pass into api call
  * @param mainQueryKey used for invalidation of the query (refetch)
  * @param subscriptionStatus status of the subscription for query enablement
+ * @param clusterID cluster ID for cluster-scoped permission checks
  * @returns actions and permissions data
  */
 export const useFetchActionsPermissions = (
@@ -95,6 +96,25 @@ export const useFetchActionsPermissions = (
             subscription_id: subscriptionID,
           });
           return canEditClusterAutoscaler;
+        },
+        enabled: subscriptionStatus !== SubscriptionCommonFieldsStatus.Deprovisioned,
+      },
+      {
+        queryKey: [
+          mainQueryKey,
+          'authorizationService',
+          'selfResourceReview',
+          SelfAccessReviewAction.get,
+          SelfAccessReviewResourceType.ClusterAutoscaler,
+          subscriptionID,
+        ],
+        queryFn: async () => {
+          const canViewClusterAutoscaler = fetchPermissions({
+            action: SelfAccessReviewAction.get,
+            resource_type: SelfAccessReviewResourceType.ClusterAutoscaler,
+            subscription_id: subscriptionID,
+          });
+          return canViewClusterAutoscaler;
         },
         enabled: subscriptionStatus !== SubscriptionCommonFieldsStatus.Deprovisioned,
       },
@@ -220,6 +240,7 @@ export const useFetchActionsPermissions = (
       const [
         canEdit,
         canEditClusterAutoscaler,
+        canViewClusterAutoscaler,
         canEditOCMRoles,
         canViewOCMRoles,
         canUpdateClusterResource,
@@ -236,6 +257,7 @@ export const useFetchActionsPermissions = (
         data: {
           canEdit,
           canEditClusterAutoscaler,
+          canViewClusterAutoscaler,
           canEditOCMRoles,
           canViewOCMRoles,
           canUpdateClusterResource,
@@ -254,6 +276,7 @@ export const useFetchActionsPermissions = (
     error,
     canEdit: !!data?.canEdit.data,
     canEditClusterAutoscaler: !!data?.canEditClusterAutoscaler.data,
+    canViewClusterAutoscaler: !!data?.canViewClusterAutoscaler.data,
     canEditOCMRoles: !!data?.canEditOCMRoles.data,
     canViewOCMRoles: !!data?.canViewOCMRoles.data,
     canUpdateClusterResource: !!data?.canUpdateClusterResource.data,

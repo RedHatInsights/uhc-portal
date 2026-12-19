@@ -6,6 +6,7 @@ export enum ClusterTabsId {
   CLUSTER_HISTORY = 'clusterHistory',
   NETWORKING = 'networking',
   MACHINE_POOLS = 'machinePools',
+  AUTOSCALERS = 'autoscalers',
   SUPPORT = 'support',
   UPDATE_SETTINGS = 'updateSettings',
   ADD_ASSISTED_HOSTS = 'addAssistedHosts',
