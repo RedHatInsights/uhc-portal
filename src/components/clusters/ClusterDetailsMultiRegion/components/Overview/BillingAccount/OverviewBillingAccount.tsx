@@ -10,6 +10,8 @@ import {
 } from '@patternfly/react-core';
 
 import EditButton from '~/components/common/EditButton';
+import { useModal } from '~/components/common/Modal/ModalContext';
+import { OVERVIEW_BILLING_ACCOUNT } from '~/components/common/Modal/modalTypes';
 import { useFetchClusterDetails } from '~/queries/ClusterDetailsQueries/useFetchClusterDetails';
 import { EDIT_BILLING_ACCOUNT } from '~/queries/featureGates/featureConstants';
 import { useFeatureGate } from '~/queries/featureGates/useFetchFeatureGate';
@@ -19,7 +21,7 @@ import { isHypershiftCluster } from '../../../clusterDetailsHelper';
 import { OverviewBillingAccountModal } from './OverviewBillingAccountModal';
 
 export function OverviewBillingAccount() {
-  const [isBillingModalOpen, setIsBillingModalOpen] = React.useState(false);
+  const { openModal: openContextModal, closeModal: closeContextModal, isModalOpen } = useModal();
 
   const params = useParams();
 
@@ -38,7 +40,7 @@ export function OverviewBillingAccount() {
       data-testid="billingMarketplaceAccountLink"
       disableReason={disableChangeReason}
       ariaLabel="Edit billing account"
-      onClick={() => setIsBillingModalOpen(true)}
+      onClick={() => openContextModal(OVERVIEW_BILLING_ACCOUNT, { billingAccount, cluster })}
     >
       {billingAccount}
     </EditButton>
@@ -46,14 +48,8 @@ export function OverviewBillingAccount() {
 
   return (
     <>
-      {isBillingModalOpen && (
-        <OverviewBillingAccountModal
-          onClose={() => {
-            setIsBillingModalOpen(false);
-          }}
-          billingAccount={billingAccount}
-          cluster={cluster}
-        />
+      {isModalOpen(OVERVIEW_BILLING_ACCOUNT) && (
+        <OverviewBillingAccountModal onClose={closeContextModal} />
       )}
 
       <DescriptionListGroup>

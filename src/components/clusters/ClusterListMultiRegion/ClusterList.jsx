@@ -35,6 +35,8 @@ import { SortByDirection } from '@patternfly/react-table';
 import { ONLY_MY_CLUSTERS_TOGGLE_CLUSTERS_LIST } from '~/common/localStorageConstants';
 import { AppPage } from '~/components/App/AppPage';
 import { TransferOwnerPendingAlert } from '~/components/clusters/ClusterTransfer/TransferOwnerPendingAlert';
+import { ModalProvider, useModal } from '~/components/common/Modal/ModalContext';
+import { useOpenModal } from '~/components/common/Modal/useOpenModal';
 import { useGetAccessProtection } from '~/queries/AccessRequest/useGetAccessProtection';
 import { useGetOrganizationalPendingRequests } from '~/queries/AccessRequest/useGetOrganizationalPendingRequests';
 import { refetchClusterTransferDetail } from '~/queries/ClusterDetailsQueries/ClusterTransferOwnership/useFetchClusterTransferDetails';
@@ -123,7 +125,7 @@ ClusterListPageHeader.propTypes = {
   refresh: PropTypes.func,
 };
 
-const ClusterList = ({
+const ClusterListContent = ({
   getCloudProviders,
   cloudProviders,
   getOrganizationAndQuota,
@@ -132,11 +134,12 @@ const ClusterList = ({
   machineTypes,
   closeModal,
   clearGlobalError,
-  openModal,
   getMultiRegion = true,
   showTabbedView = false,
 }) => {
   const dispatch = useDispatch();
+  const openModal = useOpenModal();
+  const { closeModal: closeContextModal } = useModal();
   const viewType = viewConstants.CLUSTERS_VIEW;
   const isTabbedClusters = useFeatureGate(TABBED_CLUSTERS);
   const isRovsRegistrationEnabled = useFeatureGate(ROVS_REGISTRATION);
@@ -285,6 +288,7 @@ const ClusterList = ({
     // componentWillUnmount
     return () => {
       closeModal();
+      closeContextModal();
       dispatch(clustersActions.clearClusterDetails());
       clearGlobalError('clusterList');
       clearGlobalError('clusterDetails');
@@ -524,14 +528,13 @@ const ClusterList = ({
   );
 };
 
-ClusterList.propTypes = {
+ClusterListContent.propTypes = {
   getCloudProviders: PropTypes.func.isRequired,
   getMachineTypes: PropTypes.func.isRequired,
   getOrganizationAndQuota: PropTypes.func.isRequired,
   organization: PropTypes.object.isRequired,
   cloudProviders: PropTypes.object.isRequired,
   machineTypes: PropTypes.object.isRequired,
-  openModal: PropTypes.func.isRequired,
   closeModal: PropTypes.func.isRequired,
 
   queryParams: PropTypes.shape({
@@ -542,5 +545,13 @@ ClusterList.propTypes = {
   getMultiRegion: PropTypes.bool,
   showTabbedView: PropTypes.bool,
 };
+
+const ClusterList = (props) => (
+  <ModalProvider>
+    <ClusterListContent {...props} />
+  </ModalProvider>
+);
+
+ClusterList.propTypes = ClusterListContent.propTypes;
 
 export default ClusterList;

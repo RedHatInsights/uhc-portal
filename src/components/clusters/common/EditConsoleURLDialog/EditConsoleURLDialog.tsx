@@ -1,27 +1,24 @@
 import React from 'react';
-import { useDispatch } from 'react-redux';
 
 import { Form, FormGroup, TextInput } from '@patternfly/react-core';
 
 import getClusterName from '~/common/getClusterName';
 import { FormGroupHelperText } from '~/components/common/FormGroupHelperText';
 import Modal from '~/components/common/Modal/Modal';
-import modals from '~/components/common/Modal/modals';
+import { useModal, useModalData } from '~/components/common/Modal/ModalContext';
+import { EDIT_CONSOLE_URL } from '~/components/common/Modal/modalTypes';
 import { useEditConsoleURL } from '~/queries/ClusterActionsQueries/useEditConsoleURL';
-import { useGlobalState } from '~/redux/hooks';
-import { ClusterWithPermissions } from '~/types/types';
 
 import { checkClusterConsoleURL } from '../../../../common/validators';
 import ErrorBox from '../../../common/ErrorBox';
-import { closeModal } from '../../../common/Modal/ModalActions';
 
 type EditConsoleURLDialogProps = {
   onClose: () => void;
 };
 
 const EditConsoleURLDialog = ({ onClose }: EditConsoleURLDialogProps) => {
-  const dispatch = useDispatch();
-  const closeURLModal = () => dispatch(closeModal());
+  const { closeModal } = useModal();
+  const modalData = useModalData(EDIT_CONSOLE_URL);
 
   const {
     isSuccess,
@@ -32,27 +29,28 @@ const EditConsoleURLDialog = ({ onClose }: EditConsoleURLDialogProps) => {
     reset: resetResponse,
   } = useEditConsoleURL();
 
-  const modalData = useGlobalState((state) => state.modal.data) as ClusterWithPermissions;
   const clusterID = modalData?.id;
   const subscriptionID = modalData?.subscription?.id;
-  // @ts-ignore
   const consoleURL = modalData?.console_url || modalData?.console?.url || '';
-  // @ts-ignore
   const shouldDisplayClusterName = modalData?.shouldDisplayClusterName || false;
   const region = modalData?.subscription?.rh_region_id;
-  const clusterDisplayName = getClusterName(modalData);
+  const clusterDisplayName = modalData ? getClusterName(modalData) : '';
 
   const [currentConsoleUrl, setCurrentConsoleUrl] = React.useState(consoleURL);
 
+  if (!modalData) {
+    return null;
+  }
+
   if (isSuccess) {
     resetResponse();
-    closeURLModal();
+    closeModal();
     onClose();
   }
 
   const cancelEdit = () => {
     resetResponse();
-    closeURLModal();
+    closeModal();
   };
 
   const validationMessage = checkClusterConsoleURL(currentConsoleUrl, true);
@@ -116,7 +114,5 @@ const EditConsoleURLDialog = ({ onClose }: EditConsoleURLDialogProps) => {
     </Modal>
   );
 };
-
-EditConsoleURLDialog.modalName = modals.EDIT_CONSOLE_URL;
 
 export default EditConsoleURLDialog;
