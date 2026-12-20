@@ -98,7 +98,7 @@ const ApplicationIngressCard: React.FC<ApplicationIngressCardProps> = ({
   const isExcludeNamespaceSelectorsEnabled = useFeatureGate(GCP_EXCLUDE_NAMESPACE_SELECTORS);
   const isHcpCustomComponentRoutesEnabled = useFeatureGate(HCP_CUSTOM_COMPONENT_ROUTES);
 
-  const { canEdit } = cluster;
+  const { canUpdateSubscription } = cluster;
   const isHypershift = isHypershiftCluster(cluster);
   const canShowHcpComponentRoutes = isHypershift && isHcpCustomComponentRoutesEnabled;
   const isGCP = provider === CloudProviderType.Gcp;
@@ -134,7 +134,7 @@ const ApplicationIngressCard: React.FC<ApplicationIngressCardProps> = ({
   const isNLB = loadBalancer === LoadBalancerFlavor.nlb;
 
   const disableEditReason = resolveDisableEditReason({
-    canEdit: !!canEdit,
+    canEdit: !!canUpdateSubscription,
     isReadOnly,
     clusterHibernating,
     hasSufficientIngressEditVersion,
