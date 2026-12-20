@@ -29,6 +29,7 @@ import {
   TABBED_CLUSTER_LIST_PATH,
 } from '~/common/routing';
 import ClusterDetailsClusterOrExternalIdMR from '~/components/clusters/ClusterDetailsMultiRegion/ClusterDetailsClusterOrExternalId';
+import { SeaplaneClusterDetails } from '~/components/clusters/SeaplaneClusterDetails/SeaplaneClusterDetails';
 import {
   AUTO_CLUSTER_TRANSFER_OWNERSHIP,
   HYPERSHIFT_WIZARD_FEATURE,
@@ -239,6 +240,7 @@ const Router: React.FC<RouterProps> = ({ planType, clusterId, externalClusterId 
           element={<InsightsAdvisorRedirector />}
         />
         <Route path="/details/:id" element={<ClusterDetailsClusterOrExternalIdMR />} />
+        <Route path="/seaplane/clusters/:id" element={<SeaplaneClusterDetails />} />
         <Route path="/register" element={<RegisterCluster />} />
         <Route path="/quota/resource-limits" element={<Quota marketplace />} />
         <Route path="/quota" element={<Quota />} />
