@@ -1,6 +1,5 @@
 import React from 'react';
-import { Formik } from 'formik';
-import PropTypes from 'prop-types';
+import { Formik, FormikValues } from 'formik';
 
 import {
   Banner,
@@ -9,9 +8,11 @@ import {
   Wizard,
   WizardStep,
   WizardStepChangeScope,
+  WizardStepType,
 } from '@patternfly/react-core';
+import { WizardContextProps } from '@patternfly/react-core/dist/esm/components/Wizard/WizardContext';
 
-import { ocmResourceType, trackEvents } from '~/common/analytics';
+import { ocmResourceType, TrackEvent, trackEvents } from '~/common/analytics';
 import { BREADCRUMB_PATHS, buildBreadcrumbs } from '~/common/breadcrumbPaths';
 import { shouldRefetchQuota } from '~/common/helpers';
 import { Navigate, useNavigate } from '~/common/routing';
@@ -29,7 +30,6 @@ import {
   stepNameById,
 } from '~/components/clusters/wizards/rosa/rosaWizardConstants';
 import config from '~/config';
-import withAnalytics from '~/hoc/withAnalytics';
 import useAnalytics from '~/hooks/useAnalytics';
 import usePreventBrowserNav from '~/hooks/usePreventBrowserNav';
 import {
@@ -38,7 +38,11 @@ import {
 } from '~/queries/featureGates/featureConstants';
 import { useFeatureGate } from '~/queries/featureGates/useFetchFeatureGate';
 import { useIsNoConsoleRole } from '~/queries/RosaWizardQueries/useIsNoConsoleRole';
+import { OrganizationState } from '~/redux/reducers/userReducer';
+import { PromiseReducerState } from '~/redux/stateTypes';
 import { isRestrictedEnv } from '~/restrictedEnv';
+import { Cluster, UpgradePolicy } from '~/types/clusters_mgmt.v1';
+import { ErrorState } from '~/types/types';
 
 import ErrorBoundary from '../../../App/ErrorBoundary';
 import Breadcrumbs from '../../../common/Breadcrumbs';
@@ -65,6 +69,43 @@ import { ValuesPanel } from './ValuesPanel';
 
 import './createROSAWizard.scss';
 
+type CreateROSAWizardConnectedProps = {
+  isErrorModalOpen: boolean;
+  createClusterResponse: PromiseReducerState<{ cluster: Cluster }>;
+  machineTypes: PromiseReducerState;
+  organization: PromiseReducerState<OrganizationState>;
+  cloudProviders: PromiseReducerState;
+  getUserRoleResponse: PromiseReducerState;
+  getInstallableVersionsResponse: PromiseReducerState;
+  resetResponse: () => void;
+  openModal: (modalName: string) => void;
+  getOrganizationAndQuota: () => void;
+  getUserRole: () => void;
+  getMachineTypes: () => void;
+  getCloudProviders: () => void;
+  clearInstallableVersions: () => void;
+  createCluster: (clusterRequest: Cluster, upgradeSchedule: UpgradePolicy) => void;
+};
+
+type CreateROSAWizardInternalProps = CreateROSAWizardConnectedProps & {
+  onActiveStepIdChange: (id: string | number) => void;
+  isHypershiftEnabled: boolean;
+  isHcpLogForwardingEnabled: boolean;
+  isHypershiftSelected: boolean;
+  installToVPCSelected: boolean;
+  privateLinkSelected: boolean;
+  configureProxySelected: boolean;
+  selectedAWSAccountID: string;
+};
+
+type CreateROSAWizardProps = CreateROSAWizardConnectedProps & {
+  onActiveStepIdChange: (id: string | number) => void;
+};
+
+type CreateROSAWizardFormikProps = CreateROSAWizardConnectedProps & {
+  onSubmit: (formikValues: FormikValues) => void;
+};
+
 const breadcrumbs = buildBreadcrumbs(
   BREADCRUMB_PATHS.CLUSTER_LIST,
   BREADCRUMB_PATHS.CLUSTER_TYPE,
@@ -76,13 +117,20 @@ const title = (
   <PageTitle title="Create a ROSA Cluster" breadcrumbs={<Breadcrumbs path={breadcrumbs} />} />
 );
 
-const trackWizardNavigation = (track, event, currentStepId = '') => {
-  track(event, {
-    resourceType: ocmResourceType.MOA,
-    customProperties: {
-      step_name: stepNameById[currentStepId],
-    },
-  });
+const getStepName = (wizardStepId: string | number = ''): string | undefined =>
+  stepNameById[Number(wizardStepId)];
+
+const useTrackWizardNavigation = () => {
+  const track = useAnalytics();
+
+  return (event: TrackEvent, currentStepId: string | number = '') => {
+    track(event, {
+      resourceType: ocmResourceType.MOA,
+      customProperties: {
+        step_name: getStepName(currentStepId),
+      },
+    });
+  };
 };
 
 const CreateROSAWizardInternal = ({
@@ -109,10 +157,11 @@ const CreateROSAWizardInternal = ({
   openModal,
   selectedAWSAccountID,
   createCluster,
-}) => {
+}: CreateROSAWizardInternalProps) => {
   const navigate = useNavigate();
   const { openDrawer, closeDrawer } = useAccountsAndRolesDrawer(isHypershiftSelected);
   const track = useAnalytics();
+  const trackWizardNavigation = useTrackWizardNavigation();
   const { resetForm, values } = useFormState();
 
   const accountAndRolesStepId = getAccountAndRolesStepId(isHypershiftEnabled);
@@ -120,12 +169,12 @@ const CreateROSAWizardInternal = ({
 
   const { isNoConsoleRole } = useIsNoConsoleRole(selectedAWSAccountID);
 
-  const [currentStepId, setCurrentStepId] = React.useState(firstStepId);
-  const [currentStep, setCurrentStep] = React.useState();
+  const [currentStepId, setCurrentStepId] = React.useState<string | number>(firstStepId);
+  const [currentStep, setCurrentStep] = React.useState<WizardStepType>();
 
-  const wizardContextRef = React.useRef();
+  const wizardContextRef = React.useRef<Partial<WizardContextProps>>();
 
-  const onWizardContextChange = ({ steps, setStep, goToStepById }) => {
+  const onWizardContextChange = ({ steps, setStep, goToStepById }: Partial<WizardContextProps>) => {
     wizardContextRef.current = {
       steps,
       setStep,
@@ -133,7 +182,7 @@ const CreateROSAWizardInternal = ({
     };
   };
 
-  const handleValidNextStep = (fromStepId) => {
+  const handleValidNextStep = (fromStepId: string | number) => {
     const logForwardingConfigured =
       values[FieldId.LogForwardingS3Enabled] || values[FieldId.LogForwardingCloudWatchEnabled];
     if (
@@ -201,20 +250,17 @@ const CreateROSAWizardInternal = ({
   const ariaTitle = 'Create ROSA cluster wizard';
   const onClose = () => navigate('/create/cloud');
 
-  const trackStepChange = (event, currentStepId = '') =>
-    track(event, {
-      resourceType: ocmResourceType.MOA,
-      customProperties: {
-        step_name: stepNameById[currentStepId],
-      },
-    });
+  const onStepChange = (
+    _event: React.MouseEvent<HTMLButtonElement>,
+    nextStep: WizardStepType,
+    _prevStep: WizardStepType,
+    scope: WizardStepChangeScope,
+  ) => {
+    setCurrentStep(nextStep);
+    setCurrentStepId(nextStep.id);
+    onActiveStepIdChange(nextStep.id);
 
-  const onStepChange = (_event, currentStep, prevStep, scope) => {
-    setCurrentStep(currentStep);
-    setCurrentStepId(currentStep.id);
-    onActiveStepIdChange(currentStep.id);
-
-    let trackEvent;
+    let trackEvent: TrackEvent;
 
     switch (scope) {
       case WizardStepChangeScope.Next:
@@ -227,13 +273,13 @@ const CreateROSAWizardInternal = ({
         trackEvent = trackEvents.WizardLinkNav;
     }
 
-    trackStepChange(trackEvent, currentStep.id);
+    trackWizardNavigation(trackEvent, nextStep.id);
 
     closeDrawer({ skipOnClose: true });
   };
 
   // Needed data requests are pending
-  const requests = [
+  const requests: { data: PromiseReducerState; name: string }[] = [
     {
       data: machineTypes,
       name: 'Machine types',
@@ -258,19 +304,41 @@ const CreateROSAWizardInternal = ({
   }
 
   // Any errors
-  const anyErrors = requests.some((request) => request.data.error);
+  const requestErrors = requests.reduce<{ key: string; message: string; response: ErrorState }[]>(
+    (acc, request) => {
+      if (request.data.error) {
+        acc.push({
+          key: request.name,
+          message: `Error while loading required form data (${request.name})`,
+          response: request.data,
+        });
+      }
+      return acc;
+    },
+    [],
+  );
 
-  if (anyErrors) {
+  if (requestErrors.length > 0) {
+    return (
+      <PageSection hasBodyWrapper={false}>
+        <Unavailable errors={requestErrors} />
+      </PageSection>
+    );
+  }
+
+  // Organization schema allows id to be undefined even when the request succeeded.
+  const organizationID = organization.details?.id;
+  if (!organizationID) {
     return (
       <PageSection hasBodyWrapper={false}>
         <Unavailable
-          errors={requests
-            .filter((request) => request.data.error)
-            .map((request) => ({
-              key: request.name,
-              message: `Error while loading required form data (${request.name})`,
-              response: request.data,
-            }))}
+          message="Error while loading required form data (Organization & Quota)"
+          response={{
+            pending: false,
+            fulfilled: false,
+            error: true,
+            errorMessage: 'Organization ID is unavailable.',
+          }}
         />
       </PageSection>
     );
@@ -324,7 +392,7 @@ const CreateROSAWizardInternal = ({
             <WizardStep id={accountAndRolesStepId} name={stepNameById[accountAndRolesStepId]}>
               <ErrorBoundary>
                 <AccountsRolesScreen
-                  organizationID={organization?.details?.id}
+                  organizationID={organizationID}
                   isHypershiftEnabled={isHypershiftEnabled}
                   isHypershiftSelected={isHypershiftSelected}
                   openDrawer={openDrawer}
@@ -454,7 +522,7 @@ const CreateROSAWizardInternal = ({
             >
               <ReviewClusterScreen
                 createCluster={createCluster}
-                isSubmitPending={createClusterResponse?.pending}
+                isSubmitPending={createClusterResponse.pending}
               />
             </WizardStep>
           </Wizard>
@@ -465,7 +533,7 @@ const CreateROSAWizardInternal = ({
   );
 };
 
-function CreateROSAWizard(props) {
+function CreateROSAWizard({ onActiveStepIdChange, ...connectedProps }: CreateROSAWizardProps) {
   usePreventBrowserNav();
   const {
     values: {
@@ -475,92 +543,33 @@ function CreateROSAWizard(props) {
       [FieldId.AssociatedAwsId]: selectedAWSAccountID,
       [FieldId.Hypershift]: hypershiftValue,
     },
-    values,
-    isValidating,
-    isValid,
-    resetForm,
   } = useFormState();
   const isHypershiftSelected = hypershiftValue === 'true';
-  const combinedProps = {
-    ...props,
-    installToVPCSelected,
-    privateLinkSelected,
-    configureProxySelected,
-    selectedAWSAccountID,
-    isHypershiftSelected,
-  };
   const isHypershiftEnabled = useFeatureGate(HYPERSHIFT_WIZARD_FEATURE);
   const isHcpLogForwardingEnabled = useFeatureGate(HCP_LOG_FORWARDING);
 
   return (
     <AppPage title="Create OpenShift ROSA Cluster">
       <CreateROSAWizardInternal
-        {...combinedProps}
+        {...connectedProps}
+        onActiveStepIdChange={onActiveStepIdChange}
         isHypershiftEnabled={isHypershiftEnabled}
         isHcpLogForwardingEnabled={isHcpLogForwardingEnabled}
-        formValues={values}
-        isValidating={isValidating}
-        isValid={isValid}
-        resetForm={resetForm}
+        isHypershiftSelected={isHypershiftSelected}
+        installToVPCSelected={Boolean(installToVPCSelected)}
+        privateLinkSelected={Boolean(privateLinkSelected)}
+        configureProxySelected={Boolean(configureProxySelected)}
+        selectedAWSAccountID={String(selectedAWSAccountID ?? '')}
       />
     </AppPage>
   );
 }
 
-const requestStatePropTypes = PropTypes.shape({
-  fulfilled: PropTypes.bool,
-  error: PropTypes.bool,
-  pending: PropTypes.bool,
-});
-
-CreateROSAWizardInternal.propTypes = {
-  onActiveStepIdChange: PropTypes.func.isRequired,
-  installToVPCSelected: PropTypes.bool,
-  privateLinkSelected: PropTypes.bool,
-  configureProxySelected: PropTypes.bool,
-  isHcpLogForwardingEnabled: PropTypes.bool,
-  isErrorModalOpen: PropTypes.bool,
-
-  createClusterResponse: PropTypes.shape({
-    fulfilled: PropTypes.bool,
-    error: PropTypes.bool,
-    pending: PropTypes.bool,
-    cluster: PropTypes.shape({
-      subscription: PropTypes.shape({
-        id: PropTypes.string,
-      }),
-    }),
-  }),
-  machineTypes: requestStatePropTypes,
-  organization: PropTypes.shape({
-    fulfilled: PropTypes.bool,
-    error: PropTypes.bool,
-    pending: PropTypes.bool,
-    details: { id: PropTypes.string },
-  }),
-  cloudProviders: requestStatePropTypes,
-
-  getMachineTypes: PropTypes.func,
-  getOrganizationAndQuota: PropTypes.func,
-  createCluster: PropTypes.func,
-  getUserRole: PropTypes.func,
-  getCloudProviders: PropTypes.func,
-
-  resetResponse: PropTypes.func,
-  openModal: PropTypes.func,
-  getUserRoleResponse: PropTypes.object,
-
-  // for cancel button
-  history: PropTypes.shape({
-    push: PropTypes.func.isRequired,
-    block: PropTypes.func,
-  }).isRequired,
-};
-
-const CreateROSAWizardFormik = (props) => {
-  const { onSubmit, track } = props;
-  const activeStepIdRef = React.useRef();
-  const onActiveStepIdChange = React.useCallback((id) => {
+const CreateROSAWizardFormik = (props: CreateROSAWizardFormikProps) => {
+  const { onSubmit } = props;
+  const trackWizardNavigation = useTrackWizardNavigation();
+  const activeStepIdRef = React.useRef<string | number>();
+  const onActiveStepIdChange = React.useCallback((id: string | number) => {
     activeStepIdRef.current = id;
   }, []);
   return (
@@ -570,7 +579,7 @@ const CreateROSAWizardFormik = (props) => {
       validate={(values) => rosaWizardFormValidator(values, activeStepIdRef.current)}
       validateOnChange
       onSubmit={(formikValues) => {
-        trackWizardNavigation(track, trackEvents.WizardSubmit);
+        trackWizardNavigation(trackEvents.WizardSubmit);
         onSubmit(formikValues);
       }}
     >
@@ -579,7 +588,5 @@ const CreateROSAWizardFormik = (props) => {
   );
 };
 
-CreateROSAWizardFormik.propTypes = { ...CreateROSAWizardInternal.propTypes };
-
 export { CreateROSAWizardInternal };
-export default withAnalytics(CreateROSAWizardFormik);
+export default CreateROSAWizardFormik;
