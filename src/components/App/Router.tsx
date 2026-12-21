@@ -240,7 +240,7 @@ const Router: React.FC<RouterProps> = ({ planType, clusterId, externalClusterId 
           element={<InsightsAdvisorRedirector />}
         />
         <Route path="/details/:id" element={<ClusterDetailsClusterOrExternalIdMR />} />
-        <Route path="/seaplane/clusters/:id" element={<SeaplaneClusterDetails />} />
+        <Route path="/seaplane/details/:id" element={<SeaplaneClusterDetails />} />
         <Route path="/register" element={<RegisterCluster />} />
         <Route path="/quota/resource-limits" element={<Quota marketplace />} />
         <Route path="/quota" element={<Quota />} />
