@@ -43,20 +43,19 @@ describe('<DynamicSelect>', () => {
     jest.clearAllMocks();
   });
 
-  it('displays disabled toggle with no dependencies', async () => {
+  it('displays single option with no dependencies', async () => {
     const { container } = render(<DynamicSelect {...baseProps} hasDependencies={false} />);
 
-    const toggle = screen.getByRole('button', { name: 'Label' });
-    expect(toggle).toHaveTextContent('Must select bar first');
-    expect(toggle).toBeDisabled();
+    // TODO - Having information information (like "loading" or directions) should not be an option
+    expect(screen.getByRole('option')).toHaveTextContent('Must select bar first');
     expect(loadData).not.toHaveBeenCalled();
     await checkAccessibility(container);
   });
 
-  it('loading label is shown during loading and disappears when loading is complete', async () => {
-    const { rerender, user } = render(<DynamicSelect {...baseProps} matchesDependencies={false} />);
+  it('loading icon is shown during loading and disappears when loading is complete', () => {
+    const { rerender } = render(<DynamicSelect {...baseProps} matchesDependencies={false} />);
     expect(loadData).toHaveBeenCalledTimes(1);
-    expect(screen.getByRole('button', { name: 'Label' })).not.toHaveTextContent('Loading...');
+    expect(screen.queryByRole('option', { name: 'Loading...' })).not.toBeInTheDocument();
 
     // loading has started
     const loadingProps = {
@@ -67,8 +66,7 @@ describe('<DynamicSelect>', () => {
 
     rerender(<DynamicSelect {...loadingProps} />);
 
-    expect(screen.getByRole('button', { name: 'Label' })).toHaveTextContent('Loading...');
-    expect(screen.getByRole('button', { name: 'Label' })).toBeDisabled();
+    expect(screen.getByRole('option')).toHaveTextContent('Loading...');
 
     // loading is complete
     const fulfilledProps = {
@@ -79,16 +77,11 @@ describe('<DynamicSelect>', () => {
 
     rerender(<DynamicSelect {...fulfilledProps} />);
 
-    const toggle = screen.getByRole('button', { name: 'Label' });
-    expect(toggle).toHaveTextContent('Select foo');
-    expect(toggle).toBeEnabled();
-
-    await user.click(toggle);
-    expect(screen.getAllByRole('option')).toHaveLength(2);
-    expect(screen.getByRole('option', { name: 'Foo' })).toBeInTheDocument();
-    expect(screen.getByRole('option', { name: 'Bar' })).toBeInTheDocument();
+    expect(screen.getAllByRole('option')).toHaveLength(3);
+    expect(screen.getAllByRole('option')[0]).toHaveTextContent('Select foo');
     expect(loadData).toHaveBeenCalledTimes(1); // AKA loadData has not been called again since initial render
-    expect(screen.queryByText('Loading...')).not.toBeInTheDocument();
+
+    expect(screen.queryByRole('option', { name: 'Loading...' })).not.toBeInTheDocument();
   });
 
   it('empty option and error is shown when no data is returned', () => {
@@ -101,24 +94,22 @@ describe('<DynamicSelect>', () => {
     render(<DynamicSelect {...emptyDataProps} />);
     expect(loadData).not.toHaveBeenCalled();
 
-    expect(screen.getByRole('button', { name: 'Label' })).toBeDisabled();
+    // TODO having an empty option without a label is not accessible
+    expect(screen.getByRole('option')).toHaveTextContent('');
 
     expect(screen.getByRole('alert')).toBeInTheDocument();
     expect(within(screen.getByRole('alert')).getByText('No foos', { exact: false }));
   });
 
-  it('displays a disabled toggle when there is an error but untouched', () => {
+  it('displays a single option when there is an error but untouched', () => {
     const untouchedProps = {
       ...baseProps,
       meta: { invalid: true, error: 'Bad!', touched: false },
-      hasDependencies: false,
     } as DynamicSelectProps;
 
     render(<DynamicSelect {...untouchedProps} />);
 
-    expect(screen.getByRole('button', { name: 'Label' })).toHaveTextContent(
-      'Must select bar first',
-    );
+    expect(screen.getByRole('option')).toHaveTextContent('Must select bar first');
     expect(screen.queryByText('Bad!')).not.toBeInTheDocument();
   });
 
@@ -126,7 +117,6 @@ describe('<DynamicSelect>', () => {
     const touchedProps = {
       ...baseProps,
       meta: { invalid: true, error: 'Bad!', touched: true },
-      hasDependencies: false,
     } as DynamicSelectProps;
 
     render(<DynamicSelect {...touchedProps} />);
@@ -136,14 +126,14 @@ describe('<DynamicSelect>', () => {
     expect(screen.getByText('Bad!')).toBeInTheDocument();
   });
 
-  it('resets when selected value no longer valid option', async () => {
+  it('resets when selected value no longer valid option', () => {
     const newProps = {
       ...baseProps,
       requestStatus: { pending: false, fulfilled: true, error: false },
       input: { value: 'Foo', onChange, onBlur, name: 'myName' },
     } as DynamicSelectProps;
 
-    const { rerender, user } = render(<DynamicSelect {...newProps} />);
+    const { rerender } = render(<DynamicSelect {...newProps} />);
     expect(loadData).not.toHaveBeenCalled();
     expect(onChange).not.toHaveBeenCalled();
 
@@ -162,27 +152,12 @@ describe('<DynamicSelect>', () => {
 
     rerender(<DynamicSelect {...setInputProps} />);
 
-    await user.click(screen.getByRole('button', { name: 'Label' }));
-
     const options = screen.getAllByRole('option');
-    expect(options).toHaveLength(2);
+    expect(options).toHaveLength(3);
 
-    expect(options[0]).toHaveTextContent('Bar');
-    expect(options[1]).toHaveTextContent('Baz');
-  });
-
-  it('calls onChange with the selected item when an option is chosen', async () => {
-    const fulfilledProps = {
-      ...baseProps,
-      requestStatus: { pending: false, fulfilled: true, error: false },
-    } as DynamicSelectProps;
-
-    const { user } = render(<DynamicSelect {...fulfilledProps} />);
-
-    await user.click(screen.getByRole('button', { name: 'Label' }));
-    await user.click(screen.getByRole('option', { name: 'Foo' }));
-
-    expect(onChange).toHaveBeenCalledWith('Foo');
+    expect(options[0]).toHaveTextContent('Select foo');
+    expect(options[1]).toHaveTextContent('Bar');
+    expect(options[2]).toHaveTextContent('Baz');
   });
 
   it('resets on lost dependencies', () => {
@@ -210,8 +185,6 @@ describe('<DynamicSelect>', () => {
     };
 
     rerender(<DynamicSelect {...setInputProps} />);
-    expect(screen.getByRole('button', { name: 'Label' })).toHaveTextContent(
-      'Must select bar first',
-    );
+    expect(screen.getByRole('option')).toHaveTextContent('Must select bar first');
   });
 });

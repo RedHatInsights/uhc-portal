@@ -1,20 +1,10 @@
 import React from 'react';
 
-import {
-  MenuToggle,
-  MenuToggleElement,
-  Select,
-  SelectList,
-  SelectOption,
-} from '@patternfly/react-core';
+import { FormSelect, FormSelectOption } from '@patternfly/react-core';
 
 export type ChannelSelectProps = {
-  input: {
-    value?: string;
-    name?: string;
+  input: Omit<React.ComponentPropsWithoutRef<typeof FormSelect>, 'onChange' | 'children'> & {
     onChange?: (value: string) => void;
-    onBlur?: (event: React.FocusEvent) => void;
-    isDisabled?: boolean;
   };
   optionsDropdownData: {
     value: string;
@@ -23,46 +13,18 @@ export type ChannelSelectProps = {
 };
 
 export const ChannelSelect = ({ optionsDropdownData, input }: ChannelSelectProps) => {
-  const [isOpen, setIsOpen] = React.useState(false);
-  const { value = '', onChange, isDisabled } = input;
-
-  const selectedLabel =
-    optionsDropdownData.find((option) => option.value === value)?.label ?? value;
-
-  const toggle = (toggleRef: React.Ref<MenuToggleElement>) => (
-    <MenuToggle
-      ref={toggleRef}
-      onClick={() => setIsOpen(!isOpen)}
-      isExpanded={isOpen}
-      isDisabled={isDisabled}
-      isFullWidth
-      aria-label="Channel select input"
-      ouiaId="ChannelSelectInput"
-      className="channel-select-menu-toggle"
-    >
-      {selectedLabel}
-    </MenuToggle>
-  );
+  const { onChange, ...restInput } = input;
 
   return (
-    <Select
-      isOpen={isOpen}
-      selected={value}
-      onSelect={(_event, selection) => {
-        onChange?.(String(selection));
-        setIsOpen(false);
-      }}
-      onOpenChange={setIsOpen}
-      toggle={toggle}
-      shouldFocusToggleOnSelect
+    <FormSelect
+      {...restInput}
+      onChange={(_, value) => onChange?.(value as string)}
+      aria-label="Channel select input"
+      ouiaId="ChannelSelectInput"
     >
-      <SelectList>
-        {optionsDropdownData?.map((option) => (
-          <SelectOption key={option.value} value={option.value}>
-            {option.label}
-          </SelectOption>
-        ))}
-      </SelectList>
-    </Select>
+      {optionsDropdownData?.map((option) => (
+        <FormSelectOption key={option.value} value={option.value} label={option.label} />
+      ))}
+    </FormSelect>
   );
 };

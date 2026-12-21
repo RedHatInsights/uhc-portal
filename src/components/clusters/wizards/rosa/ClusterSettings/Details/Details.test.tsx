@@ -79,18 +79,14 @@ describe('<Details />', () => {
         cloudProviders: fulfilledProviders,
       };
 
-      const { user } = withState(loadedState).render(
+      withState(loadedState).render(
         <Formik initialValues={defaultValues} onSubmit={() => {}}>
           <Details />
         </Formik>,
       );
 
-      await user.click(await screen.findByRole('button', { name: 'Region' }));
-
-      expect(await screen.findByRole('option', { name: 'eu-west-0, Avalon' })).toBeInTheDocument();
-      expect(
-        await screen.findByRole('option', { name: 'single-az-3, Antarctica' }),
-      ).toBeInTheDocument();
+      expect(await screen.findByText('eu-west-0, Avalon')).toBeInTheDocument();
+      expect(await screen.findByText('single-az-3, Antarctica')).toBeInTheDocument();
     });
 
     it('displays multi region dropdown and shows a spinner while fetching', async () => {
@@ -134,7 +130,7 @@ describe('<Details />', () => {
         [FieldId.Hypershift]: 'true',
       };
 
-      const { user } = render(
+      render(
         <Formik initialValues={newValues} onSubmit={() => {}}>
           <Details />
         </Formik>,
@@ -143,14 +139,10 @@ describe('<Details />', () => {
         expect(screen.queryByText('Loading region list...')).not.toBeInTheDocument();
       });
 
-      await user.click(await screen.findByRole('button', { name: 'Region' }));
-
       expect(
-        await screen.findByRole('option', { name: 'ap-southeast-1, Asia Pacific, Singapore' }),
+        await screen.findByText('ap-southeast-1, Asia Pacific, Singapore'),
       ).toBeInTheDocument();
-      expect(
-        await screen.findByRole('option', { name: 'us-west-2, US West, Oregon' }),
-      ).toBeInTheDocument();
+      expect(await screen.findByText('us-west-2, US West, Oregon')).toBeInTheDocument();
     });
   });
 
