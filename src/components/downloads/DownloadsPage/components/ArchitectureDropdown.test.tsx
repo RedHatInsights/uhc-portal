@@ -24,7 +24,7 @@ describe('<ArchitectureDropdown />', () => {
       />,
     );
 
-    await user.click(screen.getByRole('button', { name: 'Select architecture dropdown' }));
+    await user.click(screen.getByRole('button', { name: 'Select architecture: x86_64' }));
     await user.click(screen.getByRole('option', { name: 'ppc64le' }));
 
     expect(setArchitecture).toHaveBeenCalledWith('ppc');
@@ -42,6 +42,6 @@ describe('<ArchitectureDropdown />', () => {
       />,
     );
 
-    expect(screen.getByRole('button', { name: 'Select architecture dropdown' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Select architecture: x86_64' })).toBeDisabled();
   });
 });

@@ -45,7 +45,7 @@ const ArchitectureDropdown = ({
       isExpanded={isOpen}
       isDisabled={optionsForOS.length <= 1}
       isFullWidth
-      aria-label="Select architecture dropdown"
+      aria-label={`Select architecture: ${selectedLabel}`}
       data-testid={`arch-dropdown-${tool}`}
       className="form-select-menu-toggle"
     >

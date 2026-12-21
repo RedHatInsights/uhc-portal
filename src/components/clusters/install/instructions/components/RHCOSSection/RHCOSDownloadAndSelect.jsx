@@ -48,7 +48,7 @@ const RHCOSDownloadAndSelect = ({ token, pendoID, rhcosDownloads }) => {
       onClick={() => setIsOpen(!isOpen)}
       isExpanded={isOpen}
       isFullWidth
-      aria-label="select-arch-dropdown"
+      aria-label={`Select architecture: ${selectedLabel}`}
       className="form-select-menu-toggle"
     >
       {selectedLabel}

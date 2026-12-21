@@ -23,7 +23,7 @@ describe('<OperatingSystemDropdown />', () => {
       />,
     );
 
-    await user.click(screen.getByRole('button', { name: 'Select OS dropdown' }));
+    await user.click(screen.getByRole('button', { name: 'Select OS: Select OS' }));
     await user.click(screen.getByRole('option', { name: 'Linux' }));
 
     expect(setOS).toHaveBeenCalledWith('linux');
@@ -40,7 +40,7 @@ describe('<OperatingSystemDropdown />', () => {
       />,
     );
 
-    await user.click(screen.getByRole('button', { name: 'Select OS dropdown' }));
+    await user.click(screen.getByRole('button', { name: 'Select OS: Linux' }));
     await user.click(screen.getByRole('option', { name: 'Linux' }));
 
     expect(setOS).not.toHaveBeenCalled();

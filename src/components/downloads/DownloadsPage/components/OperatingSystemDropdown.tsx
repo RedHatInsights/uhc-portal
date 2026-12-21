@@ -37,7 +37,7 @@ const OperatingSystemDropdown = ({
       onClick={() => setIsOpen(!isOpen)}
       isExpanded={isOpen}
       isFullWidth
-      aria-label="Select OS dropdown"
+      aria-label={`Select OS: ${selectedLabel}`}
       data-testid={`os-dropdown-${tool}`}
       className="form-select-menu-toggle"
     >

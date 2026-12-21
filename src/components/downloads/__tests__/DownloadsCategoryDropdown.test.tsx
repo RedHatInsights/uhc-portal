@@ -23,7 +23,7 @@ describe('<DownloadsCategoryDropdown />', () => {
       <DownloadsCategoryDropdown selectedCategory="DEV" setCategory={setCategory} />,
     );
 
-    await user.click(screen.getByRole('button', { name: 'Select category' }));
+    await user.click(screen.getByRole('button', { name: 'Select category: Developer tools' }));
 
     expect(screen.getAllByRole('option')).toHaveLength(downloadsCategories().length);
   });
@@ -33,7 +33,7 @@ describe('<DownloadsCategoryDropdown />', () => {
       <DownloadsCategoryDropdown selectedCategory="ALL" setCategory={setCategory} />,
     );
 
-    await user.click(screen.getByRole('button', { name: 'Select category' }));
+    await user.click(screen.getByRole('button', { name: 'Select category: All categories' }));
     await user.click(screen.getByRole('option', { name: 'Tokens' }));
 
     expect(setCategory).toHaveBeenCalledWith('TOKENS');

@@ -88,13 +88,32 @@ export class DownloadsPage extends BasePage {
     await this.page.locator('button[id*="expand-toggle"]').first().click();
   }
 
-  async openDropdownOptionLabels(dropdownDataTestId: string): Promise<string[]> {
+  async openDropdownOptionLabels(
+    dropdownDataTestId: string,
+    { enabledOnly = false }: { enabledOnly?: boolean } = {},
+  ): Promise<string[]> {
     const toggle = this.page.getByTestId(dropdownDataTestId);
     await toggle.click();
-    const options = await this.page.getByRole('listbox').getByRole('option').allTextContents();
+
+    const options = this.page.getByRole('listbox').getByRole('option');
+    const count = await options.count();
+    const labels: string[] = [];
+
+    for (let i = 0; i < count; i++) {
+      const option = options.nth(i);
+      if (enabledOnly) {
+        const isDisabled =
+          (await option.isDisabled()) || (await option.getAttribute('aria-disabled')) === 'true';
+        if (isDisabled) {
+          continue;
+        }
+      }
+      labels.push(((await option.textContent()) ?? '').trim());
+    }
+
     await this.page.keyboard.press('Escape');
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    return options.map((label) => label.trim());
+    return labels;
   }
 
   async allDropdownOptions(dropdownDataTestId: string, testValues: string[]): Promise<void> {
@@ -102,6 +121,8 @@ export class DownloadsPage extends BasePage {
   }
 
   async enabledDropdownOptions(dropdownDataTestId: string, testValues: string[]): Promise<void> {
-    expect(await this.openDropdownOptionLabels(dropdownDataTestId)).toEqual(testValues);
+    expect(await this.openDropdownOptionLabels(dropdownDataTestId, { enabledOnly: true })).toEqual(
+      testValues,
+    );
   }
 }

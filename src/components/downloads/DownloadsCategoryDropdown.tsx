@@ -32,7 +32,7 @@ const DownloadsCategoryDropdown = ({
       onClick={() => setIsOpen(!isOpen)}
       isExpanded={isOpen}
       isFullWidth
-      aria-label="Select category"
+      aria-label={`Select category: ${selectedLabel}`}
       data-testid="downloads-category-dropdown"
     >
       {selectedLabel}

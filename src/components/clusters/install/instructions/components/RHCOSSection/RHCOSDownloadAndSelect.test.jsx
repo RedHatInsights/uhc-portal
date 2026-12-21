@@ -60,7 +60,7 @@ describe('<RHCOSDownloadAndSelect />', () => {
   it('displays the arch options', async () => {
     const { user } = render(<RHCOSDownloadAndSelect {...defaultProps} />);
 
-    await user.click(screen.getByRole('button', { name: 'select-arch-dropdown' }));
+    await user.click(screen.getByRole('button', { name: 'Select architecture: x86_64' }));
 
     expect(screen.getByRole('option', { name: 'x86_64' })).toBeInTheDocument();
     expect(screen.getByRole('option', { name: 'aarch64' })).toBeInTheDocument();
