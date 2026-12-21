@@ -13,9 +13,6 @@ export const CLUSTER_LIST_PATH = '/cluster-list';
 /** New tabbed cluster list path */
 export const TABBED_CLUSTER_LIST_PATH = '/clusters/list';
 
-/** Seaplane (V2) cluster details path */
-export const SEAPLANE_CLUSTER_DETAILS_PATH = '/seaplane/clusters/:id';
-
 /**
  * Hook that returns the appropriate cluster list path based on the TABBED_CLUSTERS feature flag.
  * Use this in React components instead of the static CLUSTER_LIST_PATH constant.
