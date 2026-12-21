@@ -37,6 +37,7 @@ import {
   TABBED_CLUSTERS,
 } from '~/queries/featureGates/featureConstants';
 import { useFeatureGate } from '~/queries/featureGates/useFetchFeatureGate';
+import config from '~/config';
 import { isRestrictedEnv } from '~/restrictedEnv';
 import apiRequest from '~/services/apiRequest';
 
@@ -240,7 +241,9 @@ const Router: React.FC<RouterProps> = ({ planType, clusterId, externalClusterId 
           element={<InsightsAdvisorRedirector />}
         />
         <Route path="/details/:id" element={<ClusterDetailsClusterOrExternalIdMR />} />
-        <Route path="/seaplane/details/:id" element={<SeaplaneClusterDetails />} />
+        {config.envOverride === 'mockdata' && (
+          <Route path="/seaplane/details/:id" element={<SeaplaneClusterDetails />} />
+        )}
         <Route path="/register" element={<RegisterCluster />} />
         <Route path="/quota/resource-limits" element={<Quota marketplace />} />
         <Route path="/quota" element={<Quota />} />
