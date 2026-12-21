@@ -217,8 +217,10 @@ describe('<ScaleClusterDialog />', () => {
 
     const { user } = withState(defaultState, true).render(<ScaleClusterDialog />);
 
-    await user.click(screen.getByRole('button', { name: 'Load Balancers' }));
-    await user.click(screen.getByRole('option', { name: '0' }));
+    await user.selectOptions(
+      screen.getByRole('combobox', { name: 'Load Balancers' }),
+      screen.getByRole('option', { name: '0' }),
+    );
 
     expect(screen.getByRole('button', { name: 'Apply' })).not.toBeDisabled();
     await user.click(screen.getByRole('button', { name: 'Apply' }));
@@ -240,8 +242,10 @@ describe('<ScaleClusterDialog />', () => {
     const { user } = withState(defaultState, true).render(<ScaleClusterDialog />);
 
     // Change a value to enable the Apply button
-    await user.click(screen.getByRole('button', { name: 'Load Balancers' }));
-    await user.click(screen.getByRole('option', { name: '0' }));
+    await user.selectOptions(
+      screen.getByRole('combobox', { name: 'Load Balancers' }),
+      screen.getByRole('option', { name: '0' }),
+    );
 
     // Submit the form
     await user.click(screen.getByRole('button', { name: 'Apply' }));

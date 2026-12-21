@@ -5,11 +5,9 @@ import isEqual from 'lodash/isEqual';
 import {
   Alert,
   FormGroup,
-  MenuToggle,
-  MenuToggleElement,
-  Select,
-  SelectList,
-  SelectOption,
+  FormSelect,
+  FormSelectOption,
+  FormSelectProps,
 } from '@patternfly/react-core';
 
 import { getGcpCcsCredentials } from '~/components/clusters/wizards/common/utils/ccsCredentials';
@@ -20,11 +18,15 @@ import { useGlobalState } from '~/redux/hooks/useGlobalState';
 import { CloudVpc } from '~/types/clusters_mgmt.v1';
 
 interface GcpVpcSubnetSelectFieldProps {
-  input: FieldInputProps<string>;
-  meta: FieldMetaProps<string>;
+  input: FieldInputProps<FormSelectProps>;
+  meta: FieldMetaProps<FormSelectProps>;
   placeholder: string;
   emptyPlaceholder: string;
   label: string;
+  credentials: string;
+  region: string;
+  hasDependencies: boolean;
+  matchesDependencies: boolean;
   helperText?: string;
 }
 
@@ -52,7 +54,6 @@ export const GcpVpcSubnetSelectField = ({
     const selectedVPC = vpcs?.data?.items?.find((item: CloudVpc) => item.name === vpcName);
     return selectedVPC?.subnets || [];
   }, [vpcName, vpcs?.data?.items]);
-  const [isOpen, setIsOpen] = React.useState(false);
 
   const isCurrentValueIrrelevant = React.useMemo(() => {
     if (!input.value) {
@@ -77,38 +78,32 @@ export const GcpVpcSubnetSelectField = ({
     }
   }, [input, isCurrentValueIrrelevant]);
 
-  const hasItems = showOptions && items.length > 0;
-  const value = isCurrentValueIrrelevant ? '' : String(input.value ?? '');
+  const selectOptions = React.useMemo(() => {
+    let options: React.ReactNode;
 
-  const toggleLabel = (() => {
-    if (hasItems) {
-      return value || placeholder;
+    if (showOptions) {
+      if (items.length > 0) {
+        options = (
+          <>
+            <FormSelectOption isDisabled isPlaceholder value="" label={placeholder} />
+            {items.map((item: string) => (
+              <FormSelectOption key={item} value={item} label={item} />
+            ))}
+          </>
+        );
+      } else {
+        options = <FormSelectOption isDisabled isPlaceholder value="" label={emptyPlaceholder} />;
+      }
+    } else if (vpcs.pending) {
+      options = <FormSelectOption isDisabled value="" label="Loading..." />;
+    } else {
+      options = <FormSelectOption isDisabled value="" label="" />;
     }
-    if (vpcs.pending) {
-      return 'Loading...';
-    }
-    if (showOptions && items.length === 0) {
-      return emptyPlaceholder;
-    }
-    return '';
-  })();
 
-  const toggle = (toggleRef: React.Ref<MenuToggleElement>) => (
-    <MenuToggle
-      ref={toggleRef}
-      name={input.name}
-      onBlur={input.onBlur}
-      onClick={() => setIsOpen(!isOpen)}
-      isExpanded={isOpen}
-      isDisabled={!hasItems}
-      isFullWidth
-      aria-label={label}
-      className="form-select-menu-toggle"
-      status={meta.touched && meta.error ? 'danger' : undefined}
-    >
-      {toggleLabel}
-    </MenuToggle>
-  );
+    return options;
+  }, [emptyPlaceholder, items, placeholder, showOptions, vpcs.pending]);
+
+  const { onChange, ...restInput } = input;
 
   return (
     <FormGroup label={label} fieldId={input.name}>
@@ -121,29 +116,14 @@ export const GcpVpcSubnetSelectField = ({
           Verify that your entered service account details are correct
         </Alert>
       )}
-      <Select
-        isOpen={isOpen}
-        selected={value}
-        onSelect={(_event, selection) => {
-          input.onChange(String(selection));
-          setIsOpen(false);
-        }}
-        onOpenChange={setIsOpen}
-        toggle={toggle}
-        shouldFocusToggleOnSelect
-        isScrollable
-        maxMenuHeight="20em"
+      <FormSelect
+        aria-label={label}
+        isDisabled={!(showOptions && items.length > 0)}
+        {...restInput}
+        onChange={(_event, value) => onChange(value)}
       >
-        <SelectList>
-          {hasItems
-            ? items.map((item: string) => (
-                <SelectOption key={item} value={item}>
-                  {item}
-                </SelectOption>
-              ))
-            : null}
-        </SelectList>
-      </Select>
+        {selectOptions}
+      </FormSelect>
 
       <FormGroupHelperText touched={meta.touched} error={meta.error}>
         {helperText}

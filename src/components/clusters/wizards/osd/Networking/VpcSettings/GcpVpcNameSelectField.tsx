@@ -6,11 +6,9 @@ import { useDispatch } from 'react-redux';
 import {
   Alert,
   FormGroup,
-  MenuToggle,
-  MenuToggleElement,
-  Select,
-  SelectList,
-  SelectOption,
+  FormSelect,
+  FormSelectOption,
+  FormSelectProps,
 } from '@patternfly/react-core';
 
 import { CloudProviderType } from '~/components/clusters/wizards/common/constants';
@@ -23,11 +21,15 @@ import { useGlobalState } from '~/redux/hooks/useGlobalState';
 import { CloudVpc } from '~/types/clusters_mgmt.v1';
 
 interface GcpVpcNameSelectFieldProps {
-  input: FieldInputProps<string>;
-  meta: FieldMetaProps<string>;
+  input: FieldInputProps<FormSelectProps>;
+  meta: FieldMetaProps<FormSelectProps>;
   placeholder: string;
   emptyPlaceholder: string;
   label: string;
+  credentials: string;
+  region: string;
+  hasDependencies: boolean;
+  matchesDependencies: boolean;
   helperText?: string;
 }
 
@@ -52,7 +54,31 @@ export const GcpVpcNameSelectField = ({
     vpcs.region === region;
   const showOptions = matchesDependencies && vpcs.fulfilled;
   const items = React.useMemo(() => vpcs?.data?.items || [], [vpcs?.data?.items]);
-  const [isOpen, setIsOpen] = React.useState(false);
+
+  const selectOptions = React.useMemo(() => {
+    let options: React.ReactNode;
+
+    if (showOptions) {
+      if (items.length > 0) {
+        options = (
+          <>
+            <FormSelectOption isDisabled isPlaceholder value="" label={placeholder} />
+            {items.map(({ name }: { name: string }) => (
+              <FormSelectOption key={name} value={name} label={name || ''} />
+            ))}
+          </>
+        );
+      } else {
+        options = <FormSelectOption isDisabled isPlaceholder value="" label={emptyPlaceholder} />;
+      }
+    } else if (vpcs.pending) {
+      options = <FormSelectOption isDisabled value="" label="Loading..." />;
+    } else {
+      options = <FormSelectOption isDisabled value="" label="" />;
+    }
+
+    return options;
+  }, [showOptions, vpcs.pending, items, placeholder, emptyPlaceholder]);
 
   const isCurrentValueIrrelevant = React.useMemo(() => {
     if (!input.value) {
@@ -67,8 +93,8 @@ export const GcpVpcNameSelectField = ({
 
     if (matchesDependencies && vpcs.fulfilled) {
       // Made request and current value is no longer valid.
-      const vpcItems: CloudVpc[] = vpcs.data?.items || [];
-      return !vpcItems.some((item) => item.name === input.value.toString());
+      const items: CloudVpc[] = vpcs.data?.items || [];
+      return !items.some((item) => item.name === input.value.toString());
     }
 
     return false;
@@ -94,38 +120,7 @@ export const GcpVpcNameSelectField = ({
     gcpAuthType,
   ]);
 
-  const hasItems = showOptions && items.length > 0;
-  const value = isCurrentValueIrrelevant ? '' : String(input.value ?? '');
-
-  const toggleLabel = (() => {
-    if (hasItems) {
-      return value || placeholder;
-    }
-    if (vpcs.pending) {
-      return 'Loading...';
-    }
-    if (showOptions && items.length === 0) {
-      return emptyPlaceholder;
-    }
-    return '';
-  })();
-
-  const toggle = (toggleRef: React.Ref<MenuToggleElement>) => (
-    <MenuToggle
-      ref={toggleRef}
-      name={input.name}
-      onBlur={input.onBlur}
-      onClick={() => setIsOpen(!isOpen)}
-      isExpanded={isOpen}
-      isDisabled={!hasItems}
-      isFullWidth
-      aria-label={label}
-      className="form-select-menu-toggle"
-      status={meta.touched && meta.error ? 'danger' : undefined}
-    >
-      {toggleLabel}
-    </MenuToggle>
-  );
+  const { onChange, ...restInput } = input;
 
   return (
     <FormGroup label={label} fieldId={input.name}>
@@ -138,29 +133,14 @@ export const GcpVpcNameSelectField = ({
           Verify that your entered service account details are correct
         </Alert>
       )}
-      <Select
-        isOpen={isOpen}
-        selected={value}
-        onSelect={(_event, selection) => {
-          input.onChange(String(selection));
-          setIsOpen(false);
-        }}
-        onOpenChange={setIsOpen}
-        toggle={toggle}
-        shouldFocusToggleOnSelect
-        isScrollable
-        maxMenuHeight="20em"
+      <FormSelect
+        aria-label={label}
+        isDisabled={!(showOptions && items.length > 0)}
+        {...restInput}
+        onChange={(_event, value) => onChange(value)}
       >
-        <SelectList>
-          {hasItems
-            ? items.map(({ name }: { name: string }) => (
-                <SelectOption key={name} value={name}>
-                  {name || ''}
-                </SelectOption>
-              ))
-            : null}
-        </SelectList>
-      </Select>
+        {selectOptions}
+      </FormSelect>
 
       <FormGroupHelperText touched={meta.touched} error={meta.error}>
         {helperText}
