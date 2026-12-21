@@ -1,5 +1,4 @@
-import { containsCidr, overlapCidr } from 'cidr-tools';
-import IPCIDR from 'ip-cidr';
+import { containsCidr, normalizeCidr, overlapCidr } from 'cidr-tools';
 import { ValidationError, Validator } from 'jsonschema';
 import { get, inRange } from 'lodash';
 
@@ -940,10 +939,7 @@ const subnetCidrs = (
 
   const erroredSubnets: ErroredSubnet[] = [];
 
-  const startingIP = (cidr: string) => {
-    const ip = new IPCIDR(cidr);
-    return ip.start().toString();
-  };
+  const startingIP = (cidr: string) => normalizeCidr(cidr).split('/')[0];
 
   const compareCidrs = (shouldInclude: boolean) => {
     if (shouldInclude) {
