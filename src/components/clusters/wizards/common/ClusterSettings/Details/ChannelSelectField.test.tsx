@@ -1,6 +1,7 @@
 import React from 'react';
 import { Formik } from 'formik';
 
+import { FieldId } from '~/components/clusters/wizards/common';
 import { checkAccessibility, render, screen } from '~/testUtils';
 import { Version } from '~/types/clusters_mgmt.v1';
 
@@ -47,12 +48,30 @@ describe('<ChannelSelectField />', () => {
     await checkAccessibility(container);
   });
 
-  it('renders channels when available', () => {
-    buildComponent({ clusterVersion: defaultVersion });
+  it('renders channels when available', async () => {
+    const { user } = buildComponent({ clusterVersion: defaultVersion });
 
-    expect(screen.getByText('candidate-4.19')).toBeInTheDocument();
-    expect(screen.getByText('candidate-4.20')).toBeInTheDocument();
-    expect(screen.getByText('fast-4.19')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Channel' }));
+
+    expect(screen.getByRole('option', { name: 'Select a channel' })).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: 'candidate-4.19' })).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: 'candidate-4.20' })).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: 'fast-4.19' })).toBeInTheDocument();
+  });
+
+  it('allows clearing the selected channel', async () => {
+    const { user } = render(
+      <Formik initialValues={{ [FieldId.VersionChannel]: 'fast-4.19' }} onSubmit={() => {}}>
+        <ChannelSelectField clusterVersion={defaultVersion} />
+      </Formik>,
+    );
+
+    expect(screen.getByRole('button', { name: 'Channel' })).toHaveTextContent('fast-4.19');
+
+    await user.click(screen.getByRole('button', { name: 'Channel' }));
+    await user.click(screen.getByRole('option', { name: 'Select a channel' }));
+
+    expect(screen.getByRole('button', { name: 'Channel' })).toHaveTextContent('Select a channel');
   });
 
   it('renders popover hint', () => {
@@ -69,7 +88,7 @@ describe('<ChannelSelectField />', () => {
         screen.queryByText('No channels available for the selected version'),
       ).not.toBeInTheDocument();
       expect(screen.queryByText('candidate-4.19')).not.toBeInTheDocument();
-      expect(screen.getByRole('combobox', { name: 'Channel' })).toBeDisabled();
+      expect(screen.getByRole('button', { name: 'Channel' })).toBeDisabled();
     });
   });
 
@@ -80,7 +99,7 @@ describe('<ChannelSelectField />', () => {
       expect(
         screen.getByText('No channels available for the selected version'),
       ).toBeInTheDocument();
-      expect(screen.getByRole('combobox', { name: 'Channel' })).toBeDisabled();
+      expect(screen.getByRole('button', { name: 'Channel' })).toBeDisabled();
     });
   });
 });
