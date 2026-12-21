@@ -22,8 +22,9 @@ flowchart TD
   Current["Current feature behavior"] --> B
   Files["Changed files"] --> Current
   Tests["Matching tests"] --> Current
-  B --> C["3. Find issues<br/>Bugs, regressions, and E2E gaps in the new commits"]
-  C --> D["4. Write the report<br/>Group findings by severity"]
+  B --> C["3. Find issues<br/>Code review, regressions, E2E gaps"]
+  C --> D["4. Behavioral testing"]
+  D --> E["5. Write the report<br/>Group findings by severity"]
 ```
 
 ### Step 1 — Identify scope
@@ -58,7 +59,7 @@ For every file touched by the diff:
 
 ### Step 3 — Identify functional bugs, regression impacts, and E2E coverage bugs
 
-Focus only on issues introduced by the new commits. Do not report pre-existing issues.
+Unless the user requests a broader scope, focus only on issues introduced by the new commits. Do not report pre-existing issues in that default scope. Findings here are from the diff, specs, and acceptance criteria — confirm or refute them in Step 4.
 
 Look for:
 - Logic errors, off-by-one, incorrect conditions, missing guard clauses
@@ -70,15 +71,19 @@ Look for:
 **Report both of the following as bugs** (use the same bug template and severity headings — do not treat them as notes-only):
 
 1. **Missing Playwright E2E coverage** — new or changed user-facing behaviour has no matching Playwright spec (direct or route/page match) that asserts the new behaviour. File a dedicated bug (e.g. `BUG-00N · Missing E2E coverage for <flow>`).
-2. **Stale / required Playwright E2E updates** — the feature change alters UI, selectors, flows, or assertions that existing Playwright specs or page objects rely on. File a dedicated bug (e.g. `BUG-00N · E2E specs need update for <change>`) listing the affected `playwright/e2e/` and `playwright/page-objects/` files and what must change.
+2. **Stale Playwright E2E updates** — when an **intentional** change alters UI, selectors, or flows that existing specs or page objects still assert the old way, file `BUG-00N · E2E specs need update for <change>` (list affected `playwright/e2e/` and `playwright/page-objects/` files). Confirm intended behaviour from the PR and acceptance criteria before filing. If a change breaks E2E but contradicts that intent, treat it as a functional regression and leave assertions unchanged — do not file an E2E-update bug or relax specs to match bad code.
 
 **Regression impact analysis** — for each bug or risky change, assess:
 - Which existing features, pages, or user flows could break as a side effect
 - Whether shared utilities, mock data, or page objects were modified in ways that affect other consumers (check all consumers, not just the feature under review)
-- Whether the change alters behaviour that existing Playwright or unit tests rely on (even if those tests still pass, the tested behaviour may have shifted)
+- Whether the change alters behaviour that existing Playwright or unit tests rely on (unintended shifts are regressions, not stale tests)
 - The blast radius: is the impact isolated to one component, or does it ripple across multiple views
 
-### Step 4 — Output the bug report
+### Step 4 — Behavioral testing
+
+Before the report, exercise the PR locally and run affected automated tests per [`docs/pull-request-process.md`](pull-request-process.md). If local or test setup cannot be completed (configuration, credentials, environment, or agent limitations), skip this step, note that in the report, and continue to Step 5.
+
+### Step 5 — Output the bug report
 
 Print the report inline using the template below. Group bugs under severity headings.
 
@@ -161,5 +166,5 @@ Diff base: `<base-branch>`  |  Commits reviewed: <N>  |  Files changed: <N>
 | Severity | Criteria |
 |----------|----------|
 | 🔴 Critical | Data loss, security hole, crash, blocks core user flow |
-| 🟡 Major | Wrong output, broken feature, regression visible to most users; existing E2E/page objects that would fail or assert wrong behaviour after the change |
-| 🟠 Minor | Edge case, cosmetic glitch, misleading label, low-traffic path; missing E2E coverage (always minor, regardless of path); minor selector/assertion updates needed |
+| 🟡 Major | Wrong output, broken feature, regression visible to most users; existing E2E/page objects that would fail while product intent is unchanged |
+| 🟠 Minor | Edge case, cosmetic glitch, misleading label, low-traffic path; missing E2E coverage (always minor, regardless of path); stale E2E/page-object updates after intentional UI or flow changes |
