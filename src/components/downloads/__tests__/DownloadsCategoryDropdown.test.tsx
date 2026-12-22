@@ -25,6 +25,7 @@ describe('<DownloadsCategoryDropdown />', () => {
 
     await user.click(screen.getByRole('button', { name: 'Select category: Developer tools' }));
 
+    expect(screen.getByRole('listbox', { name: 'Download category options' })).toBeInTheDocument();
     expect(screen.getAllByRole('option')).toHaveLength(downloadsCategories().length);
   });
 

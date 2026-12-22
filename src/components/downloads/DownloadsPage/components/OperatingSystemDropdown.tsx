@@ -60,7 +60,7 @@ const OperatingSystemDropdown = ({
       toggle={toggle}
       shouldFocusToggleOnSelect
     >
-      <SelectList>
+      <SelectList aria-label="Operating system options">
         {options.map(({ value, label }) => (
           <SelectOption key={value} value={value}>
             {label}

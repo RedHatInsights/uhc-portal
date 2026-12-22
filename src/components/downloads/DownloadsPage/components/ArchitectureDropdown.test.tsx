@@ -25,6 +25,7 @@ describe('<ArchitectureDropdown />', () => {
     );
 
     await user.click(screen.getByRole('button', { name: 'Select architecture: x86_64' }));
+    expect(screen.getByRole('listbox', { name: 'Architecture options' })).toBeInTheDocument();
     await user.click(screen.getByRole('option', { name: 'ppc64le' }));
 
     expect(setArchitecture).toHaveBeenCalledWith('ppc');

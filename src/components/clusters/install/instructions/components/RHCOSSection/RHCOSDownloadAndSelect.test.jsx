@@ -62,6 +62,7 @@ describe('<RHCOSDownloadAndSelect />', () => {
 
     await user.click(screen.getByRole('button', { name: 'Select architecture: x86_64' }));
 
+    expect(screen.getByRole('listbox', { name: 'Architecture options' })).toBeInTheDocument();
     expect(screen.getByRole('option', { name: 'x86_64' })).toBeInTheDocument();
     expect(screen.getByRole('option', { name: 'aarch64' })).toBeInTheDocument();
     expect(screen.getByRole('option', { name: 'ppc64le' })).toBeInTheDocument();

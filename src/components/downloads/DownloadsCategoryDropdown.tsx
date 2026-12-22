@@ -51,7 +51,7 @@ const DownloadsCategoryDropdown = ({
       toggle={toggle}
       shouldFocusToggleOnSelect
     >
-      <SelectList>
+      <SelectList aria-label="Download category options">
         {categories.map((category) => (
           <SelectOption key={category.key} value={category.key}>
             {category.title}

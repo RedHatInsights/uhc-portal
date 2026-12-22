@@ -65,7 +65,7 @@ const ArchitectureDropdown = ({
       toggle={toggle}
       shouldFocusToggleOnSelect
     >
-      <SelectList>
+      <SelectList aria-label="Architecture options">
         {options.map(({ value, label }) => (
           <SelectOption key={value} value={value}>
             {label}

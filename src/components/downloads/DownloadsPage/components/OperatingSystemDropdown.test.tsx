@@ -24,6 +24,7 @@ describe('<OperatingSystemDropdown />', () => {
     );
 
     await user.click(screen.getByRole('button', { name: 'Select OS: Select OS' }));
+    expect(screen.getByRole('listbox', { name: 'Operating system options' })).toBeInTheDocument();
     await user.click(screen.getByRole('option', { name: 'Linux' }));
 
     expect(setOS).toHaveBeenCalledWith('linux');

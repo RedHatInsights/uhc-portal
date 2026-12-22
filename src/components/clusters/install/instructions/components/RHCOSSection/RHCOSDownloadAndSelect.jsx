@@ -69,7 +69,7 @@ const RHCOSDownloadAndSelect = ({ token, pendoID, rhcosDownloads }) => {
           toggle={toggle}
           shouldFocusToggleOnSelect
         >
-          <SelectList>
+          <SelectList aria-label="Architecture options">
             {architectureOptions.map(({ value, label }) => (
               <SelectOption key={`arch.${value}`} value={value}>
                 {label}
