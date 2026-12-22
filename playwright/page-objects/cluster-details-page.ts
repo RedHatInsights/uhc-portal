@@ -401,6 +401,15 @@ export class ClusterDetailsPage extends BasePage {
     return this.page.getByTestId('clusterAutoscalingStatus');
   }
 
+  clusterAutoscalingLabel(): Locator {
+    return this.page.getByText('Cluster autoscaling', { exact: true });
+  }
+
+  async expectOverviewClusterAutoscalingHidden(): Promise<void> {
+    await expect(this.clusterAutoscalingLabel()).toHaveCount(0);
+    await expect(this.clusterAutoScalingStatus()).toHaveCount(0);
+  }
+
   clusterAdditionalEncryptionStatus(): Locator {
     return this.page.getByTestId('etcEncryptionStatus');
   }

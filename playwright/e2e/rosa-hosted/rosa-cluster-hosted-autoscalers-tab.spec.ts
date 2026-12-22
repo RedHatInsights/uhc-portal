@@ -1,0 +1,77 @@
+import { expect, test } from '../../fixtures/pages';
+import { resolveClusterName } from '../../support/auth-config';
+import { CLUSTER_LIST_ROUTE } from '../../support/playwright-constants';
+
+const clusterProfiles = require('../../fixtures/rosa-hosted/rosa-cluster-hosted-public-advanced-creation.spec.json');
+const autoscalerFixture = require('../../fixtures/rosa-hosted/rosa-cluster-hosted-autoscalers-tab.spec.json');
+
+const day1Profile = clusterProfiles['rosa-hosted-public-advanced']['day1-profile'];
+
+const {
+  generalFieldLabels,
+  scaleDownDetailLabels,
+  scaleDownConfigurationLabel,
+}: {
+  generalFieldLabels: string[];
+  scaleDownDetailLabels: string[];
+  scaleDownConfigurationLabel: string;
+} = autoscalerFixture;
+
+test.describe.serial(
+  'ROSA HCP Day2 - Autoscalers tab',
+  {
+    tag: ['@day2', '@rosa-hosted', '@rosa', '@hcp', '@autoscaler', '@advanced', '@public'],
+  },
+  () => {
+    const clusterName = resolveClusterName(day1Profile.ClusterName);
+
+    test.beforeAll(async ({ navigateTo, clusterListPage }) => {
+      await navigateTo(CLUSTER_LIST_ROUTE);
+      await clusterListPage.waitForDataReady();
+      await clusterListPage.isClusterListScreen();
+    });
+
+    test('Navigate to cluster and verify Overview hides Cluster autoscaling', async ({
+      clusterListPage,
+      clusterDetailsPage,
+    }) => {
+      await clusterListPage.filterTxtField().fill(clusterName);
+      await clusterListPage.waitForDataReady();
+      await clusterListPage.openClusterDefinition(clusterName, 'startsWith');
+      await clusterDetailsPage.waitForClusterDetailsLoad();
+      await clusterDetailsPage.isClusterDetailsPage(clusterName);
+
+      await clusterDetailsPage.navigateToOverviewTab();
+      await clusterDetailsPage.expectOverviewClusterAutoscalingHidden();
+    });
+
+    test('Open Autoscalers tab and verify Cluster autoscaler card', async ({ autoscalersPage }) => {
+      await autoscalersPage.expectAutoscalersTabVisible();
+      await autoscalersPage.navigateToAutoscalersTab();
+      await autoscalersPage.isAutoscalersPage();
+    });
+
+    test('Verify general autoscaler field labels and values', async ({ autoscalersPage }) => {
+      await autoscalersPage.expectFieldLabelsVisible(generalFieldLabels);
+      await autoscalersPage.expectFieldValuesPresent(generalFieldLabels);
+    });
+
+    test('Verify scale down configuration layout', async ({ autoscalersPage }) => {
+      await expect(autoscalersPage.fieldTerm(scaleDownConfigurationLabel)).toBeVisible();
+
+      const scaleDownValue = (
+        await autoscalersPage.scaleDownConfigurationValue().textContent()
+      )?.trim();
+
+      if (scaleDownValue === 'Enabled') {
+        await autoscalersPage.expectScaleDownEnabledLayout(scaleDownDetailLabels);
+      } else if (scaleDownValue === 'Disabled') {
+        await autoscalersPage.expectScaleDownDisabledLayout(scaleDownDetailLabels);
+      } else {
+        throw new Error(
+          `Unexpected Scale down configuration value: "${scaleDownValue}". Expected Enabled or Disabled.`,
+        );
+      }
+    });
+  },
+);
