@@ -14,7 +14,8 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-PLAYWRIGHT_ENV_FILE="$REPO_ROOT/playwright.env.json"
+# Configuration file location (repo root by default; override for CI work copies)
+PLAYWRIGHT_ENV_FILE="${PLAYWRIGHT_ENV_FILE:-$REPO_ROOT/playwright.env.json}"
 WIF_FIREWALL_SCRIPT="${SCRIPT_DIR}/create-wif-and-firewall-rules.sh"
 
 # Configuration (override via CLI flags or env vars)
@@ -762,10 +763,13 @@ EOF
 # Use cat (not mv): file bind mounts cannot be replaced with mv
 # ("Device or resource busy").
 # If cat to dest fails, keep tmp so the updated JSON is not lost and can be retried.
+# Temp and dest are mode 0600 so umask 022 cannot leave credential JSON world-readable.
 replace_file_from_stdout() {
   local dest=$1
   shift
-  local tmp="${dest}.tmp"
+  local tmp
+  tmp="$(mktemp "${dest}.XXXXXX")"
+  chmod 600 "${tmp}" || true
   if ! "$@" > "${tmp}"; then
     rm -f "${tmp}"
     return 1
@@ -773,6 +777,7 @@ replace_file_from_stdout() {
   if ! cat "${tmp}" > "${dest}"; then
     return 1
   fi
+  chmod 600 "${dest}" || true
   rm -f "${tmp}"
 }
 
@@ -889,6 +894,7 @@ update_playwright_env() {
     else
       jq -n --argjson gcp "${gcp_infra_json}" '{ QE_INFRA_GCP: $gcp }' > "${PLAYWRIGHT_ENV_FILE}"
     fi
+    chmod 600 "${PLAYWRIGHT_ENV_FILE}" || true
   fi
 
   print_status "Updated ${PLAYWRIGHT_ENV_FILE}"
@@ -1304,9 +1310,11 @@ run_wif_firewall_helper() {
   fi
   [[ "${FW_SKIP_SHARED}" == "true" ]] && args+=(--skip-shared)
   [[ "${UPDATE_PLAYWRIGHT_ENV}" != "true" ]] && args+=(--skip-env-update)
+  # Pass the resolved env path so the child does not fall back to repo-root JSON.
+  args+=(--env-file "${PLAYWRIGHT_ENV_FILE}")
 
   print_status "Running ${WIF_FIREWALL_SCRIPT} (${action})..."
-  bash "${WIF_FIREWALL_SCRIPT}" "${args[@]}"
+  PLAYWRIGHT_ENV_FILE="${PLAYWRIGHT_ENV_FILE}" bash "${WIF_FIREWALL_SCRIPT}" "${args[@]}"
 }
 
 cleanup_infrastructure() {
@@ -1318,8 +1326,15 @@ cleanup_infrastructure() {
   check_prereqs
 
   # Delete BYO firewall rules before tearing down VPCs they reference.
+  # Keep going if OCM firewall lookup fails — otherwise static FIREWALL_RULES_NAME
+  # leftovers can block deletion of the ephemeral VPC itself. Still return nonzero
+  # afterward so callers know shared-VPC / OCM firewall cleanup was incomplete.
+  local fw_cleanup_failed=0
   if has_firewall_names_in_env || [[ "${WITH_FIREWALL}" == "true" ]]; then
-    run_wif_firewall_helper cleanup
+    if ! run_wif_firewall_helper cleanup; then
+      print_warning "Firewall cleanup failed; continuing with VPC teardown"
+      fw_cleanup_failed=1
+    fi
   else
     print_status "No FIREWALL_RULES_NAME keys in playwright.env.json; skipping firewall cleanup"
   fi
@@ -1331,7 +1346,16 @@ cleanup_infrastructure() {
   cleanup_named_vpc "${NON_PSC_VPC_NAME}" "${NON_PSC_ROUTER_NAME}" "${NON_PSC_NAT_NAME}" \
     "${NON_PSC_CONTROLPLANE_SUBNET}" "${NON_PSC_COMPUTE_SUBNET}" ""
 
-  cleanup_playwright_env
+  if [[ "${UPDATE_PLAYWRIGHT_ENV}" == "true" ]]; then
+    cleanup_playwright_env
+  else
+    print_warning "Skipping playwright.env.json cleanup (UPDATE_PLAYWRIGHT_ENV=false)"
+  fi
+
+  if [[ "${fw_cleanup_failed}" -ne 0 ]]; then
+    print_error "Cleanup finished with firewall failures (VPC teardown attempted)"
+    exit 1
+  fi
   print_status "Cleanup completed"
 }
 

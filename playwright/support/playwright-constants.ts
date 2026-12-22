@@ -29,7 +29,8 @@ export const RESULTS_DIR = 'playwright-artifacts/results';
 // ==================== Configuration Files ====================
 
 /**
- * Path to the playwright environment configuration file
+ * Default path to the playwright environment configuration file (repo root).
+ * Override at runtime with PLAYWRIGHT_ENV_FILE (honored by playwright.config.ts).
  * Contains environment-specific variables like BASE_URL, credentials, etc.
  */
 export const ENV_CONFIG_PATH = 'playwright.env.json';

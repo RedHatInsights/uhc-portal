@@ -19,7 +19,8 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-PLAYWRIGHT_ENV_FILE="$REPO_ROOT/playwright.env.json"
+# Honor caller override (CI work copy / parent helper); fall back to repo root.
+PLAYWRIGHT_ENV_FILE="${PLAYWRIGHT_ENV_FILE:-$REPO_ROOT/playwright.env.json}"
 
 # Configuration (override via CLI flags or env vars)
 PROJECT_ID="${PROJECT_ID:-$(gcloud config get-value project 2>/dev/null || true)}"
@@ -397,6 +398,7 @@ replace_file_from_stdout() {
     rm -f "${tmp}"
     return 1
   fi
+  chmod 600 "${tmp}"
   if ! cat "${tmp}" > "${dest}"; then
     return 1
   fi
@@ -418,7 +420,9 @@ update_playwright_env() {
     exit 1
   fi
 
-  cp "${PLAYWRIGHT_ENV_FILE}" "${PLAYWRIGHT_ENV_FILE}.backup.$(date +%Y%m%d_%H%M%S)"
+  local _backup="${PLAYWRIGHT_ENV_FILE}.backup.$(date +%Y%m%d_%H%M%S)"
+  cp "${PLAYWRIGHT_ENV_FILE}" "${_backup}"
+  chmod 600 "${_backup}"
   print_status "Updating WIF / FIREWALL_RULES_NAME entries in ${PLAYWRIGHT_ENV_FILE}"
 
   if ! replace_file_from_stdout "${PLAYWRIGHT_ENV_FILE}" \
@@ -472,7 +476,9 @@ clear_firewall_names_from_env() {
 
   # Only clear keys for profiles whose delete ran (CREATE_*=true). Preserve names
   # for --skip-public / --skip-private / --skip-shared so skipped rule sets stay configured.
-  cp "${PLAYWRIGHT_ENV_FILE}" "${PLAYWRIGHT_ENV_FILE}.backup.$(date +%Y%m%d_%H%M%S)"
+  local _backup="${PLAYWRIGHT_ENV_FILE}.backup.$(date +%Y%m%d_%H%M%S)"
+  cp "${PLAYWRIGHT_ENV_FILE}" "${_backup}"
+  chmod 600 "${_backup}"
   print_status "Clearing FIREWALL_RULES_NAME keys for deleted firewall profiles in ${PLAYWRIGHT_ENV_FILE}"
   if ! replace_file_from_stdout "${PLAYWRIGHT_ENV_FILE}" \
     jq \
@@ -552,6 +558,8 @@ Configuration (CLI or env):
   --skip-shared                   Do not create/delete Shared VPC firewall rules
   --skip-apply                    In manual mode, generate scripts but do not run them
   --skip-env-update               Do not update playwright.env.json
+  --env-file PATH                 playwright.env.json to read/write
+                                  (default: PLAYWRIGHT_ENV_FILE or repo-root file)
   --cleanup                       Delete firewall rule sets and clear FIREWALL_RULES_NAME
                                   (does not delete WIF configs)
   --help                          Show this help
@@ -703,6 +711,10 @@ while [[ $# -gt 0 ]]; do
     --skip-env-update)
       UPDATE_PLAYWRIGHT_ENV="false"
       shift
+      ;;
+    --env-file)
+      PLAYWRIGHT_ENV_FILE="$2"
+      shift 2
       ;;
     --cleanup)
       MODE="cleanup"
