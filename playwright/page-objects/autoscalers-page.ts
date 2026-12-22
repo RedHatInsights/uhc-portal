@@ -23,7 +23,7 @@ export class AutoscalersPage extends BasePage {
   }
 
   fieldGroup(label: string): Locator {
-    return this.autoscalersTabPanel().getByRole('group', { name: label, exact: true });
+    return this.autoscalersTabPanel().getByTestId(`autoscaler-field-${label}`);
   }
 
   fieldTerm(label: string): Locator {

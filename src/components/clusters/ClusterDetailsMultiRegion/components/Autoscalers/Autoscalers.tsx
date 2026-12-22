@@ -101,7 +101,7 @@ const getHcpClusterAutoscalerFields = (autoscaler: ClusterAutoscaler) => {
 const AutoscalerDescriptionList = ({ fields }: { fields: AutoscalerField[] }) => (
   <DescriptionList columnModifier={{ default: '1Col', lg: '2Col' }}>
     {fields.map((field) => (
-      <DescriptionListGroup key={field.label} role="group" aria-label={field.label}>
+      <DescriptionListGroup key={field.label} data-testid={`autoscaler-field-${field.label}`}>
         <DescriptionListTerm>{field.label}</DescriptionListTerm>
         <DescriptionListDescription>{field.value}</DescriptionListDescription>
       </DescriptionListGroup>

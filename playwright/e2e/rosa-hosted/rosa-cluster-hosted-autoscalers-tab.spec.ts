@@ -1,3 +1,4 @@
+import { HCP_AUTOSCALER } from '../../../src/queries/featureGates/featureConstants';
 import { expect, test } from '../../fixtures/pages';
 import { resolveClusterName } from '../../support/auth-config';
 import { CLUSTER_LIST_ROUTE } from '../../support/playwright-constants';
@@ -25,10 +26,14 @@ test.describe.serial(
   () => {
     const clusterName = resolveClusterName(day1Profile.ClusterName);
 
-    test.beforeAll(async ({ navigateTo, clusterListPage }) => {
+    test.beforeAll(async ({ navigateTo, clusterListPage }, testInfo) => {
+      const gatePromise = clusterListPage.isFeatureGateEnabled(HCP_AUTOSCALER);
       await navigateTo(CLUSTER_LIST_ROUTE);
       await clusterListPage.waitForDataReady();
       await clusterListPage.isClusterListScreen();
+      if (!(await gatePromise)) {
+        testInfo.skip(true, 'ocmui-hcp-autoscaler is disabled in this environment');
+      }
     });
 
     test('Navigate to cluster and verify Overview hides Cluster autoscaling', async ({
