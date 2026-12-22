@@ -68,4 +68,22 @@ describe('<RHCOSDownloadAndSelect />', () => {
     expect(screen.getByRole('option', { name: 'ppc64le' })).toBeInTheDocument();
     expect(screen.getByRole('option', { name: 's390x' })).toBeInTheDocument();
   });
+
+  it('updates the toggle label when a different architecture is chosen', async () => {
+    const { user } = render(<RHCOSDownloadAndSelect {...defaultProps} />);
+
+    await user.click(screen.getByRole('button', { name: 'Select architecture: x86_64' }));
+    await user.click(screen.getByRole('option', { name: 'aarch64' }));
+
+    expect(
+      screen.getByRole('button', { name: 'Select architecture: aarch64' }),
+    ).toBeInTheDocument();
+  });
+
+  it('accepts a single rhcosDownloads object instead of an array', () => {
+    render(<RHCOSDownloadAndSelect {...defaultProps} rhcosDownloads={rhcosOptions.downloads[0]} />);
+
+    expect(screen.getByText('Download RHCOS ISO')).toBeInTheDocument();
+    expect(screen.queryByText('Download RHCOS kernel')).not.toBeInTheDocument();
+  });
 });

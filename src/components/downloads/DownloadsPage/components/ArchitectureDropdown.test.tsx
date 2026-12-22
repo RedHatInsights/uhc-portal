@@ -45,4 +45,21 @@ describe('<ArchitectureDropdown />', () => {
 
     expect(screen.getByRole('button', { name: 'Select architecture: x86_64' })).toBeDisabled();
   });
+
+  it('shows the placeholder label when no architecture is selected', () => {
+    render(
+      <ArchitectureDropdown
+        urls={urls}
+        tool={tools.ODO}
+        channel={channels.STABLE}
+        OS={null}
+        architecture={undefined}
+        setArchitecture={setArchitecture}
+      />,
+    );
+
+    expect(
+      screen.getByRole('button', { name: 'Select architecture: Select architecture' }),
+    ).toBeInTheDocument();
+  });
 });

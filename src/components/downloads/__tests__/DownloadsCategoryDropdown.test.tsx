@@ -39,4 +39,12 @@ describe('<DownloadsCategoryDropdown />', () => {
 
     expect(setCategory).toHaveBeenCalledWith('TOKENS');
   });
+
+  it('falls back to the category key in the toggle label when the key is unknown', () => {
+    render(
+      <DownloadsCategoryDropdown selectedCategory={'UNKNOWN' as 'ALL'} setCategory={setCategory} />,
+    );
+
+    expect(screen.getByRole('button', { name: 'Select category: UNKNOWN' })).toBeInTheDocument();
+  });
 });
