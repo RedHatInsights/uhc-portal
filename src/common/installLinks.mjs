@@ -81,7 +81,7 @@ const links = {
   INSTALL_AGENT_LEARN_MORE: `${RED_HAT_OPENSHIFT_BASE}/install-install_with_agent_based_installer_intro_install_with_agent_based_installer`,
 
   INSTALL_AWSIPI_DOCS_LANDING: `${RED_HAT_OPENSHIFT_BASE}/install-configure_an_aws_account_for_installation_intro_configure_an_aws_account_for_installation`,
-  INSTALL_AWSIPI_LEARN_MORE: `${OCP_DOCS_BASE}/installing_on_aws/installer-provisioned-infrastructure#prerequisites`,
+  INSTALL_AWSIPI_LEARN_MORE: `${RED_HAT_OPENSHIFT_BASE}/install-choosing_an_method_to_install_ocp_on_aws_installer_provisioned_prepare_to_install_on_aws`,
   INSTALL_AWSUPI_GETTING_STARTED: `${RED_HAT_OPENSHIFT_BASE}/install-install_on_aws_upi_intro_install_on_aws_upi`,
   INSTALL_AWS_CUSTOMIZATIONS: `${RED_HAT_OPENSHIFT_BASE}/install-install_on_aws_with_customizations_ipi_intro_install_on_aws_with_customizations_ipi`,
   INSTALL_AWS_VPC: `${RED_HAT_OPENSHIFT_BASE}/install-install_on_aws_in_an_existing_vpc_ipi_intro_install_on_aws_in_an_existing_vpc_ipi`,
@@ -101,13 +101,13 @@ const links = {
 
   INSTALL_BAREMETAL_UPI_GETTING_STARTED: `${RED_HAT_OPENSHIFT_BASE}/install-install_on_bare_metal_upi_intro_install_on_bare_metal_upi`,
   INSTALL_BAREMETAL_IPI_GETTING_STARTED: `${RED_HAT_OPENSHIFT_BASE}/install-install_a_bare_metal_ipi_cluster_intro_install_a_bare_metal_ipi_cluster`,
-  INSTALL_BAREMETAL_IPI_LEARN_MORE: `${OCP_DOCS_BASE}/installing_on_bare_metal/installer-provisioned-infrastructure#ipi-install-overview`,
+  INSTALL_BAREMETAL_IPI_LEARN_MORE: `${RED_HAT_OPENSHIFT_BASE}/install-install_a_bare_metal_ipi_cluster_intro_install_a_bare_metal_ipi_cluster`,
   INSTALL_BAREMETAL_RHCOS_LEARN_MORE: `${RED_HAT_OPENSHIFT_BASE}/install-creating_machines_bare_metal_install_on_bare_metal_upi`,
   INSTALL_BAREMETAL_CUSTOMIZATIONS: `${RED_HAT_OPENSHIFT_BASE}/install-install_on_bare_metal_with_network_customizations_upi_intro_install_on_bare_metal_with_network_customizations_upi`,
   INSTALL_BAREMETAL_MULTI_ARCH: `${RED_HAT_OPENSHIFT_BASE}/configure-create_multi_architecture_compute_clusters_on_bare_metal_ibm_power_or_ibm_z_con`,
 
   INSTALL_GCPIPI_GETTING_STARTED: `${RED_HAT_OPENSHIFT_BASE}/install-install_on_gcp_ipi_default_intro_install_on_gcp_ipi_default`,
-  INSTALL_GCPIPI_LEARN_MORE: `${OCP_DOCS_BASE}/installing_on_google_cloud/installing-gcp-default`,
+  INSTALL_GCPIPI_LEARN_MORE: `${RED_HAT_OPENSHIFT_BASE}/install-install_on_gcp_ipi_default_intro_install_on_gcp_ipi_default`,
   INSTALL_GCPUPI_GETTING_STARTED: `${RED_HAT_OPENSHIFT_BASE}/install-install_on_gcp_upi_intro_install_on_gcp_upi`,
   INSTALL_GCPUPI_RHCOS_LEARN_MORE: `${RED_HAT_OPENSHIFT_BASE}/install-installation_gcp_user_infra_rhcos_install_on_gcp_upi`,
   INSTALL_GCP_CUSTOMIZATIONS: `${RED_HAT_OPENSHIFT_BASE}/install-install_on_gcp_with_customizations_intro_install_on_gcp_with_customizations`,
@@ -227,7 +227,7 @@ const links = {
   CLI_TOOLS_OCP_GETTING_STARTED: `${RED_HAT_OPENSHIFT_BASE}/get_started-cli_about_cli`,
   OPM_DOCS: `${RED_HAT_OPENSHIFT_BASE}/extend-olm_about_opm`,
   ODO_DOCS: 'https://odo.dev/docs/introduction',
-  HELM_DOCS: `${OCP_DOCS_BASE}/building_applications/working-with-helm-charts#understanding-helm`,
+  HELM_DOCS: `${RED_HAT_OPENSHIFT_BASE}/develop-helm_overview`,
   OSDK_REMOVAL_DOCS_4_19: `https://docs.redhat.com/en/documentation/openshift_container_platform/4.19/html/release_notes/ocp-4-19-release-notes#ocp-4-19-removed-osdk_release-notes`,
 
   MTV_RESOURCES: `${MTV_DOCS_BASE}/discover-assembly_understanding_mtv_migration`,
