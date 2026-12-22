@@ -5,7 +5,7 @@ import { act, renderHook } from '@testing-library/react';
 import { withState } from '~/testUtils';
 
 import { ModalProvider, useModal } from './ModalContext';
-import { ARCHIVE_CLUSTER, DELETE_CLUSTER } from './modalTypes';
+import modals from './modals';
 import { useAnyModalOpen } from './useAnyModalOpen';
 
 const createWrapper = (reduxState?: object) => {
@@ -28,7 +28,7 @@ describe('useAnyModalOpen', () => {
 
   it('returns true when a Redux-managed modal is open', () => {
     const { result } = renderHook(() => useAnyModalOpen(), {
-      wrapper: createWrapper({ modal: { modalName: ARCHIVE_CLUSTER, data: {} } }),
+      wrapper: createWrapper({ modal: { modalName: modals.ARCHIVE_CLUSTER, data: {} } }),
     });
 
     expect(result.current).toBe(true);
@@ -44,7 +44,7 @@ describe('useAnyModalOpen', () => {
     );
 
     act(() => {
-      result.current.modal.openModal(ARCHIVE_CLUSTER, undefined);
+      result.current.modal.openModal(modals.ARCHIVE_CLUSTER, undefined);
     });
 
     expect(result.current.anyModalOpen).toBe(true);
@@ -56,11 +56,11 @@ describe('useAnyModalOpen', () => {
         anyModalOpen: useAnyModalOpen(),
         modal: useModal(),
       }),
-      { wrapper: createWrapper({ modal: { modalName: ARCHIVE_CLUSTER, data: {} } }) },
+      { wrapper: createWrapper({ modal: { modalName: modals.ARCHIVE_CLUSTER, data: {} } }) },
     );
 
     act(() => {
-      result.current.modal.openModal(DELETE_CLUSTER, undefined);
+      result.current.modal.openModal(modals.DELETE_CLUSTER, undefined);
     });
 
     expect(result.current.anyModalOpen).toBe(true);
@@ -76,7 +76,7 @@ describe('useAnyModalOpen', () => {
     );
 
     act(() => {
-      result.current.modal.openModal(ARCHIVE_CLUSTER, undefined);
+      result.current.modal.openModal(modals.ARCHIVE_CLUSTER, undefined);
     });
     act(() => {
       result.current.modal.closeModal();

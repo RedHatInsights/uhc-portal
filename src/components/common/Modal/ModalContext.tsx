@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
 
-import { ModalDataMap, ModalName } from './modalTypes';
+import { ModalDataMap, ModalName } from './modals';
 
 type ModalState = { name: null; data: null } | { name: ModalName; data: unknown };
 
