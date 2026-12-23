@@ -1,6 +1,5 @@
 import React, { useRef, useState } from 'react';
 import PropTypes from 'prop-types';
-import { useDispatch } from 'react-redux';
 
 import { Dropdown, MenuToggle, Tooltip } from '@patternfly/react-core';
 import EllipsisVIcon from '@patternfly/react-icons/dist/esm/icons/ellipsis-v-icon';
@@ -9,14 +8,14 @@ import { useAddNotification } from '@redhat-cloud-services/frontend-components-n
 import { useToggleSubscriptionReleased } from '~/queries/ClusterActionsQueries/useToggleSubscriptionReleased';
 import { useGlobalState } from '~/redux/hooks';
 
-import { openModal } from '../../../common/Modal/ModalActions';
+import { useOpenModal } from '../../../common/Modal/useOpenModal';
 
 import { dropDownItems } from './ClusterActionsDropdownItems';
 
 const ClusterActionsDropdown = (props) => {
   const [isOpen, setIsOpen] = useState(false);
 
-  const dispatch = useDispatch();
+  const openModal = useOpenModal();
   const addNotification = useAddNotification();
   const username = useGlobalState((state) => state.userProfile.keycloakProfile.username);
 
@@ -47,7 +46,7 @@ const ClusterActionsDropdown = (props) => {
   const menuItems = dropDownItems({
     cluster,
     showConsoleButton,
-    openModal: (modalName, data) => dispatch(openModal(modalName, data)),
+    openModal,
     canSubscribeOCP,
     canTransferClusterOwnership,
     isAutoClusterTransferOwnershipEnabled,

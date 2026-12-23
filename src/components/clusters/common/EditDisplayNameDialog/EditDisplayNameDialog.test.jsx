@@ -1,30 +1,48 @@
 import React from 'react';
-import * as reactRedux from 'react-redux';
+import PropTypes from 'prop-types';
 
+import { useModal } from '~/components/common/Modal/ModalContext';
+import { EDIT_DISPLAY_NAME } from '~/components/common/Modal/modalTypes';
 import * as useEditClusterName from '~/queries/ClusterActionsQueries/useEditClusterName';
 import { checkAccessibility, render, screen } from '~/testUtils';
 
 import EditDisplayNameDialog from './EditDisplayNameDialog';
 
-jest.mock('react-redux', () => {
-  const config = {
-    __esModule: true,
-    ...jest.requireActual('react-redux'),
-  };
-  return config;
-});
-
 const mockedUseEditClusterName = jest.spyOn(useEditClusterName, 'useEditClusterName');
 
+const defaultModalData = {
+  subscription: {
+    id: 'my-subscription-id',
+    display_name: 'my-cluster-name',
+  },
+  shouldDisplayClusterName: false,
+};
+
+// testUtils already wraps ModalProvider — open context data before mounting the dialog.
+const OpenModal = ({ name, data, children }) => {
+  const { openModal, isModalOpen } = useModal();
+  React.useLayoutEffect(() => {
+    openModal(name, data);
+  }, [openModal, name, data]);
+  return isModalOpen(name) ? children : null;
+};
+OpenModal.propTypes = {
+  name: PropTypes.string.isRequired,
+  data: PropTypes.object.isRequired,
+  children: PropTypes.node.isRequired,
+};
+
+const renderDialog = (ui, modalData = defaultModalData) =>
+  render(
+    <OpenModal name={EDIT_DISPLAY_NAME} data={modalData}>
+      {ui}
+    </OpenModal>,
+  );
+
 describe('<EditDisplayNameDialog />', () => {
-  const closeModal = jest.fn();
   const onClose = jest.fn();
   const resetResponse = jest.fn();
   const mutate = jest.fn();
-
-  const useDispatchMock = jest.spyOn(reactRedux, 'useDispatch');
-  const mockedDispatch = jest.fn();
-  useDispatchMock.mockReturnValue(mockedDispatch);
 
   const defaultProps = {
     onClose,
@@ -35,7 +53,7 @@ describe('<EditDisplayNameDialog />', () => {
   });
 
   it('is accessible when first opened', async () => {
-    const { container } = render(<EditDisplayNameDialog {...defaultProps} />);
+    const { container } = renderDialog(<EditDisplayNameDialog {...defaultProps} />);
     await checkAccessibility(container);
   });
 
@@ -44,8 +62,7 @@ describe('<EditDisplayNameDialog />', () => {
       isError: true,
       error: 'I am an error',
     });
-    const { rerender, container } = render(<EditDisplayNameDialog {...defaultProps} />);
-    rerender(<EditDisplayNameDialog {...defaultProps} />);
+    const { container } = renderDialog(<EditDisplayNameDialog {...defaultProps} />);
 
     expect(screen.getByTestId('alert-error')).toBeInTheDocument();
 
@@ -57,31 +74,28 @@ describe('<EditDisplayNameDialog />', () => {
       isError: false,
       isPending: true,
     });
-    const { container } = render(<EditDisplayNameDialog {...defaultProps} />);
+    const { container } = renderDialog(<EditDisplayNameDialog {...defaultProps} />);
 
     expect(screen.getByRole('progressbar')).toBeInTheDocument();
     expect(screen.getByLabelText('Loading...')).toBeInTheDocument();
     await checkAccessibility(container);
   });
 
-  it('when cancelled, calls closeModal but not onClose ', async () => {
+  it('when cancelled, closes the modal but does not call onClose', async () => {
     mockedUseEditClusterName.mockReturnValue({
       reset: resetResponse,
       isPending: false,
       isError: false,
     });
 
-    const { user } = render(<EditDisplayNameDialog {...defaultProps} />);
-    expect(closeModal).not.toHaveBeenCalled();
+    const { user } = renderDialog(<EditDisplayNameDialog {...defaultProps} />);
     expect(resetResponse).not.toHaveBeenCalled();
-    expect(mockedDispatch).not.toHaveBeenCalled();
 
     await user.click(screen.getByRole('button', { name: 'Cancel' }));
 
-    expect(mockedDispatch).toHaveBeenCalled();
-    expect(mockedDispatch.mock.calls[0][0].type).toEqual('CLOSE_MODAL');
-    expect(resetResponse).toHaveBeenCalled(); // part of useEditClusterName hook
-    expect(onClose).not.toHaveBeenCalled(); // prop
+    expect(resetResponse).toHaveBeenCalled();
+    expect(onClose).not.toHaveBeenCalled();
+    expect(screen.queryByTestId('edit-displayname-modal')).not.toBeInTheDocument();
   });
 
   it('calls submit when Edit button is clicked', async () => {
@@ -91,7 +105,7 @@ describe('<EditDisplayNameDialog />', () => {
       mutate,
     });
 
-    const { user } = render(<EditDisplayNameDialog {...defaultProps} />);
+    const { user } = renderDialog(<EditDisplayNameDialog {...defaultProps} />);
 
     expect(screen.getByRole('button', { name: 'Edit' })).not.toBeEnabled();
 
@@ -102,11 +116,20 @@ describe('<EditDisplayNameDialog />', () => {
     expect(mutate).not.toHaveBeenCalled();
 
     await user.click(screen.getByRole('button', { name: 'Edit' }));
-    expect(mutate).toHaveBeenCalledWith({ displayName: 'my-new-name', subscriptionID: '' });
+    expect(mutate).toHaveBeenCalledWith({
+      displayName: 'my-new-name',
+      subscriptionID: 'my-subscription-id',
+    });
   });
 
   it('does not allow blank whitespace to be entered when field is empty', async () => {
-    const { user } = render(<EditDisplayNameDialog {...defaultProps} />);
+    mockedUseEditClusterName.mockReturnValue({
+      isError: false,
+      isPending: false,
+      mutate,
+    });
+
+    const { user } = renderDialog(<EditDisplayNameDialog {...defaultProps} />);
 
     expect(screen.getByRole('button', { name: 'Edit' })).not.toBeEnabled();
 
@@ -118,13 +141,14 @@ describe('<EditDisplayNameDialog />', () => {
 
     await user.type(screen.getByRole('textbox'), '   my-new-name');
     await user.click(screen.getByRole('button', { name: 'Edit' }));
-    expect(mutate).toHaveBeenCalledWith({ displayName: 'my-new-name', subscriptionID: '' });
+    expect(mutate).toHaveBeenCalledWith({
+      displayName: 'my-new-name',
+      subscriptionID: 'my-subscription-id',
+    });
   });
 
   it('once fulfilled calls closeModal, resetResponse, and onClose', () => {
-    expect(closeModal).not.toHaveBeenCalled();
     expect(resetResponse).not.toHaveBeenCalled();
-    expect(mockedDispatch).not.toHaveBeenCalled();
 
     mockedUseEditClusterName.mockReturnValue({
       reset: resetResponse,
@@ -134,11 +158,9 @@ describe('<EditDisplayNameDialog />', () => {
       mutate,
     });
 
-    render(<EditDisplayNameDialog {...defaultProps} />);
+    renderDialog(<EditDisplayNameDialog {...defaultProps} />);
 
-    expect(mockedDispatch).toHaveBeenCalled();
-    expect(mockedDispatch.mock.calls[0][0].type).toEqual('CLOSE_MODAL');
-    expect(resetResponse).toHaveBeenCalled(); // part of useEditClusterName hook
-    expect(onClose).toHaveBeenCalled(); // prop
+    expect(resetResponse).toHaveBeenCalled();
+    expect(onClose).toHaveBeenCalled();
   });
 });
