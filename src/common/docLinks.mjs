@@ -52,6 +52,7 @@ const docLinks = {
   ROSA_CLASSIC_AWS_ACCOUNT_ASSOCIATION: `${ROSA_CLASSIC_CURRENT_BASE}/install-rosa_classic_prepare_to_create_the_cluster`,
   ROSA_CLASSIC_AWS_LIMITS_SCALE: `${ROSA_CLASSIC_CURRENT_BASE}/install-rosa_classic_prepare_to_create_the_cluster`,
   ROSA_CLASSIC_AWS_IAM_RESOURCES: `${ROSA_CLASSIC_CURRENT_BASE}/discover-rosa_classic_about_iam_resources`,
+  ROSA_CLASSIC_ABOUT_OCM_ROLE: `${ROSA_CLASSIC_CURRENT_BASE}/discover-rosa_classic_about_iam_resources#rosa-sts-understanding-ocm-role`,
   ROSA_CLASSIC_AWS_IAM_OPERATOR_ROLES: `${ROSA_CLASSIC_CURRENT_BASE}/discover-rosa_classic_about_iam_resources#rosa-sts-operator-roles`,
   CIDR_RANGE_DEFINITIONS_ROSA_CLASSIC: `${ROSA_CLASSIC_CURRENT_BASE}/plan-plan_network_capacity_and_placement_intro`,
 
@@ -95,6 +96,7 @@ const docLinks = {
   ROSA_AUTONODE: `${ROSA_CURRENT_BASE}/administer-provision_compute_capacity_automatically_based_on_workload_demand_intro`,
   ROSA_HCP_SPOT_INTERRUPTION_SET_UP: `${ROSA_CURRENT_BASE}/install-configure_aws_spot_instances_for_red_hat_openshift_service_on_aws_using_the_cli`,
   ROSA_OCM_ROLE_PERMISSIONS: `${ROSA_DOCS_BASE}/prepare_your_environment/rosa-hcp-prepare-iam-roles-resources#rosa-sts-ocm-roles-and-permissions-iam-basic-role_prepare-role-resources`,
+  ROSA_HCP_ABOUT_OCM_ROLE: `${ROSA_CURRENT_BASE}/discover-rosa_explore_sts_resources_for_iam_clusters#rosa-sts-understanding-ocm-role`,
 
   // OSD
   OSD_DEDICATED_ADMIN_ROLE: `${OSD_CURRENT_BASE}/secure-manage_administration_roles_and_users`,

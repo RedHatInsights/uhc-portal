@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { isROSA } from '~/components/clusters/common/clusterStates';
+import { isHypershiftCluster, isROSA } from '~/components/clusters/common/clusterStates';
 import { useGlobalState } from '~/redux/hooks';
 import { ClusterFromSubscription } from '~/types/types';
 
@@ -24,5 +24,11 @@ export const ClusterMissingOCMRoleAlert = ({ cluster }: ClusterMissingOCMRoleAle
     return null;
   }
 
-  return <MissingOCMRoleAlert awsAccountId={awsAccountId} />;
+  return (
+    <MissingOCMRoleAlert
+      key={awsAccountId}
+      awsAccountId={awsAccountId}
+      isHypershift={isHypershiftCluster(cluster)}
+    />
+  );
 };

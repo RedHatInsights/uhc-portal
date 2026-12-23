@@ -11,8 +11,16 @@ jest.mock('~/redux/hooks', () => ({
 }));
 
 jest.mock('./MissingOCMRoleAlert', () => ({
-  MissingOCMRoleAlert: ({ awsAccountId }: { awsAccountId: string }) => (
-    <div data-testid="missing-ocm-role-alert">OCM Role Alert {awsAccountId}</div>
+  MissingOCMRoleAlert: ({
+    awsAccountId,
+    isHypershift,
+  }: {
+    awsAccountId: string;
+    isHypershift?: boolean;
+  }) => (
+    <div data-testid="missing-ocm-role-alert" data-hypershift={String(!!isHypershift)}>
+      OCM Role Alert {awsAccountId}
+    </div>
   ),
 }));
 
@@ -50,6 +58,22 @@ describe('<ClusterMissingOCMRoleAlert />', () => {
     render(<ClusterMissingOCMRoleAlert cluster={rosaStsCluster} />);
 
     expect(screen.getByTestId('missing-ocm-role-alert')).toHaveTextContent(AWS_ACCOUNT_ID);
+    expect(screen.getByTestId('missing-ocm-role-alert')).toHaveAttribute(
+      'data-hypershift',
+      'false',
+    );
+  });
+
+  it('marks a Hypershift cluster when showing the OCM role alert', () => {
+    mockUserOrg(CLUSTER_ORG_ID);
+
+    render(
+      <ClusterMissingOCMRoleAlert
+        cluster={{ ...rosaStsCluster, hypershift: { enabled: true } } as ClusterFromSubscription}
+      />,
+    );
+
+    expect(screen.getByTestId('missing-ocm-role-alert')).toHaveAttribute('data-hypershift', 'true');
   });
 
   it('does not show the OCM role alert when the user is in a different org than the cluster', () => {
