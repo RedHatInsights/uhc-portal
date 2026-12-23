@@ -1,0 +1,47 @@
+import React from 'react';
+
+import { channels, tools, urls } from '~/common/installLinks.mjs';
+import { render, screen } from '~/testUtils';
+
+import ArchitectureDropdown from './ArchitectureDropdown';
+
+describe('<ArchitectureDropdown />', () => {
+  const setArchitecture = jest.fn();
+
+  afterEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('calls setArchitecture when an architecture option is chosen', async () => {
+    const { user } = render(
+      <ArchitectureDropdown
+        urls={urls}
+        tool={tools.ODO}
+        channel={channels.STABLE}
+        OS="linux"
+        architecture="x86"
+        setArchitecture={setArchitecture}
+      />,
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Select architecture dropdown' }));
+    await user.click(screen.getByRole('option', { name: 'ppc64le' }));
+
+    expect(setArchitecture).toHaveBeenCalledWith('ppc');
+  });
+
+  it('disables the toggle when only one architecture is available', () => {
+    render(
+      <ArchitectureDropdown
+        urls={urls}
+        tool={tools.ODO}
+        channel={channels.STABLE}
+        OS="windows"
+        architecture="x86"
+        setArchitecture={setArchitecture}
+      />,
+    );
+
+    expect(screen.getByRole('button', { name: 'Select architecture dropdown' })).toBeDisabled();
+  });
+});

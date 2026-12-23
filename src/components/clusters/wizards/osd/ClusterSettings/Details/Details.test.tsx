@@ -103,14 +103,18 @@ describe('<Details />', () => {
       // Even if we already have data ^, Details makes a request on mount.
       (clusterService.getCloudProviders as jest.Mock).mockResolvedValue(providersResponse);
 
-      withState(loadedState).render(
+      const { user } = withState(loadedState).render(
         <Formik initialValues={defaultValues} onSubmit={() => {}}>
           <Details />
         </Formik>,
       );
 
-      expect(await screen.findByText('eu-west-0, Avalon')).toBeInTheDocument();
-      expect(await screen.findByText('single-az-3, Antarctica')).toBeInTheDocument();
+      await user.click(await screen.findByRole('button', { name: 'Region' }));
+
+      expect(await screen.findByRole('option', { name: 'eu-west-0, Avalon' })).toBeInTheDocument();
+      expect(
+        await screen.findByRole('option', { name: 'single-az-3, Antarctica' }),
+      ).toBeInTheDocument();
     });
   });
 
