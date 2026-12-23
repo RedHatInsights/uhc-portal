@@ -4,14 +4,25 @@
   h1 {
     margin-top: var(--pf-t--global--spacer--md);
   }
-  .subheader {
-    margin-top: var(--pf-t--global--spacer--lg);
-    margin-bottom: var(--pf-t--global--spacer--md);
-  }
+}
 
-  .expand-collapse-all {
-    margin-left: var(--pf-t--global--spacer--xl);
+.subheader {
+  margin-top: var(--pf-t--global--spacer--lg);
+  margin-bottom: var(--pf-t--global--spacer--md);
+
+  // Keep category MenuToggle width stable across differently sized option labels.
+  .downloads-category-dropdown {
+    flex: 0 0 20rem;
+    width: 20rem;
+
+    .pf-v6-c-menu-toggle {
+      max-width: none;
+    }
   }
+}
+
+.expand-collapse-all {
+  margin-left: var(--pf-t--global--spacer--sm);
 }
 
 .downloads-page-body {
