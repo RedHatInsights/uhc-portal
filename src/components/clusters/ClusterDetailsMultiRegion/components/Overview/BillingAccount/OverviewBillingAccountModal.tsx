@@ -14,21 +14,22 @@ import {
 
 import { queryClient } from '~/components/App/queryClient';
 import ErrorBox from '~/components/common/ErrorBox';
+import { useModalData } from '~/components/common/Modal/ModalContext';
+import { OVERVIEW_BILLING_ACCOUNT } from '~/components/common/Modal/modalTypes';
 import { EditClusterInput, useEditCluster } from '~/queries/ClusterDetailsQueries/useEditCluster';
 import { queryConstants } from '~/queries/queriesConstants';
-import { AugmentedCluster } from '~/types/types';
 
 import { AWSBillingAccountForm } from './AWSBillingAccountForm';
 
 type OverviewBillingAccountModalProps = {
   onClose: () => void;
-  billingAccount: string;
-  isOpen?: boolean;
-  cluster: AugmentedCluster | undefined;
 };
 
 export function OverviewBillingAccountModal(props: OverviewBillingAccountModalProps) {
-  const { onClose, billingAccount, isOpen = true, cluster } = props;
+  const { onClose } = props;
+  const modalData = useModalData(OVERVIEW_BILLING_ACCOUNT);
+  const billingAccount = modalData?.billingAccount ?? '';
+  const cluster = modalData?.cluster;
 
   const region = cluster?.subscription?.rh_region_id;
   const {
@@ -44,6 +45,7 @@ export function OverviewBillingAccountModal(props: OverviewBillingAccountModalPr
 
   return (
     <Formik
+      enableReinitialize
       initialValues={{
         billingAccountId: billingAccount,
       }}
@@ -79,7 +81,7 @@ export function OverviewBillingAccountModal(props: OverviewBillingAccountModalPr
           id="edit-billing-aws-account-modal"
           onClose={handleClose}
           variant={ModalVariant.small}
-          isOpen={isOpen}
+          isOpen
           aria-labelledby="edit-billing-aws-account-modal"
           aria-describedby="modal-box-edit-billing-aws-account"
         >
