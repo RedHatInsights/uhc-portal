@@ -19,6 +19,7 @@ When changing existing code, if following these rules would require significant 
 
 ## Components
 
+- When adding or changing UI, use the PatternFly MCP before writing that UI and apply its guidance.
 - Organize by feature: a container owns logic; presentational children display props and handle UI interactions.
 - Keep UI components thin. Prefer deriving values from props over local `useState` when possible.
 - Extract a new component when nesting conditional / top-level if/else; reserve ternaries for small, readable cases.

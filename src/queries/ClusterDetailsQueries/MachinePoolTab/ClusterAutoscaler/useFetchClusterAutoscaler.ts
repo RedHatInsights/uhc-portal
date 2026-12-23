@@ -12,7 +12,11 @@ export const refetchClusterAutoscalerData = (clusterID: string) => {
   });
 };
 
-export const useFetchClusterAutoscaler = (clusterID: string, region?: string) => {
+export const useFetchClusterAutoscaler = (
+  clusterID: string,
+  region?: string,
+  isHypershift?: boolean,
+) => {
   const { isLoading, data, isError, error, refetch, isStale, isRefetching } = useQuery({
     queryKey: [queryConstants.FETCH_CLUSTER_DETAILS_QUERY_KEY, 'clusterAutoscaler', clusterID],
     queryFn: async () => {
@@ -35,7 +39,7 @@ export const useFetchClusterAutoscaler = (clusterID: string, region?: string) =>
       };
     },
     retry: false,
-    enabled: !!clusterID,
+    enabled: !!clusterID && !isHypershift,
   });
   if (isError) {
     return {
