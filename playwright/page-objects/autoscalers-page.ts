@@ -1,6 +1,10 @@
 import { expect, Locator, Page } from '@playwright/test';
 
+import { DEFAULT_NAVIGATION_TIMEOUT } from '../support/playwright-constants';
+
 import { BasePage } from './base-page';
+
+const CLUSTER_AUTOSCALER_ROUTE = '**/api/clusters_mgmt/v1/clusters/*/autoscaler';
 
 /**
  * Cluster Details → Autoscalers tab page object for ROSA HCP clusters.
@@ -50,7 +54,29 @@ export class AutoscalersPage extends BasePage {
 
   async isAutoscalersPage(): Promise<void> {
     await expect(this.page).toHaveURL(/#autoscalers/);
-    await expect(this.clusterAutoscalerHeading()).toBeVisible({ timeout: 60000 });
+    await expect(this.clusterAutoscalerHeading()).toBeVisible({
+      timeout: DEFAULT_NAVIGATION_TIMEOUT,
+    });
+  }
+
+  async clearClusterAutoscalerMock(): Promise<void> {
+    await this.page.unroute(CLUSTER_AUTOSCALER_ROUTE);
+  }
+
+  async loadAutoscalersWithMock(body: unknown): Promise<void> {
+    await this.clearClusterAutoscalerMock();
+    await this.page.route(CLUSTER_AUTOSCALER_ROUTE, (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify(body),
+      }),
+    );
+    await this.page.reload({ waitUntil: 'domcontentloaded' });
+    await this.isAutoscalersPage();
+    await expect(
+      this.autoscalersTabPanel().locator('[data-testid^="autoscaler-field-"]').first(),
+    ).toBeVisible({ timeout: DEFAULT_NAVIGATION_TIMEOUT });
   }
 
   async expectFieldLabelsVisible(labels: string[]): Promise<void> {
@@ -63,6 +89,14 @@ export class AutoscalersPage extends BasePage {
 
   async expectFieldValuesPresent(labels: string[]): Promise<void> {
     await Promise.all(labels.map((label) => expect(this.fieldDefinition(label)).not.toBeEmpty()));
+  }
+
+  async expectFieldValues(fieldValues: Record<string, string>): Promise<void> {
+    await Promise.all(
+      Object.entries(fieldValues).map(([label, value]) =>
+        expect(this.fieldDefinition(label)).toHaveText(value),
+      ),
+    );
   }
 
   async expectScaleDownEnabledLayout(scaleDownDetailLabels: string[]): Promise<void> {

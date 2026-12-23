@@ -12,10 +12,14 @@ const {
   generalFieldLabels,
   scaleDownDetailLabels,
   scaleDownConfigurationLabel,
+  mockedAutoscalerResponse,
+  expectedFieldValues,
 }: {
   generalFieldLabels: string[];
   scaleDownDetailLabels: string[];
   scaleDownConfigurationLabel: string;
+  mockedAutoscalerResponse: Record<string, unknown>;
+  expectedFieldValues: Record<string, string>;
 } = autoscalerFixture;
 
 test.describe.serial(
@@ -34,6 +38,12 @@ test.describe.serial(
       if (!(await gatePromise)) {
         testInfo.skip(true, 'ocmui-hcp-autoscaler is disabled in this environment');
       }
+    });
+
+    test.afterAll(async ({ autoscalersPage }) => {
+      await autoscalersPage.clearClusterAutoscalerMock().catch((error) => {
+        console.error('afterAll: failed to clear cluster autoscaler mock', error);
+      });
     });
 
     test('Navigate to cluster and verify Overview hides Cluster autoscaling', async ({
@@ -77,6 +87,13 @@ test.describe.serial(
           `Unexpected Scale down configuration value: "${scaleDownValue}". Expected Enabled or Disabled.`,
         );
       }
+    });
+
+    test('Verify field values match a mocked autoscaler API response', async ({
+      autoscalersPage,
+    }) => {
+      await autoscalersPage.loadAutoscalersWithMock(mockedAutoscalerResponse);
+      await autoscalersPage.expectFieldValues(expectedFieldValues);
     });
   },
 );
