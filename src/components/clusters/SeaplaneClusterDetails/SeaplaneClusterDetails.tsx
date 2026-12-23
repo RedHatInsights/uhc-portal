@@ -1,22 +1,46 @@
 import React from 'react';
+import { useParams } from 'react-router-dom';
 
-import { PageSection, Tab, Tabs, TabTitleText, Title } from '@patternfly/react-core';
+import {
+  Alert,
+  PageSection,
+  Spinner,
+  Tab,
+  Tabs,
+  TabTitleText,
+  Title,
+} from '@patternfly/react-core';
 
-import { MOCK_SEAPLANE_CLUSTER } from './mockData/seaplaneMockCluster';
+import { useSeaplaneCluster } from '~/queries/seaplane/useSeaplaneCluster';
+
 import { SeaplaneNetworking } from './components/Networking/SeaplaneNetworking';
 import { SeaplaneOverview } from './components/Overview/SeaplaneOverview';
 
 export const SeaplaneClusterDetails: React.FC = () => {
+  const { id } = useParams<{ id: string }>();
+  const { data: cluster, isLoading, isError } = useSeaplaneCluster(id ?? '');
   const [activeTab, setActiveTab] = React.useState<string | number>('overview');
 
-  // Stage 1 POC: hardcoded mock data; replace with API call when auth is ready
-  const cluster = MOCK_SEAPLANE_CLUSTER;
-  const clusterName = cluster.metadata.name;
+  if (isLoading) {
+    return (
+      <PageSection>
+        <Spinner />
+      </PageSection>
+    );
+  }
+
+  if (isError || !cluster) {
+    return (
+      <PageSection>
+        <Alert variant="danger" title="Failed to load cluster details" isInline />
+      </PageSection>
+    );
+  }
 
   return (
     <>
       <PageSection>
-        <Title headingLevel="h1">{clusterName}</Title>
+        <Title headingLevel="h1">{cluster.metadata.name}</Title>
       </PageSection>
 
       <PageSection type="tabs" padding={{ default: 'noPadding' }}>

@@ -53,6 +53,7 @@ export const ROVS_REGISTRATION = 'ocmui-rovs-registration';
 export const HCP_OVN_IP4_SUBNETS = 'ocmui-hcp-ovn-ip4-subnets';
 export const HCP_CUSTOM_COMPONENT_ROUTES = 'ocmui-hcp-custom-component-routes';
 export const HCP_AUTOSCALER = 'ocmui-hcp-autoscaler';
+export const SEAPLANE_UI = 'seaplane-ui';
 
 export const ENABLE_AWS_TAGS_EDITING = false;
 
@@ -94,4 +95,5 @@ export default {
   HCP_OVN_IP4_SUBNETS,
   HCP_CUSTOM_COMPONENT_ROUTES,
   HCP_AUTOSCALER,
+  SEAPLANE_UI,
 } as const;
