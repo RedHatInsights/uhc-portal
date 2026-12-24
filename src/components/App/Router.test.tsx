@@ -1,5 +1,4 @@
 import React from 'react';
-import { act } from '@testing-library/react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 
 import { CLUSTER_LIST_PATH } from '~/common/routing';
@@ -108,11 +107,6 @@ describe('Router', () => {
     jest.clearAllMocks();
     // /releases route needs this
     useOCPLifeCycleStatusSpy.mockReturnValue(mockOCPLifeCycleStatus);
-  });
-
-  afterEach(async () => {
-    // Drain pending async state updates so they don't escape as unhandled rejections.
-    await act(async () => {});
   });
 
   mockRestrictedEnv();
