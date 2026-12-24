@@ -6,8 +6,9 @@ jest.mock('../../services/clusterService');
 
 describe('machineTypesActions', () => {
   describe('getMachineTypes', () => {
-    it('calls clusterService.getMachineTypes', () => {
-      machineTypesActions.getMachineTypes();
+    it('calls clusterService.getMachineTypes', async () => {
+      clusterService.getMachineTypes.mockResolvedValue({ data: { items: [] } });
+      await machineTypesActions.getMachineTypes().payload;
       expect(clusterService.getMachineTypes).toHaveBeenCalled();
     });
   });
