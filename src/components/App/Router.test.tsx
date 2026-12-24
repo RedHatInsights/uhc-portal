@@ -112,10 +112,7 @@ describe('Router', () => {
 
   afterEach(async () => {
     // Drain pending async state updates so they don't escape as unhandled rejections.
-    // Suppress thrown errors — axiosMock rejects all requests with { status: 500 } in tests.
-    try {
-      await act(async () => {});
-    } catch {} // eslint-disable-line no-empty
+    await act(async () => {});
   });
 
   mockRestrictedEnv();
