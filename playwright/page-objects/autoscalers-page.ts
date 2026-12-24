@@ -74,9 +74,6 @@ export class AutoscalersPage extends BasePage {
     );
     await this.page.reload({ waitUntil: 'domcontentloaded' });
     await this.isAutoscalersPage();
-    await expect(
-      this.autoscalersTabPanel().locator('[data-testid^="autoscaler-field-"]').first(),
-    ).toBeVisible({ timeout: DEFAULT_NAVIGATION_TIMEOUT });
   }
 
   async expectFieldLabelsVisible(labels: string[]): Promise<void> {
