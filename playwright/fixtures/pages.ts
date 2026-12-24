@@ -6,6 +6,7 @@ import {
   test as base,
 } from '@playwright/test';
 
+import { AutoscalersPage } from '../page-objects/autoscalers-page';
 import { AwsInfrastructureAccessPage } from '../page-objects/aws-infrastructure-access-page';
 import { ClusterDetailsPage } from '../page-objects/cluster-details-page';
 import { ClusterIdentityProviderPage } from '../page-objects/cluster-identity-provider-page';
@@ -44,6 +45,7 @@ type WorkerFixtures = {
   authenticatedContext: BrowserContext;
   authenticatedPage: Page;
   clusterDetailsPage: ClusterDetailsPage;
+  autoscalersPage: AutoscalersPage;
   machinePoolsPage: MachinePoolsPage;
   networkingPage: NetworkingPage;
   clusterListPage: ClusterListPage;
@@ -147,6 +149,15 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
   clusterDetailsPage: [
     async ({ authenticatedPage }, use) => {
       const pageObject = new ClusterDetailsPage(authenticatedPage);
+      await use(pageObject);
+    },
+    { scope: 'worker' },
+  ],
+
+  // Worker-scoped: AutoscalersPage instance - created once, reused across all tests in suite
+  autoscalersPage: [
+    async ({ authenticatedPage }, use) => {
+      const pageObject = new AutoscalersPage(authenticatedPage);
       await use(pageObject);
     },
     { scope: 'worker' },
