@@ -1,4 +1,4 @@
-import { accountsService, clusterService } from '../../services';
+import { accountsService, authorizationsService, clusterService } from '../../services';
 import * as clusterServiceModule from '../../services/clusterService';
 import { clustersConstants } from '../constants';
 import { INVALIDATE_ACTION } from '../reduxHelpers';
@@ -74,20 +74,27 @@ describe('clustersActions', () => {
   });
 
   describe('fetchClusterDetails', () => {
-    it('dispatches successfully', () => {
+    beforeEach(() => {
+      accountsService.getSubscription.mockResolvedValue({
+        data: { status: 'Active', managed: false },
+      });
+      authorizationsService.selfAccessReview.mockResolvedValue({ data: { allowed: false } });
+    });
+
+    it('dispatches successfully', async () => {
       const result = clustersActions.fetchClusterDetails();
-      result.payload.catch(() => {});
       expect(result).toEqual({
         type: clustersConstants.GET_CLUSTER_DETAILS,
         payload: expect.anything(),
       });
+      await expect(result.payload).resolves.toBeDefined();
     });
 
-    it('calls clusterService.getClusterDetails', () => {
+    it('calls clusterService.getClusterDetails', async () => {
       const fakeParams = { fake: 'params' };
       const { payload } = clustersActions.fetchClusterDetails(fakeParams);
-      payload.catch(() => {});
       expect(accountsService.getSubscription).toHaveBeenCalledWith(fakeParams);
+      await expect(payload).resolves.toBeDefined();
     });
   });
 
