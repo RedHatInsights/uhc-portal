@@ -15,6 +15,7 @@ const baseAutoscaler: ClusterAutoscaler = {
   max_node_provision_time: '15m',
   max_pod_grace_period: 600,
   pod_priority_threshold: -10,
+  balancing_ignored_labels: [],
   expanders: ['Priority', 'LeastWaste'],
   max_free_difference_ratio: '0.1',
   kube_client_qps: 200,
@@ -42,7 +43,12 @@ const scaleDownDisabledAutoscaler: ClusterAutoscaler = {
 function buildQueryClient(autoscaler: ClusterAutoscaler) {
   const queryClient = new QueryClient({
     defaultOptions: {
-      queries: { retry: false, refetchOnMount: false, refetchOnWindowFocus: false },
+      queries: {
+        retry: false,
+        refetchOnMount: false,
+        refetchOnWindowFocus: false,
+        refetchOnReconnect: false,
+      },
     },
   });
   queryClient.setQueryData(
@@ -82,7 +88,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'Read-only HCP cluster Autoscalers tab. Scale-down Enabled shows the extra scale-down rows; Disabled omits them. One general field (`Labels ignored for node balancing`) is left unset so N/A is visible.',
+          'Read-only HCP cluster Autoscalers tab. Scale-down Enabled shows the extra scale-down rows; Disabled omits them. `Labels ignored for node balancing` uses an empty list so N/A is visible.',
       },
     },
   },
