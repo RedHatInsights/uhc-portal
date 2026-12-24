@@ -123,7 +123,7 @@ const ClusterList = ({
   }, [clustersTotal, data?.itemsCount, dispatch, isLoading, viewType]);
 
   const errorDetails = (errors || []).reduce((errorArray, error) => {
-    if (!error.reason) {
+    if (!error || !error.reason) {
       return errorArray;
     }
     return [

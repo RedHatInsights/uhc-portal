@@ -20,7 +20,7 @@ const getLogs = jest.fn();
 getLogs.mockResolvedValue({});
 
 const getClusterGroupUsers = jest.fn();
-getClusterGroupUsers.mockResolvedValue({});
+getClusterGroupUsers.mockResolvedValue({ data: { items: [] } });
 
 const addClusterGroupUser = jest.fn();
 addClusterGroupUser.mockResolvedValue({});
@@ -32,7 +32,7 @@ const getClusterStatus = jest.fn();
 getClusterStatus.mockResolvedValue({});
 
 const getMachineTypes = jest.fn();
-getMachineTypes.mockResolvedValue({});
+getMachineTypes.mockResolvedValue({ data: { items: [] } });
 
 const getMachinePools = jest.fn();
 getMachinePools.mockResolvedValue({});

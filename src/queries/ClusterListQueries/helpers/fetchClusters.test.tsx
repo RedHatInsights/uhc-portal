@@ -13,7 +13,7 @@ describe('fetchGlobalClusters', () => {
 
   describe('fetchManagedClusters', () => {
     const mockGetClusterServiceForRegion = jest.spyOn(clusterService, 'getClusterServiceForRegion');
-    const mockedSearchClusters = jest.fn();
+    const mockedSearchClusters = jest.fn().mockResolvedValue({ data: {} });
 
     it('calls getClusterServiceForRegion with undefined if region is global', () => {
       // @ts-ignore

@@ -1,4 +1,5 @@
 import React from 'react';
+import { act } from '@testing-library/react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 
 import { CLUSTER_LIST_PATH } from '~/common/routing';
@@ -85,7 +86,6 @@ const initialState = {
       },
     },
   },
-  form: { CreateIdentityProvider: { syncErrors: { users: { _error: 'I am a HTPasswdError' } } } },
   accessProtection: {
     organizationAccessProtection: {
       enabled: {},
@@ -108,6 +108,14 @@ describe('Router', () => {
     jest.clearAllMocks();
     // /releases route needs this
     useOCPLifeCycleStatusSpy.mockReturnValue(mockOCPLifeCycleStatus);
+  });
+
+  afterEach(async () => {
+    // Drain pending async state updates so they don't escape as unhandled rejections.
+    // Suppress thrown errors — axiosMock rejects all requests with { status: 500 } in tests.
+    try {
+      await act(async () => {});
+    } catch {} // eslint-disable-line no-empty
   });
 
   mockRestrictedEnv();

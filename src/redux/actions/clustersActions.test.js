@@ -76,6 +76,7 @@ describe('clustersActions', () => {
   describe('fetchClusterDetails', () => {
     it('dispatches successfully', () => {
       const result = clustersActions.fetchClusterDetails();
+      result.payload.catch(() => {});
       expect(result).toEqual({
         type: clustersConstants.GET_CLUSTER_DETAILS,
         payload: expect.anything(),
@@ -84,7 +85,8 @@ describe('clustersActions', () => {
 
     it('calls clusterService.getClusterDetails', () => {
       const fakeParams = { fake: 'params' };
-      clustersActions.fetchClusterDetails(fakeParams);
+      const { payload } = clustersActions.fetchClusterDetails(fakeParams);
+      payload.catch(() => {});
       expect(accountsService.getSubscription).toHaveBeenCalledWith(fakeParams);
     });
   });

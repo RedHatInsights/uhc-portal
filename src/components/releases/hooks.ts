@@ -16,7 +16,7 @@ export const useOCPLatestVersionInChannel = (releaseChannel: string | undefined)
         );
         if (sortedVersions) setLatestVersion(sortedVersions[0]?.version);
       };
-      fetchChannelData();
+      fetchChannelData().catch(() => {});
     }
   }, [releaseChannel]);
   const loaded = latestVersion !== undefined;

@@ -139,6 +139,7 @@ describe('clusterUpgradeActions', () => {
       it('when isHypershift is false', () => {
         // Arrange
         (postUpgradeSchedule as jest.Mock).mockResolvedValueOnce('response');
+        (getUpgradeSchedules as jest.Mock).mockResolvedValue({ data: { items: [] } });
 
         // Act
         postSchedule('clusterID', schedule, false)(store.dispatch);

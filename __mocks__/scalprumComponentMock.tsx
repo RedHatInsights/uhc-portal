@@ -15,3 +15,5 @@ export const ScalprumComponent = ({ scope, module }: ScalprumComponentProps) => 
 export const useScalprum = plainFnMock;
 
 export const useModule = () => undefined;
+
+export const useRemoteHook = () => ({ hookResult: null, loading: false, error: null });
