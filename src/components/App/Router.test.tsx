@@ -3,8 +3,17 @@ import { MemoryRouter, useLocation } from 'react-router-dom';
 
 import { CLUSTER_LIST_PATH } from '~/common/routing';
 import { mockOCPLifeCycleStatus } from '~/components/clusters/wizards/rosa/ClusterSettings/VersionSelection.fixtures';
+import * as FetchSubscriptionIdHook from '~/queries/ClusterDetailsQueries/useFetchSubscriptionIdForCluster';
 import * as OCPHooks from '~/queries/useOCPLifeCycleStatus';
-import { mockRestrictedEnv, mockUseChrome, screen, withState } from '~/testUtils';
+import apiRequest from '~/services/apiRequest';
+import {
+  mockRestrictedEnv,
+  mockUseChrome,
+  mockUseFeatureGate,
+  screen,
+  waitFor,
+  withState,
+} from '~/testUtils';
 
 import Router from './Router';
 
@@ -69,6 +78,14 @@ const LocationDisplay = () => {
 
 const initialState = {
   userProfile: { keycloakProfile: { username: 'MyUserName' } },
+  githubReleases: {
+    'redhat-developer/app-services-cli': {
+      pending: false,
+      fulfilled: true,
+      rejected: false,
+      data: { tag_name: 'v0.25.0' },
+    },
+  },
   clusters: {
     clusters: {
       errorMessage: '',
@@ -94,6 +111,10 @@ const initialState = {
 };
 
 const useOCPLifeCycleStatusSpy = jest.spyOn(OCPHooks, 'useOCPLifeCycleStatus');
+const useFetchSubscriptionIdForClusterSpy = jest.spyOn(
+  FetchSubscriptionIdHook,
+  'useFetchSubscriptionIdForCluster',
+);
 
 const xhrMockClass = () => ({
   open: jest.fn(),
@@ -108,6 +129,21 @@ describe('Router', () => {
     jest.clearAllMocks();
     // /releases route needs this
     useOCPLifeCycleStatusSpy.mockReturnValue(mockOCPLifeCycleStatus);
+    // /details/:id uses ClusterDetailsRedirector which fetches a subscription ID;
+    // keep it in loading state so no redirect fires and not-found is never shown
+    useFetchSubscriptionIdForClusterSpy.mockReturnValue({
+      subscriptionID: undefined,
+      isLoading: true,
+      isError: false,
+      isFetched: false,
+      error: {} as ReturnType<
+        typeof FetchSubscriptionIdHook.useFetchSubscriptionIdForCluster
+      >['error'],
+    });
+    mockUseFeatureGate([]);
+    // prevent uncaught rejections from route components making API calls
+    (apiRequest as any).get.mockResolvedValue({ data: {} });
+    (apiRequest as any).post.mockResolvedValue({ data: {} });
   });
 
   mockRestrictedEnv();
@@ -127,6 +163,7 @@ describe('Router', () => {
         </MemoryRouter>,
         { withRouter: false },
       );
+      await waitFor(() => {});
 
       expect(screen.queryByTestId('not-found')).not.toBeInTheDocument();
       expect(mockSetPageMetadata).toHaveBeenLastCalledWith(metadata);
@@ -140,6 +177,7 @@ describe('Router', () => {
         </MemoryRouter>,
         { withRouter: false },
       );
+      await waitFor(() => {});
 
       expect(screen.queryByTestId('not-found')).not.toBeInTheDocument();
       expect(mockSetPageMetadata).toHaveBeenLastCalledWith(metadata);
@@ -153,6 +191,7 @@ describe('Router', () => {
         </MemoryRouter>,
         { withRouter: false },
       );
+      await waitFor(() => {});
 
       expect(screen.queryByTestId('not-found')).not.toBeInTheDocument();
       expect(mockSetPageMetadata).toHaveBeenLastCalledWith(metadata);
@@ -166,6 +205,7 @@ describe('Router', () => {
         </MemoryRouter>,
         { withRouter: false },
       );
+      await waitFor(() => {});
 
       expect(screen.queryByTestId('not-found')).not.toBeInTheDocument();
       expect(mockSetPageMetadata).toHaveBeenLastCalledWith(metadata);
@@ -180,6 +220,7 @@ describe('Router', () => {
         </MemoryRouter>,
         { withRouter: false },
       );
+      await waitFor(() => {});
 
       expect(screen.getByTestId('location-display')).toHaveTextContent(`/openshift${redirect}`);
     });
