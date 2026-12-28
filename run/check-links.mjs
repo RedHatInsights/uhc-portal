@@ -12,6 +12,7 @@
  * - Color-coded output for easy identification of issues
  * - Multiple output modes (default, verbose, redirects-only, summary, slack draft)
  */
+import http from 'node:http';
 import { stdin as input, stdout as output } from 'node:process';
 import readline from 'node:readline/promises';
 import fetch from 'node-fetch';
@@ -67,6 +68,94 @@ const MAX_ATTEMPTS = 3;
 const RETRY_BACKOFF_MS = 1500;
 const RETRYABLE_STATUSES = new Set([403, 429, 503]);
 const INTER_REQUEST_DELAY_MS = 200;
+const MAX_REDIRECTS = 20;
+
+const GET_FALLBACK_TIMEOUT_MS = 10000;
+
+const CHECK_LINKS_WAF_HEADERS_ENV = 'CHECK_LINKS_WAF_HEADERS';
+const DOCS_REDHAT_ORIGIN = 'https://docs.redhat.com';
+const INVALID_WAF_HEADER_WARNING = `${CHECK_LINKS_WAF_HEADERS_ENV} contains an invalid HTTP header name or value; continuing without WAF headers`;
+
+/**
+ * Returns true when name and value are safe to pass to node-fetch.
+ * @param {string} name
+ * @param {string} value
+ * @returns {boolean}
+ */
+function isValidHttpHeader(name, value) {
+  try {
+    http.validateHeaderName(name);
+    http.validateHeaderValue(name, value);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Loads optional WAF-allowlist headers from CHECK_LINKS_WAF_HEADERS.
+ * @returns {{ headers: Record<string, string>, warning: string|null }}
+ */
+function loadCheckLinksWafHeaders() {
+  const raw = process.env[CHECK_LINKS_WAF_HEADERS_ENV];
+  if (!raw) {
+    return {
+      headers: {},
+      warning: `${CHECK_LINKS_WAF_HEADERS_ENV} is not set; docs.redhat.com checks may return 403`,
+    };
+  }
+
+  try {
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      return {
+        headers: {},
+        warning: `${CHECK_LINKS_WAF_HEADERS_ENV} must be a JSON object of HTTP headers`,
+      };
+    }
+
+    const headers = Object.fromEntries(
+      Object.entries(parsed)
+        .filter(([, value]) => value != null)
+        .map(([key, value]) => [key, String(value)]),
+    );
+
+    const hasInvalidHeader = Object.entries(headers).some(
+      ([name, value]) => !isValidHttpHeader(name, value),
+    );
+    if (hasInvalidHeader) {
+      return { headers: {}, warning: INVALID_WAF_HEADER_WARNING };
+    }
+
+    return { headers, warning: null };
+  } catch {
+    return {
+      headers: {},
+      warning: `${CHECK_LINKS_WAF_HEADERS_ENV} is not valid JSON; continuing without WAF headers`,
+    };
+  }
+}
+
+const { headers: WAF_HEADERS, warning: WAF_HEADERS_WARNING } = loadCheckLinksWafHeaders();
+
+/**
+ * Returns request headers, including WAF headers only for https://docs.redhat.com.
+ * @param {string} url
+ * @param {Record<string, string>} [requestHeaders]
+ * @returns {Record<string, string>}
+ */
+function headersForUrl(url, requestHeaders = {}) {
+  let wafHeaders = {};
+  try {
+    if (new URL(url).origin === DOCS_REDHAT_ORIGIN) {
+      wafHeaders = WAF_HEADERS;
+    }
+  } catch {
+    wafHeaders = {};
+  }
+
+  return { ...wafHeaders, ...requestHeaders };
+}
 
 // ======================================================================
 // CONCURRENCY CONTROL
@@ -151,6 +240,14 @@ Options:
   --update-channel <key> <channel(s)>
                  Overwrite slackChannels for <key> and write downloadContacts.json.
                  Quote channels (e.g. "#forum-rosa-eng"). Multiple: "#a,#b"
+
+Environment:
+  CHECK_LINKS_WAF_HEADERS
+                 Optional JSON object of HTTP headers for docs.redhat.com WAF
+                 allowlisting. Sent only to
+                 https://docs.redhat.com. Set via GitHub Actions secret or
+                 export locally. If unset/invalid, checks still run without
+                 those headers.
 
 Output:
   The script categorizes URLs by their HTTP status:
@@ -429,29 +526,54 @@ function categorizeResults(results) {
 }
 
 /**
- * Fetches a URL with HEAD method, falling back to GET if HEAD returns
- * 404 or 405 (some servers like Google Cloud return 404 for HEAD but
- * serve correct responses for GET).
+ * Fetches a URL with HEAD, falling back to GET when HEAD cannot be trusted.
+ * A 4xx/5xx HEAD is retried with GET when GET returns a different status
+ * (IBM Cloud returns 400 for HEAD and 200 or 308 for GET; some hosts return
+ * 404/405 for HEAD only). `options.method === 'GET'` skips HEAD.
  * @param {string} url - The URL to fetch
- * @param {Object} options - Fetch options (e.g., redirect: 'manual')
- * @returns {Promise<Response>} The fetch response
+ * @param {Object} options - Fetch options (e.g., redirect: 'manual', method)
+ * @returns {Promise<{ response: Response, method: 'HEAD' | 'GET' }>}
  */
 async function fetchWithFallback(url, options = {}) {
+  const merged = {
+    ...options,
+    headers: headersForUrl(url, options.headers),
+  };
+
+  if (options.method === 'GET') {
+    const response = await fetch(url, { ...merged, method: 'GET' });
+    return { response, method: 'GET' };
+  }
+
   try {
-    const headResponse = await fetch(url, { ...options, method: 'HEAD' });
-    if (headResponse.status === 404 || headResponse.status === 405) {
-      const getResponse = await fetch(url, { ...options, method: 'GET' });
-      if (getResponse.status !== headResponse.status) {
-        return getResponse;
-      }
-      return headResponse;
+    const headResponse = await fetch(url, { ...merged, method: 'HEAD' });
+    if (headResponse.status < 400) {
+      return { response: headResponse, method: 'HEAD' };
     }
-    return headResponse;
-  } catch (e) {
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), GET_FALLBACK_TIMEOUT_MS);
     try {
-      return await fetch(url, { ...options, method: 'GET' });
+      const getResponse = await fetch(url, {
+        ...merged,
+        method: 'GET',
+        signal: controller.signal,
+      });
+      if (getResponse.status !== headResponse.status) {
+        return { response: getResponse, method: 'GET' };
+      }
     } catch {
-      throw e;
+      // GET failed or timed out. Keep the HEAD status instead of failing the URL.
+    } finally {
+      clearTimeout(timer);
+    }
+    return { response: headResponse, method: 'HEAD' };
+  } catch (headError) {
+    try {
+      const response = await fetch(url, { ...merged, method: 'GET' });
+      return { response, method: 'GET' };
+    } catch {
+      throw headError;
     }
   }
 }
@@ -461,31 +583,64 @@ async function fetchWithFallback(url, options = {}) {
  * control, and retry with exponential backoff for transient errors.
  * @param {string} url - The URL to fetch
  * @param {Object} options - Fetch options
- * @returns {Promise<Response>} The fetch response
+ * @returns {Promise<{ response: Response, method: 'HEAD' | 'GET' }>}
  */
 async function rateLimitedFetch(url, options = {}) {
   const hostSem = getHostSemaphore(url);
   await globalSemaphore.acquire();
   await hostSem.acquire();
   try {
-    let lastResponse;
+    let lastResult;
     for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
       if (attempt > 0) {
         // eslint-disable-next-line no-await-in-loop -- intentional backoff between retries
         await sleep(RETRY_BACKOFF_MS * attempt);
       }
       // eslint-disable-next-line no-await-in-loop -- each attempt depends on the previous result
-      lastResponse = await fetchWithFallback(url, options);
-      if (!RETRYABLE_STATUSES.has(lastResponse.status) || attempt === MAX_ATTEMPTS - 1) {
-        return lastResponse;
+      lastResult = await fetchWithFallback(url, options);
+      if (!RETRYABLE_STATUSES.has(lastResult.response.status) || attempt === MAX_ATTEMPTS - 1) {
+        return lastResult;
       }
     }
-    return lastResponse;
+    return lastResult;
   } finally {
     await sleep(INTER_REQUEST_DELAY_MS);
     hostSem.release();
     globalSemaphore.release();
   }
+}
+
+/**
+ * Follows redirects one hop at a time so headersForUrl runs for each URL.
+ * WAF headers stay on https://docs.redhat.com and are omitted on any other hop.
+ * After a GET fallback, later hops stay on GET. A 303 response also switches to GET.
+ * @param {string} url - The first redirect destination
+ * @returns {Promise<Response>} The response after redirects are exhausted
+ */
+async function fetchFinalRedirect(url) {
+  let current = url;
+  let method = 'HEAD';
+
+  for (let hop = 0; hop <= MAX_REDIRECTS; hop += 1) {
+    // eslint-disable-next-line no-await-in-loop -- each hop depends on the previous Location
+    const result = await rateLimitedFetch(current, { redirect: 'manual', method });
+    const { response } = result;
+    const location = response.headers.get('location');
+    const isRedirect = response.status >= 300 && response.status < 400 && location;
+
+    if (!isRedirect) {
+      return response;
+    }
+    if (hop === MAX_REDIRECTS) {
+      break;
+    }
+    // 303 switches to GET. Any other redirect keeps the method that produced it,
+    // so a HEAD 405 → GET 302 chain does not send HEAD again on the next hop.
+    method = response.status === 303 ? 'GET' : result.method;
+    current = new URL(location, response.url || current).toString();
+  }
+
+  throw new Error(`maximum redirect reached at: ${current}`);
 }
 
 /**
@@ -535,7 +690,7 @@ async function testRedirectUrls(statusByUrl) {
   await Promise.all(
     redirectItems.map(async (item) => {
       try {
-        const { status: finalStatus } = await rateLimitedFetch(item.redirectUrl);
+        const { status: finalStatus } = await fetchFinalRedirect(item.redirectUrl);
         Object.assign(item, { finalStatus });
       } catch (e) {
         Object.assign(item, { error: e.toString() });
@@ -1321,6 +1476,10 @@ async function runSlackDraftFlow(categories, testedRedirects = []) {
  * Processes URLs and tests redirects
  */
 async function main() {
+  if (WAF_HEADERS_WARNING) {
+    console.warn(`${COLOR.YELLOW}${WAF_HEADERS_WARNING}${COLOR.RESET}`);
+  }
+
   if (!summaryMode) {
     console.log('Checking URLs...');
   }
@@ -1350,7 +1509,7 @@ async function main() {
         statusByUrl[url] = 'not checked';
       } else {
         try {
-          const response = await rateLimitedFetch(url, { redirect: 'manual' });
+          const { response } = await rateLimitedFetch(url, { redirect: 'manual' });
           if (response.status === 200) {
             statusByUrl[url] = 200;
           } else {

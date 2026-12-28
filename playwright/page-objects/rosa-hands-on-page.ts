@@ -1,5 +1,7 @@
 import { expect, Locator, Page, Response } from '@playwright/test';
 
+import { DEFAULT_NAVIGATION_TIMEOUT, ROSA_HANDS_ON_ROUTE } from '../support/playwright-constants';
+
 import { BasePage } from './base-page';
 
 const DEMO_EXPERIENCE_ROUTE = '**/demoExperience/rosa-hands-on**';
@@ -73,10 +75,10 @@ export class RosaHandsOnPage extends BasePage {
   }
 
   async isRosaHandsOnPage(): Promise<void> {
-    await this.assertUrlIncludes('/overview/rosa/hands-on');
+    await this.assertUrlIncludes(ROSA_HANDS_ON_ROUTE);
     await expect(
       this.page.getByRole('heading', { name: /Hands-on Experience/i }).first(),
-    ).toBeVisible();
+    ).toBeVisible({ timeout: DEFAULT_NAVIGATION_TIMEOUT });
   }
 
   pageHeading(): Locator {
@@ -186,7 +188,7 @@ export class RosaHandsOnPage extends BasePage {
         res.request().method() === 'GET' &&
         res.url().includes('/demoExperience/rosa-hands-on') &&
         res.ok(),
-      { timeout: 60_000 },
+      { timeout: DEFAULT_NAVIGATION_TIMEOUT },
     );
   }
 
@@ -249,7 +251,7 @@ export class RosaHandsOnPage extends BasePage {
         res.request().method() === 'POST' &&
         res.url().includes('/demoExperience/rosa-hands-on') &&
         res.status() === status,
-      { timeout: 60_000 },
+      { timeout: DEFAULT_NAVIGATION_TIMEOUT },
     );
   }
 
@@ -260,6 +262,7 @@ export class RosaHandsOnPage extends BasePage {
   async expectRequestExperienceFailureAlert(status = 503): Promise<void> {
     await expect(this.requestExperienceFailureAlert()).toBeVisible();
     // Axios sets err.message from the status; getErrorMessage renders that in the alert body.
+    // Element-level visibility (not body.hasText) — PF request-error Alert has no role="alert".
     await expect(
       this.page.getByText(`Request failed with status code ${status}`, { exact: true }),
     ).toBeVisible();
@@ -293,7 +296,7 @@ export class RosaHandsOnPage extends BasePage {
       this.page.getByRole('link', { name: 'ROSA community Slack channel' }),
     ).toHaveAttribute('href', expected.slackChannel);
     await this.expectCustomerSuccessMailto(this.customerSuccessTeamLink());
-    await this.page.keyboard.press('Escape');
+    await this.pressKey('Escape');
   }
 
   /**

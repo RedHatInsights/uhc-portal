@@ -40,6 +40,7 @@ describe('useGetInflightChecks hook', () => {
     });
     expect(result.current.canEdit).toBe(true);
     expect(result.current.canEditClusterAutoscaler).toBe(true);
+    expect(result.current.canViewClusterAutoscaler).toBe(true);
     expect(result.current.canEditOCMRoles).toBe(true);
     expect(result.current.canViewOCMRoles).toBe(true);
   });

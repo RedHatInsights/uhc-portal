@@ -25,6 +25,8 @@ jobs:
 
       - name: Find and list broken links
         id: check-links
+        env:
+          CHECK_LINKS_WAF_HEADERS: ${{ secrets.CHECK_LINKS_WAF_HEADERS }}
         run: |
           report=$(node run/check-links.mjs --summary)
           echo "$report"

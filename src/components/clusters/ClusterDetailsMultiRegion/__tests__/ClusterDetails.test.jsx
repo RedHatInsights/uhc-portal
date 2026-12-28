@@ -2,7 +2,10 @@ import React from 'react';
 import * as reactRedux from 'react-redux';
 import { useParams } from 'react-router-dom';
 
-import { MULTIREGION_PREVIEW_ENABLED } from '~/queries/featureGates/featureConstants';
+import {
+  HCP_AUTOSCALER,
+  MULTIREGION_PREVIEW_ENABLED,
+} from '~/queries/featureGates/featureConstants';
 
 import { useFetchClusterDetails } from '../../../../queries/ClusterDetailsQueries/useFetchClusterDetails';
 import { useFetchClusterIdentityProviders } from '../../../../queries/ClusterDetailsQueries/useFetchClusterIdentityProviders';
@@ -124,6 +127,10 @@ jest.mock('../components/Monitoring', () => ({
 jest.mock('../components/AccessControl/AccessControl', () => ({
   __esModule: true,
   default: () => <div data-testid="access-control">AccessControl</div>,
+}));
+
+jest.mock('../components/Autoscalers/Autoscalers', () => ({
+  Autoscalers: () => <div data-testid="autoscalers">Autoscalers</div>,
 }));
 
 jest.mock('../components/AddOns', () => ({
@@ -772,6 +779,94 @@ describe('<ClusterDetailsMultiRegion />', () => {
 
       // Set up default mocks for all hooks used by ClusterDetails
       setupDefaultHookMocks(fixtures.ROSAClusterDetails.cluster);
+      mockUseFeatureGate([[HCP_AUTOSCALER, true]]);
+    });
+
+    it('shows the Autoscalers tab when the user can read the cluster autoscaler', async () => {
+      const hypershiftCluster = {
+        ...fixtures.ROSAClusterDetails.cluster,
+        hypershift: { enabled: true },
+        canViewClusterAutoscaler: true,
+      };
+      mockedUseFetchClusterDetails.mockReturnValue({
+        cluster: hypershiftCluster,
+        isLoading: false,
+        isError: false,
+        error: null,
+        isFetching: false,
+      });
+
+      withState(initialState, true).render(<ClusterDetails {...props} />);
+
+      await waitForRender();
+
+      const tabsRowCall = mockTabsRowProps.mock.calls[mockTabsRowProps.mock.calls.length - 1][0];
+      expect(tabsRowCall.tabsInfo.autoscalers.show).toBe(true);
+    });
+
+    it('hides the Autoscalers tab when the user cannot read the cluster autoscaler', async () => {
+      const hypershiftCluster = {
+        ...fixtures.ROSAClusterDetails.cluster,
+        hypershift: { enabled: true },
+        canViewClusterAutoscaler: false,
+      };
+      mockedUseFetchClusterDetails.mockReturnValue({
+        cluster: hypershiftCluster,
+        isLoading: false,
+        isError: false,
+        error: null,
+        isFetching: false,
+      });
+
+      withState(initialState, true).render(<ClusterDetails {...props} />);
+
+      await waitForRender();
+
+      const tabsRowCall = mockTabsRowProps.mock.calls[mockTabsRowProps.mock.calls.length - 1][0];
+      expect(tabsRowCall.tabsInfo.autoscalers.show).toBe(false);
+    });
+
+    it('hides the Autoscalers tab when the feature flag is off', async () => {
+      mockUseFeatureGate([[HCP_AUTOSCALER, false]]);
+      const hypershiftCluster = {
+        ...fixtures.ROSAClusterDetails.cluster,
+        hypershift: { enabled: true },
+        canViewClusterAutoscaler: true,
+      };
+      mockedUseFetchClusterDetails.mockReturnValue({
+        cluster: hypershiftCluster,
+        isLoading: false,
+        isError: false,
+        error: null,
+        isFetching: false,
+      });
+
+      withState(initialState, true).render(<ClusterDetails {...props} />);
+
+      await waitForRender();
+
+      const tabsRowCall = mockTabsRowProps.mock.calls[mockTabsRowProps.mock.calls.length - 1][0];
+      expect(tabsRowCall.tabsInfo.autoscalers.show).toBe(false);
+    });
+
+    it('hides the Autoscalers tab on a Classic cluster when the user can read the cluster autoscaler', async () => {
+      mockedUseFetchClusterDetails.mockReturnValue({
+        cluster: {
+          ...fixtures.ROSAClusterDetails.cluster,
+          canViewClusterAutoscaler: true,
+        },
+        isLoading: false,
+        isError: false,
+        error: null,
+        isFetching: false,
+      });
+
+      withState(initialState, true).render(<ClusterDetails {...props} />);
+
+      await waitForRender();
+
+      const tabsRowCall = mockTabsRowProps.mock.calls[mockTabsRowProps.mock.calls.length - 1][0];
+      expect(tabsRowCall.tabsInfo.autoscalers.show).toBe(false);
     });
 
     it('should get node pools', async () => {

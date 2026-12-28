@@ -43,6 +43,7 @@ import { useFetchMachineOrNodePools } from '~/queries/ClusterDetailsQueries/Mach
 import { useFetchLogForwarders } from '~/queries/ClusterDetailsQueries/useFetchLogForwarders';
 import {
   ENABLE_AUTO_NODE,
+  HCP_AUTOSCALER,
   HCP_LOG_FORWARDING,
   HCP_SPOT_INSTANCES,
 } from '~/queries/featureGates/featureConstants';
@@ -87,6 +88,7 @@ function DetailsRight({
   const isAutoNodeAllowed = useFeatureGate(ENABLE_AUTO_NODE) && isHypershift;
   const isHcpLogForwardingEnabled = useFeatureGate(HCP_LOG_FORWARDING);
   const isHcpSpotInstancesEnabled = useFeatureGate(HCP_SPOT_INSTANCES);
+  const isHcpAutoscalerEnabled = useFeatureGate(HCP_AUTOSCALER);
   const showControlPlaneLogForwarding = isHypershift && isHcpLogForwardingEnabled;
   const track = useAnalytics();
   const dispatch = useDispatch();
@@ -172,6 +174,8 @@ function DetailsRight({
     cluster?.subscription?.cluster_billing_model,
     cluster?.subscription?.capabilities,
   );
+  const showOverviewClusterAutoscaling =
+    canAutoscaleCluster && !(isHypershift && isHcpAutoscalerEnabled);
   const isAWS = cluster.subscription?.cloud_provider_id === 'aws';
   const isGCP = cluster.subscription?.cloud_provider_id === 'gcp';
   const infraAccount = cluster.subscription?.cloud_account_id || null;
@@ -459,7 +463,7 @@ function DetailsRight({
         </>
       )}
       {/* Cluster Autoscaling */}
-      {canAutoscaleCluster && (
+      {showOverviewClusterAutoscaling && (
         <DescriptionListGroup>
           <DescriptionListTerm>Cluster autoscaling</DescriptionListTerm>
           <DescriptionListDescription>

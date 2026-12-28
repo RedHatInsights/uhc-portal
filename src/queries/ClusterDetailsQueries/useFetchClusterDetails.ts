@@ -44,6 +44,7 @@ export const useFetchClusterDetails = (subscriptionID: string) => {
     error: actionsError,
     canEdit,
     canEditClusterAutoscaler,
+    canViewClusterAutoscaler,
     canEditOCMRoles,
     canViewOCMRoles,
     canUpdateClusterResource,
@@ -184,6 +185,7 @@ export const useFetchClusterDetails = (subscriptionID: string) => {
       cluster.data.canViewOCMRoles = canViewOCMRoles;
       cluster.data.canUpdateClusterResource = canUpdateClusterResource;
       cluster.data.canEditClusterAutoscaler = canEditClusterAutoscaler;
+      cluster.data.canViewClusterAutoscaler = canViewClusterAutoscaler;
       cluster.data.idpActions = idpActions;
       cluster.data.machinePoolsActions = machinePoolsActions;
       cluster.data.kubeletConfigActions = kubeletConfigActions;

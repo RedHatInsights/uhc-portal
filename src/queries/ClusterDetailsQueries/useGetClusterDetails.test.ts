@@ -66,6 +66,7 @@ describe('useClusterDetails hook', () => {
       isLoading: false,
       canEdit: true,
       canEditClusterAutoscaler: true,
+      canViewClusterAutoscaler: true,
       canEditOCMRoles: true,
       canViewOCMRoles: true,
       canUpdateClusterResource: true,
@@ -93,6 +94,7 @@ describe('useClusterDetails hook', () => {
 
     expect(result.current.cluster?.id).toBe(mockedClusterResponse.data.id);
     expect(result.current.cluster?.canEdit).toBe(true);
+    expect(result.current.cluster?.canViewClusterAutoscaler).toBe(true);
     expect(result.current.cluster?.canUpdateClusterResource).toBe(true);
   });
 
@@ -120,6 +122,7 @@ describe('useClusterDetails hook', () => {
       isLoading: false,
       canEdit: true,
       canEditClusterAutoscaler: true,
+      canViewClusterAutoscaler: true,
       canEditOCMRoles: true,
       canViewOCMRoles: true,
       canUpdateClusterResource: false,

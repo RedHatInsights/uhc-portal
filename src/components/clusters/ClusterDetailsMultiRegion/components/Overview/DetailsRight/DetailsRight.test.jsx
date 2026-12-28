@@ -3,6 +3,7 @@ import React from 'react';
 import docLinks from '~/common/docLinks.mjs';
 import {
   ENABLE_AUTO_NODE,
+  HCP_AUTOSCALER,
   HCP_LOG_FORWARDING,
   HCP_SPOT_INSTANCES,
 } from '~/queries/featureGates/featureConstants';
@@ -1473,6 +1474,51 @@ describe('<DetailsRight />', () => {
   });
 
   describe('autoscaling', () => {
+    it('shows Cluster autoscaling when the cluster is not ROSA HCP and cluster autoscaling is enabled', () => {
+      useFetchMachineOrNodePools.mockReturnValue({ data: [] });
+
+      render(
+        <DetailsRight
+          {...defaultProps}
+          cluster={fixtures.ROSAClusterDetails.cluster}
+          hasAutoscaleCluster
+        />,
+      );
+
+      expect(screen.getByText('Cluster autoscaling')).toBeInTheDocument();
+      expect(screen.getByTestId('clusterAutoscalingStatus')).toHaveTextContent('Enabled');
+    });
+
+    it('hides Cluster autoscaling when the cluster is ROSA HCP and the autoscaler feature flag is on', () => {
+      useFetchMachineOrNodePools.mockReturnValue({ data: [] });
+      mockUseFeatureGate([[HCP_AUTOSCALER, true]]);
+
+      render(
+        <DetailsRight
+          {...defaultProps}
+          cluster={fixtures.ROSAHypershiftClusterDetails.cluster}
+          hasAutoscaleCluster
+        />,
+      );
+
+      expect(screen.queryByText('Cluster autoscaling')).not.toBeInTheDocument();
+    });
+
+    it('shows Cluster autoscaling when the cluster is ROSA HCP and the autoscaler feature flag is off', () => {
+      useFetchMachineOrNodePools.mockReturnValue({ data: [] });
+      mockUseFeatureGate([[HCP_AUTOSCALER, false]]);
+
+      render(
+        <DetailsRight
+          {...defaultProps}
+          cluster={fixtures.ROSAHypershiftClusterDetails.cluster}
+          hasAutoscaleCluster
+        />,
+      );
+
+      expect(screen.getByText('Cluster autoscaling')).toBeInTheDocument();
+    });
+
     it('hides MP autoscaling header if MP autoscale not enabled', () => {
       // Arrange
       const newProps = {

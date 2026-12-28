@@ -144,6 +144,42 @@ jobs:
           fi
           rosa version
 
+      - name: Install OCM CLI
+        if: env.RUN_GCP_INFRA == 'true'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          if ! command -v ocm &> /dev/null; then
+            OCM_VERSION=$(curl -fsSL \
+              -H "Accept: application/vnd.github+json" \
+              -H "Authorization: Bearer ${GITHUB_TOKEN}" \
+              https://api.github.com/repos/openshift-online/ocm-cli/releases/latest \
+              | jq -r '.tag_name // empty')
+            if ! printf '%s' "$OCM_VERSION" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$'; then
+              echo "Failed to resolve the latest OCM CLI release (got: ${OCM_VERSION:-empty})"
+              exit 1
+            fi
+            echo "Installing OCM CLI ${OCM_VERSION}..."
+            case "$(uname -m)" in
+              x86_64) OCM_ASSET="ocm-linux-amd64" ;;
+              aarch64|arm64) OCM_ASSET="ocm-linux-arm64" ;;
+              *)
+                echo "Unsupported architecture: $(uname -m)"
+                exit 1
+                ;;
+            esac
+            OCM_BASE="https://github.com/openshift-online/ocm-cli/releases/download/${OCM_VERSION}"
+            curl -fsSL -o "${OCM_ASSET}" "${OCM_BASE}/${OCM_ASSET}"
+            curl -fsSL -o "${OCM_ASSET}.sha256" "${OCM_BASE}/${OCM_ASSET}.sha256"
+            sha256sum -c "${OCM_ASSET}.sha256"
+            sudo mv "${OCM_ASSET}" /usr/local/bin/ocm
+            sudo chmod +x /usr/local/bin/ocm
+            rm -f "${OCM_ASSET}.sha256"
+          else
+            echo "OCM CLI already installed"
+          fi
+          ocm version
+
       - name: Install Google Cloud CLI
         if: env.RUN_GCP_INFRA == 'true'
         run: |
@@ -249,59 +285,6 @@ jobs:
             echo "AWS VPC infrastructure setup completed with warnings"
           fi
 
-      - name: Configure gcloud and setup GCP resources
-        if: env.RUN_GCP_INFRA == 'true'
-        env:
-          CLOUDSDK_CORE_DISABLE_PROMPTS: '1'
-        run: |
-          echo "=== gcloud configuration ==="
-          echo "gcloud version: $(gcloud --version | head -n 1)"
-
-          SA_KEY=$(mktemp)
-          chmod 600 "$SA_KEY"
-          trap 'rm -f "$SA_KEY"' EXIT
-
-          if ! jq -e '.QE_GCP_OSDCCSADMIN_JSON != null' playwright.env.json >/dev/null; then
-            echo "QE_GCP_OSDCCSADMIN_JSON is missing from playwright.env.json"
-            exit 1
-          fi
-
-          jq -r '
-            .QE_GCP_OSDCCSADMIN_JSON
-            | if type == "string" then fromjson else . end
-          ' playwright.env.json > "$SA_KEY"
-
-          PROJECT_ID=$(jq -r '.project_id // empty' "$SA_KEY")
-          CLIENT_EMAIL=$(jq -r '.client_email // empty' "$SA_KEY")
-          if [ -z "$PROJECT_ID" ] || [ -z "$CLIENT_EMAIL" ]; then
-            echo "QE_GCP_OSDCCSADMIN_JSON is missing project_id or client_email"
-            exit 1
-          fi
-
-          echo "Using GCP project: $PROJECT_ID"
-          gcloud auth activate-service-account "$CLIENT_EMAIL" --key-file="$SA_KEY" --project="$PROJECT_ID"
-          gcloud config set project "$PROJECT_ID"
-
-          if gcloud projects describe "$PROJECT_ID" >/dev/null; then
-            echo "GCP authentication successful"
-          else
-            echo "GCP authentication failed"
-            exit 1
-          fi
-
-          echo "Setting up GCP VPC and KMS resources..."
-          chmod +x ./qe-helper-scripts/create-gcp-infrastructure.sh
-          VPC_NAME="ocmui-${{ github.run_id }}-${{ github.run_attempt }}"
-          echo "Using GCP VPC name: $VPC_NAME"
-          # KMS names stay fixed. Cleanup does not delete keys, so a per-build
-          # VPC name must not create a new key ring, key, and service account.
-          ./qe-helper-scripts/create-gcp-infrastructure.sh \
-            --project "$PROJECT_ID" \
-            --vpc-name "$VPC_NAME" \
-            --key-ring-name playwright-osd-keyring \
-            --key-name playwright-osd-key \
-            --kms-sa-id playwright-osd-sa
-
       - name: Configure ROSA CLI and setup roles
         run: |
           echo "=== ROSA CLI Configuration ==="
@@ -365,6 +348,106 @@ jobs:
           fi
 
           echo "Completed ROSA pre-config commands!"
+
+      - name: Configure gcloud and setup GCP resources
+        if: env.RUN_GCP_INFRA == 'true'
+        env:
+          CLOUDSDK_CORE_DISABLE_PROMPTS: '1'
+        run: |
+          echo "=== gcloud configuration ==="
+          echo "gcloud version: $(gcloud --version | head -n 1)"
+
+          SA_KEY=$(mktemp)
+          chmod 600 "$SA_KEY"
+          trap 'rm -f "$SA_KEY"' EXIT
+
+          if ! jq -e '.QE_GCP_OSDCCSADMIN_JSON != null' playwright.env.json >/dev/null; then
+            echo "QE_GCP_OSDCCSADMIN_JSON is missing from playwright.env.json"
+            exit 1
+          fi
+
+          jq -r '
+            .QE_GCP_OSDCCSADMIN_JSON
+            | if type == "string" then fromjson else . end
+          ' playwright.env.json > "$SA_KEY"
+
+          PROJECT_ID=$(jq -r '.project_id // empty' "$SA_KEY")
+          CLIENT_EMAIL=$(jq -r '.client_email // empty' "$SA_KEY")
+          if [ -z "$PROJECT_ID" ] || [ -z "$CLIENT_EMAIL" ]; then
+            echo "QE_GCP_OSDCCSADMIN_JSON is missing project_id or client_email"
+            exit 1
+          fi
+
+          echo "Using GCP project: $PROJECT_ID"
+          gcloud auth activate-service-account "$CLIENT_EMAIL" --key-file="$SA_KEY" --project="$PROJECT_ID"
+          gcloud config set project "$PROJECT_ID"
+
+          if gcloud projects describe "$PROJECT_ID" >/dev/null; then
+            echo "GCP authentication successful"
+          else
+            echo "GCP authentication failed"
+            exit 1
+          fi
+
+          if ! command -v ocm >/dev/null; then
+            echo "ocm is not installed"
+            exit 1
+          fi
+
+          # ROSA login (step above) writes the shared ~/.config/ocm/ocm.json session.
+          OCM_PROBE_LOG=$(mktemp)
+          if ocm gcp list wif-configs --no-headers >"$OCM_PROBE_LOG" 2>&1; then
+            echo "OCM session is valid (reused from ROSA login)"
+            rm -f "$OCM_PROBE_LOG"
+          else
+            echo "OCM session not usable; logging in with QE org admin service account..."
+            if [ -s "$OCM_PROBE_LOG" ]; then
+              cat "$OCM_PROBE_LOG" || true
+            fi
+            rm -f "$OCM_PROBE_LOG"
+            QE_ORGADMIN_CLIENT_ID=$(jq -r '.QE_ORGADMIN_CLIENT_ID // empty' playwright.env.json)
+            QE_ORGADMIN_CLIENT_SECRET=$(jq -r '.QE_ORGADMIN_CLIENT_SECRET // empty' playwright.env.json)
+            if [ -z "$QE_ORGADMIN_CLIENT_ID" ] || [ -z "$QE_ORGADMIN_CLIENT_SECRET" ]; then
+              echo "QE_ORGADMIN_CLIENT_ID or QE_ORGADMIN_CLIENT_SECRET is missing from playwright.env.json"
+              exit 1
+            fi
+            INPUT_EUT="${{ inputs.EUT || 'staging' }}"
+            if [ "$INPUT_EUT" = "production" ]; then
+              OCM_URL="production"
+            else
+              OCM_URL="staging"
+            fi
+            OCM_LOGIN_LOG=$(mktemp)
+            if ocm login --client-id "$QE_ORGADMIN_CLIENT_ID" --client-secret "$QE_ORGADMIN_CLIENT_SECRET" --url "$OCM_URL" >"$OCM_LOGIN_LOG" 2>&1 \
+              && ocm gcp list wif-configs --no-headers >>"$OCM_LOGIN_LOG" 2>&1; then
+              echo "OCM login successful"
+              rm -f "$OCM_LOGIN_LOG"
+            else
+              echo "OCM login failed"
+              grep -vF -e "$QE_ORGADMIN_CLIENT_SECRET" -e "$QE_ORGADMIN_CLIENT_ID" "$OCM_LOGIN_LOG" || true
+              rm -f "$OCM_LOGIN_LOG"
+              exit 1
+            fi
+          fi
+
+          echo "Setting up GCP VPC, KMS, and BYO firewall resources..."
+          chmod +x ./qe-helper-scripts/create-gcp-infrastructure.sh
+          VPC_NAME="ocmui-${{ github.run_id }}-${{ github.run_attempt }}"
+          echo "Using GCP VPC name: $VPC_NAME"
+          # KMS names stay fixed. Cleanup does not delete keys, so a per-build
+          # VPC name must not create a new key ring, key, and service account.
+          # Firewall names follow the VPC name so runs do not share rule sets.
+          # Public, PSC, and shared-VPC BYO firewalls are created per run. WIF names come
+          # from playwright.env.json when set; otherwise the helper script creates them.
+          # Shared VPC host/VPC are not created here (existing host project + VPC).
+          ./qe-helper-scripts/create-gcp-infrastructure.sh \
+            --project "$PROJECT_ID" \
+            --vpc-name "$VPC_NAME" \
+            --fw-prefix "$VPC_NAME" \
+            --with-firewall \
+            --key-ring-name playwright-osd-keyring \
+            --key-name playwright-osd-key \
+            --kms-sa-id playwright-osd-sa
 
       - name: Create artifacts directory
         run: |
@@ -641,10 +724,14 @@ jobs:
 
           gcloud auth activate-service-account "$CLIENT_EMAIL" --key-file="$SA_KEY" --project="$PROJECT_ID"
           gcloud config set project "$PROJECT_ID"
+
           chmod +x ./qe-helper-scripts/create-gcp-infrastructure.sh
           VPC_NAME="ocmui-${{ github.run_id }}-${{ github.run_attempt }}"
           echo "Cleaning up GCP VPC name: $VPC_NAME"
+          # Always delete per-run BYO firewalls (public, PSC, shared) before VPC teardown.
           ./qe-helper-scripts/create-gcp-infrastructure.sh \
             --project "$PROJECT_ID" \
             --vpc-name "$VPC_NAME" \
+            --with-firewall \
+            --fw-prefix "$VPC_NAME" \
             --cleanup

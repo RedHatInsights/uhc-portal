@@ -18,7 +18,7 @@ import './Unavailable.scss';
 
 type ErrorProp = { key?: string; message: string; response: ErrorState };
 
-type Props =
+type Props = (
   | {
       errors: ErrorProp[];
       message?: undefined;
@@ -28,9 +28,12 @@ type Props =
       errors?: undefined;
       message?: string;
       response: ErrorState;
-    };
+    }
+) & {
+  statusPageUrl?: string;
+};
 
-const Unavailable = ({ errors, message = '', response }: Props) => {
+const Unavailable = ({ errors, message = '', response, statusPageUrl }: Props) => {
   React.useEffect(() => {
     const reportToSentry = (r: ErrorState) => {
       Sentry.withScope((scope) => {
@@ -65,7 +68,7 @@ const Unavailable = ({ errors, message = '', response }: Props) => {
   return (
     <EmptyState>
       <EmptyStateBody>
-        <PFUnavailable />
+        <PFUnavailable statusPageUrl={statusPageUrl} />
         <ExpandableSection id="error-expand" toggleText="Error details">
           <Stack hasGutter>
             {errors ? errors.map(errorDetails) : errorDetails({ response, message })}

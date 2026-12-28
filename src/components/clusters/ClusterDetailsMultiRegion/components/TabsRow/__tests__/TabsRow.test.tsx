@@ -15,6 +15,7 @@ const tabNames = {
   clusterhistory: 'Cluster history',
   networking: 'Networking',
   machinepools: 'Machine pools',
+  autoscalers: 'Autoscalers',
   support: 'Support',
   settings: 'Settings',
   addhosts: 'Add Hosts',
@@ -36,6 +37,7 @@ describe('<TabsRow />', () => {
       clusterHistory: { ref: mockRef },
       networking: { ref: mockRef },
       machinePools: { ref: mockRef },
+      autoscalers: { ref: mockRef },
       support: { ref: mockRef },
       updateSettings: { ref: mockRef },
       addAssistedHosts: { ref: mockRef },
@@ -84,6 +86,10 @@ describe('<TabsRow />', () => {
           [ClusterTabsId.NETWORKING]: { ...props.tabsInfo[ClusterTabsId.NETWORKING], show: true },
           [ClusterTabsId.MACHINE_POOLS]: {
             ...props.tabsInfo[ClusterTabsId.MACHINE_POOLS],
+            show: true,
+          },
+          [ClusterTabsId.AUTOSCALERS]: {
+            ...props.tabsInfo[ClusterTabsId.AUTOSCALERS],
             show: true,
           },
           [ClusterTabsId.SUPPORT]: { ...props.tabsInfo[ClusterTabsId.SUPPORT], show: true },
@@ -138,6 +144,10 @@ describe('<TabsRow />', () => {
           [ClusterTabsId.NETWORKING]: { ...props.tabsInfo[ClusterTabsId.NETWORKING], show: true },
           [ClusterTabsId.MACHINE_POOLS]: {
             ...props.tabsInfo[ClusterTabsId.MACHINE_POOLS],
+            show: true,
+          },
+          [ClusterTabsId.AUTOSCALERS]: {
+            ...props.tabsInfo[ClusterTabsId.AUTOSCALERS],
             show: true,
           },
           [ClusterTabsId.SUPPORT]: { ...props.tabsInfo[ClusterTabsId.SUPPORT], show: true },

@@ -88,6 +88,13 @@ export const getTabs = (tabsInfo: TabsRowInfoType): TabsRowTabType[] => [
     ref: tabsInfo[ClusterTabsId.MACHINE_POOLS].ref,
   },
   {
+    title: 'Autoscalers',
+    contentId: 'autoscalersTabContent',
+    id: ClusterTabsId.AUTOSCALERS,
+    show: tabsInfo[ClusterTabsId.AUTOSCALERS].show,
+    ref: tabsInfo[ClusterTabsId.AUTOSCALERS].ref,
+  },
+  {
     title: 'Support',
     contentId: 'supportTabContent',
     id: ClusterTabsId.SUPPORT,

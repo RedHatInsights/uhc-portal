@@ -1,7 +1,3 @@
-/**
- * Modal names, to be passed to openModal and shouldShowModal.
- * @enum {String}
- */
 const modals = {
   ADD_NOTIFICATION_CONTACT: 'add-notification-contact',
   ARCHIVE_CLUSTER: 'archive-cluster',
@@ -36,5 +32,45 @@ const modals = {
   BULK_DELETE_HTPASSWD_USER: 'BULK_DELETE_HTPASSWD_USER',
   DELETE_HTPASSWD_USER: 'DELETE_HTPASSWD_USER',
   UPLOAD_HTPASSWD_FILE: 'UPLOAD_HTPASSWD_FILE',
-};
+} as const;
+
 export default modals;
+
+export type ModalName = (typeof modals)[keyof typeof modals];
+
+/** Fill in per modal as each one migrates off Redux */
+export type ModalDataMap = {
+  [modals.ADD_NOTIFICATION_CONTACT]: unknown;
+  [modals.ARCHIVE_CLUSTER]: unknown;
+  [modals.DELETE_CLUSTER]: unknown;
+  [modals.DELETE_MACHINE_POOL]: unknown;
+  [modals.DELETE_PROTECTION]: unknown;
+  [modals.EDIT_APPLICATION_INGRESS]: unknown;
+  [modals.EDIT_AUTO_NODE]: unknown;
+  [modals.EDIT_CLUSTER_AUTOSCALING_V2]: unknown;
+  [modals.EDIT_CLUSTER_INGRESS]: unknown;
+  [modals.EDIT_CLUSTER_WIDE_PROXY]: unknown;
+  [modals.EDIT_CONSOLE_URL]: unknown;
+  [modals.EDIT_DISPLAY_NAME]: unknown;
+  [modals.EDIT_MACHINE_POOL]: unknown;
+  [modals.EDIT_LOG_FORWARDING]: unknown;
+  [modals.EDIT_SPOT_INTERRUPTION]: unknown;
+  [modals.EDIT_SUBSCRIPTION_SETTINGS]: unknown;
+  [modals.ACCESS_REQUEST_DETAILS]: unknown;
+  [modals.HIBERNATE_CLUSTER]: unknown;
+  [modals.OCM_ROLES]: unknown;
+  [modals.REGISTER_CLUSTER_ERROR]: unknown;
+  [modals.RESUME_CLUSTER]: unknown;
+  [modals.SCALE_CLUSTER]: unknown;
+  [modals.TRANSFER_CLUSTER_OWNERSHIP]: unknown;
+  [modals.TRANSFER_CLUSTER_OWNERSHIP_AUTO]: unknown;
+  [modals.UNARCHIVE_CLUSTER]: unknown;
+  [modals.UPDATE_MACHINE_POOL_VERSION]: unknown;
+  [modals.UPGRADE_TRIAL_CLUSTER]: unknown;
+  [modals.UPGRADE_WIZARD]: unknown;
+  [modals.ADD_HTPASSWD_USER]: unknown;
+  [modals.EDIT_HTPASSWD_USER]: unknown;
+  [modals.BULK_DELETE_HTPASSWD_USER]: unknown;
+  [modals.DELETE_HTPASSWD_USER]: unknown;
+  [modals.UPLOAD_HTPASSWD_FILE]: unknown;
+};
