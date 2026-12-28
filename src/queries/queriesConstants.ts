@@ -20,4 +20,5 @@ export const queryConstants = {
   FETCH_CAN_CREATE_MANAGED_CLUSTER: 'fetchCanCreateManagedCluster',
   FETCH_LOG_FORWARDING_GROUPS: 'fetchLogForwardingGroups',
   FETCH_LOG_FORWARDING_APPLICATIONS: 'fetchLogForwardingApplications',
+  FETCH_ROSA_HANDS_ON_DEMO: 'fetchRosaHandsOnDemo',
 };

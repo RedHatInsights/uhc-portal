@@ -5,20 +5,28 @@ import * as Sentry from '@sentry/browser';
 
 import { trackEvents } from '~/common/analytics';
 import useAnalytics from '~/hooks/useAnalytics';
+import { useFetchDemoExperience } from '~/queries/RosaHandsOnQueries/useFetchDemoExperience';
+import { useRequestDemoExperience } from '~/queries/RosaHandsOnQueries/useRequestDemoExperience';
 
 import { AppPage } from '../App/AppPage';
 
-import demoExperienceService from './demoExperienceService';
 import RosaHandsOnPageContent from './RosaHandsOnPageContent';
-import useDemoExperiencePolling from './useDemoExperiencePolling';
 
 const RosaHandsOnPage = () => {
   const track = useAnalytics();
-  const { demoExperience, initializing, initializeError, restartPolling } =
-    useDemoExperiencePolling();
-  const [requestError, setRequestError] = React.useState<unknown>();
-  const [requestingExperience, setRequestingExperience] = React.useState<boolean>(false);
+  const {
+    data: demoExperience,
+    isPending: isLoadingDemoExperience,
+    error: initializeError,
+  } = useFetchDemoExperience();
+  const {
+    mutateAsync: requestExperience,
+    isPending: isRequestingExperience,
+    error: requestError,
+    reset: resetRequestError,
+  } = useRequestDemoExperience();
   const chrome = useChrome();
+
   React.useEffect(() => {
     // remove once OCM forces email verification on all /openshift
     chrome.auth
@@ -27,18 +35,14 @@ const RosaHandsOnPage = () => {
         Sentry.captureException(err);
       });
   }, [chrome]);
+
   const requestCluster = async () => {
     try {
-      setRequestingExperience(true);
-      const response = await demoExperienceService.requestExperience();
-      setRequestingExperience(false);
-      restartPolling(response.data);
-      setRequestError(null);
+      resetRequestError();
+      await requestExperience();
       track(trackEvents.RequestRosaHandsOnExperience);
     } catch (err) {
       Sentry.captureException(err);
-      setRequestError(err);
-      setRequestingExperience(false);
     }
   };
 
@@ -47,7 +51,7 @@ const RosaHandsOnPage = () => {
       <RosaHandsOnPageContent
         requestError={requestError}
         error={initializeError}
-        loading={initializing || requestingExperience}
+        loading={isLoadingDemoExperience || isRequestingExperience}
         demoExperience={demoExperience}
         onRequestCluster={() => requestCluster()}
       />
