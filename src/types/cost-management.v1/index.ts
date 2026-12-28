@@ -2418,6 +2418,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/upload': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Stage a CMMO report for processing
+     * @description Upload a gzip-compressed tarball for a registered OpenShift source in the authenticated organization. A Content-Length header is required. Authenticated connectivity probes return 200 without storing a report.
+     */
+    post: operations['uploadOnPremCostReport'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -3842,6 +3862,13 @@ export interface components {
     PriceListRatePagination: components['schemas']['ListPagination'] & {
       data: components['schemas']['PriceListRateOut'][];
     };
+    OnPremUploadResponse: {
+      request_id: string;
+      upload: {
+        account_number: string;
+        org_id: string;
+      };
+    };
     CPURequestOptimisedNotification: {
       323004?: {
         /** @example 323004 */
@@ -4558,6 +4585,7 @@ export type SchemaUserSettings = components['schemas']['UserSettings'];
 export type SchemaUserSetting = components['schemas']['UserSetting'];
 export type SchemaPriceListRateOut = components['schemas']['PriceListRateOut'];
 export type SchemaPriceListRatePagination = components['schemas']['PriceListRatePagination'];
+export type SchemaOnPremUploadResponse = components['schemas']['OnPremUploadResponse'];
 export type SchemaCpuRequestOptimisedNotification =
   components['schemas']['CPURequestOptimisedNotification'];
 export type SchemaCpuLimitOptimisedNotification =
@@ -10502,6 +10530,118 @@ export interface operations {
       };
     };
   };
+  uploadOnPremCostReport: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'multipart/form-data':
+          | {
+              /**
+               * Format: binary
+               * @description CMMO report archive
+               */
+              file?: string;
+              /**
+               * Format: binary
+               * @description Fallback archive field
+               */
+              upload?: string;
+              /**
+               * @description Connectivity probe
+               * @enum {string}
+               */
+              test?: PathsUploadPostRequestBodyMultipartFormDataTest;
+            }
+          | unknown
+          | unknown
+          | unknown;
+        'application/json': {
+          /** @enum {string} */
+          test: PathsUploadPostRequestBodyApplicationJsonTest;
+        };
+        'application/x-www-form-urlencoded': {
+          /** @enum {string} */
+          test: PathsUploadPostRequestBodyApplicationXWwwFormUrlencodedTest;
+        };
+      };
+    };
+    responses: {
+      /** @description Connectivity probe succeeded. */
+      200: {
+        headers: {
+          'x-rh-insights-request-id'?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['OnPremUploadResponse'];
+        };
+      };
+      /** @description Report and pending marker are durably staged for asynchronous processing. */
+      202: {
+        headers: {
+          'x-rh-insights-request-id'?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['OnPremUploadResponse'];
+        };
+      };
+      /** @description Malformed request, archive, or manifest. */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Missing or invalid gateway identity or bearer token. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description No ready source for this reporting cluster in the authenticated organization. */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Content-Length is required. */
+      411: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Request, compressed archive, or expanded archive exceeds the upload limits. */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Unsupported request or report media type. */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Report could not be durably staged. The client can retry. */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
 }
 export enum PathsCostModelsGetParametersQueryOrdering {
   name = 'name',
@@ -10620,6 +10760,15 @@ export enum PathsRecommendationsOpenshiftRecommendationIdGetParametersQueryMemor
 export enum PathsRecommendationsOpenshiftRecommendationIdGetParametersQueryCpuUnit {
   millicores = 'millicores',
   cores = 'cores',
+}
+export enum PathsUploadPostRequestBodyMultipartFormDataTest {
+  test = 'test',
+}
+export enum PathsUploadPostRequestBodyApplicationJsonTest {
+  test = 'test',
+}
+export enum PathsUploadPostRequestBodyApplicationXWwwFormUrlencodedTest {
+  test = 'test',
 }
 export enum CostModelDistribution {
   memory = 'memory',
