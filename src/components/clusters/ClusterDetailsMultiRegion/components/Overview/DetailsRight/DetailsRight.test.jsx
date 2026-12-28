@@ -2346,6 +2346,24 @@ describe('<DetailsRight />', () => {
         screen.getByRole('heading', { name: 'Spot interruption handling settings' }),
       ).toBeInTheDocument();
     });
+
+    it('closes edit modal when clicking Cancel', async () => {
+      mockUseFeatureGate([[HCP_SPOT_INSTANCES, true]]);
+      const newProps = {
+        ...defaultProps,
+        cluster: spotInterruptionClusterFixture,
+      };
+
+      useFetchMachineOrNodePools.mockReturnValue({ data: [] });
+      const { user } = render(<DetailsRight {...newProps} />);
+
+      await user.click(screen.getByTestId('editSpotInterruptionHandlingButton'));
+      expect(await screen.findByRole('dialog')).toBeInTheDocument();
+
+      await user.click(screen.getByRole('button', { name: 'Cancel' }));
+
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
   });
 
   describe('Control plane log forwarding', () => {
