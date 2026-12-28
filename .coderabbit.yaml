@@ -20,3 +20,5 @@ knowledge_base:
         applyTo: "playwright/**/*.{ts,tsx}"
       - files: "openapi/README.md"
         applyTo: "src/types/**/*.{ts,tsx}"
+      - files: "docs/pre-merge-testing-workflow.md"
+        applyTo: "src/**/*.{ts,tsx,js,jsx},playwright/**/*.{ts,tsx}"

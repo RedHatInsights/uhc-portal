@@ -17,6 +17,7 @@ console-dot widgets:        console-dot-widgets.md
 unit-testing:               unit-testing.md
 e2e-testing:                Playwright-e2e-test-automation-guidelines.md
 e2e-testing FAQ:            Playwright-e2e-test-automation-faq.md
+pre-merge testing:          pre-merge-testing-workflow.md
 ```
 
 For information about the generation of TS models from OpenAPI specs, check the `/openapi/README.md` doc.
@@ -57,3 +58,5 @@ When opening a pull request, follow the PR template in [`.github/pull_request_te
 ## PR Reviews
 
 When reviewing a pull request, follow the process in [`docs/pull-request-process.md`](docs/pull-request-process.md) and verify the code adheres to [`docs/agent-code-guide.md`](docs/agent-code-guide.md) and [`docs/unit-testing.md`](docs/unit-testing.md).
+
+For pre-merge testing, follow [`docs/pre-merge-testing-workflow.md`](docs/pre-merge-testing-workflow.md). When the user says "pre-merge test", "review for bugs", or "find all functional issues", read that file and follow it.
