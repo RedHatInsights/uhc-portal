@@ -1,0 +1,60 @@
+{
+  "generalFieldLabels": [
+    "Maximum node provision time",
+    "Maximum pod grace period",
+    "Pod priority threshold",
+    "Labels ignored for node balancing",
+    "Expanders",
+    "Maximum free difference ratio",
+    "Kube client QPS",
+    "Kube client burst",
+    "Maximum nodes total"
+  ],
+  "scaleDownConfigurationLabel": "Scale down configuration",
+  "scaleDownDetailLabels": [
+    "Node unneeded time",
+    "Node utilization threshold",
+    "Delay after node added",
+    "Delay after node deleted",
+    "Delay after node deletion failure"
+  ],
+  "mockedAutoscalerResponse": {
+    "kind": "ClusterAutoscaler",
+    "max_node_provision_time": "15m",
+    "max_pod_grace_period": 600,
+    "pod_priority_threshold": -10,
+    "balancing_ignored_labels": ["custom.label/zone", "custom.label/name"],
+    "expanders": ["Priority", "LeastWaste"],
+    "max_free_difference_ratio": "0.1",
+    "kube_client_qps": 200,
+    "kube_client_burst": 300,
+    "resource_limits": {
+      "max_nodes_total": 100
+    },
+    "scale_down": {
+      "enabled": true,
+      "unneeded_time": "10m",
+      "utilization_threshold": "0.5",
+      "delay_after_add": "10m",
+      "delay_after_delete": "0s",
+      "delay_after_failure": "3m"
+    }
+  },
+  "expectedFieldValues": {
+    "Maximum node provision time": "15m",
+    "Maximum pod grace period": "600",
+    "Pod priority threshold": "-10",
+    "Labels ignored for node balancing": "custom.label/zone, custom.label/name",
+    "Expanders": "Priority, LeastWaste",
+    "Maximum free difference ratio": "0.1",
+    "Kube client QPS": "200",
+    "Kube client burst": "300",
+    "Maximum nodes total": "100",
+    "Scale down configuration": "Enabled",
+    "Node unneeded time": "10m",
+    "Node utilization threshold": "0.5",
+    "Delay after node added": "10m",
+    "Delay after node deleted": "0s",
+    "Delay after node deletion failure": "3m"
+  }
+}
