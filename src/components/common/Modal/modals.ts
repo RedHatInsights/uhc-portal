@@ -1,3 +1,5 @@
+import type { AugmentedCluster } from '~/types/types';
+
 const modals = {
   ADD_NOTIFICATION_CONTACT: 'add-notification-contact',
   ARCHIVE_CLUSTER: 'archive-cluster',
@@ -32,6 +34,7 @@ const modals = {
   BULK_DELETE_HTPASSWD_USER: 'BULK_DELETE_HTPASSWD_USER',
   DELETE_HTPASSWD_USER: 'DELETE_HTPASSWD_USER',
   UPLOAD_HTPASSWD_FILE: 'UPLOAD_HTPASSWD_FILE',
+  OVERVIEW_BILLING_ACCOUNT: 'overview-billing-account',
 } as const;
 
 export default modals;
@@ -73,4 +76,8 @@ export type ModalDataMap = {
   [modals.BULK_DELETE_HTPASSWD_USER]: unknown;
   [modals.DELETE_HTPASSWD_USER]: unknown;
   [modals.UPLOAD_HTPASSWD_FILE]: unknown;
+  [modals.OVERVIEW_BILLING_ACCOUNT]: {
+    billingAccount: string;
+    cluster: AugmentedCluster | undefined;
+  };
 };
