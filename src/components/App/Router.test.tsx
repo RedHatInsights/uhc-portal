@@ -163,10 +163,9 @@ describe('Router', () => {
         </MemoryRouter>,
         { withRouter: false },
       );
-      await waitFor(() => {});
+      await waitFor(() => expect(mockSetPageMetadata).toHaveBeenLastCalledWith(metadata));
 
       expect(screen.queryByTestId('not-found')).not.toBeInTheDocument();
-      expect(mockSetPageMetadata).toHaveBeenLastCalledWith(metadata);
     });
 
     test.each(routesWithLoading)('%s', async (route) => {
@@ -177,10 +176,9 @@ describe('Router', () => {
         </MemoryRouter>,
         { withRouter: false },
       );
-      await waitFor(() => {});
+      await waitFor(() => expect(mockSetPageMetadata).toHaveBeenLastCalledWith(metadata));
 
       expect(screen.queryByTestId('not-found')).not.toBeInTheDocument();
-      expect(mockSetPageMetadata).toHaveBeenLastCalledWith(metadata);
     });
 
     test.each(createRoute)('%s', async (route) => {
@@ -191,10 +189,9 @@ describe('Router', () => {
         </MemoryRouter>,
         { withRouter: false },
       );
-      await waitFor(() => {});
+      await waitFor(() => expect(mockSetPageMetadata).toHaveBeenLastCalledWith(metadata));
 
       expect(screen.queryByTestId('not-found')).not.toBeInTheDocument();
-      expect(mockSetPageMetadata).toHaveBeenLastCalledWith(metadata);
     });
 
     test.each(releasesRoute)('%s', async (route) => {
@@ -205,10 +202,9 @@ describe('Router', () => {
         </MemoryRouter>,
         { withRouter: false },
       );
-      await waitFor(() => {});
+      await waitFor(() => expect(mockSetPageMetadata).toHaveBeenLastCalledWith(metadata));
 
       expect(screen.queryByTestId('not-found')).not.toBeInTheDocument();
-      expect(mockSetPageMetadata).toHaveBeenLastCalledWith(metadata);
     });
 
     test.each(routesWithRedirects)('%s', async (route) => {
@@ -220,9 +216,9 @@ describe('Router', () => {
         </MemoryRouter>,
         { withRouter: false },
       );
-      await waitFor(() => {});
-
-      expect(screen.getByTestId('location-display')).toHaveTextContent(`/openshift${redirect}`);
+      await waitFor(() =>
+        expect(screen.getByTestId('location-display')).toHaveTextContent(`/openshift${redirect}`),
+      );
     });
   });
 });
