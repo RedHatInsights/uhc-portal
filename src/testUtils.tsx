@@ -14,6 +14,7 @@ import { act, render, renderHook, RenderOptions } from '@testing-library/react';
 import userEvent, { UserEvent } from '@testing-library/user-event';
 
 import * as wizardHooks from '~/components/clusters/wizards/hooks';
+import { ModalProvider } from '~/components/common/Modal/ModalContext';
 import * as featureGates from '~/queries/featureGates/useFetchFeatureGate';
 
 import promiseRejectionMiddleware from './redux/promiseRejectionMiddleware';
@@ -105,7 +106,9 @@ const withState = (initialState?: any, mergeWithGlobalState?: boolean): TestStat
     });
     return (
       <Provider store={store}>
-        <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+        <QueryClientProvider client={queryClient}>
+          <ModalProvider>{children}</ModalProvider>
+        </QueryClientProvider>
       </Provider>
     );
   };
@@ -120,7 +123,9 @@ const withState = (initialState?: any, mergeWithGlobalState?: boolean): TestStat
     });
     const providers = (
       <Provider store={store}>
-        <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+        <QueryClientProvider client={queryClient}>
+          <ModalProvider>{children}</ModalProvider>
+        </QueryClientProvider>
       </Provider>
     );
     return <TestRouter>{providers}</TestRouter>;

@@ -5,12 +5,10 @@ import { useQuery } from '@tanstack/react-query';
 import { queryClient } from '~/components/App/queryClient';
 import { normalizeNodePool } from '~/components/clusters/ClusterDetailsMultiRegion/components/MachinePools/machinePoolsHelper';
 import { isControlPlaneValidForMachinePool } from '~/components/clusters/ClusterDetailsMultiRegion/components/MachinePools/UpdateMachinePools/updateMachinePoolsHelpers';
+import { useAnyModalOpen } from '~/components/common/Modal/useAnyModalOpen';
 import { formatErrorData } from '~/queries/helpers';
 import { queryConstants } from '~/queries/queriesConstants';
-import { useGlobalState } from '~/redux/hooks';
 import clusterService, { getClusterServiceForRegion } from '~/services/clusterService';
-
-const useIsModalOpen = () => useGlobalState((state) => !!state.modal?.modalName);
 
 const useFetchNodePoolWithUpgradePolicies = (
   clusterID: string,
@@ -19,7 +17,7 @@ const useFetchNodePoolWithUpgradePolicies = (
   region?: any,
   clusterVersionRaw?: string,
 ) => {
-  const isModalOpen = useIsModalOpen();
+  const isModalOpen = useAnyModalOpen();
   const { isLoading, data, isError, error, refetch, isRefetching } = useQuery({
     queryKey: [
       queryConstants.FETCH_CLUSTER_DETAILS_QUERY_KEY,
@@ -147,7 +145,7 @@ const useFetchNodePoolWithUpgradePolicies = (
 };
 
 const useFetchMachinePools = (clusterID: string, isHypershiftCluster: boolean, region?: string) => {
-  const isModalOpen = useIsModalOpen();
+  const isModalOpen = useAnyModalOpen();
   const { isLoading, data, isError, error, refetch, isRefetching } = useQuery({
     queryKey: [
       queryConstants.FETCH_CLUSTER_DETAILS_QUERY_KEY,
