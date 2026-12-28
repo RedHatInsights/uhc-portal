@@ -127,7 +127,7 @@ const docLinks = {
   CONFIGURE_PROXY_URL: `${OSD_DOCS_BASE}/networking_overview/index`,
 
   // OCP
-  AWS_CONTROL_PLANE_URL: `${OCP_DOCS_BASE}/architecture/control-plane#control-plane`,
+  AWS_CONTROL_PLANE_URL: `${RED_HAT_OPENSHIFT_BASE}/discover-about_control_planes`,
   IDP_HTPASSWD: `${RED_HAT_OPENSHIFT_BASE}/secure-identity_provider_htpasswd_about`,
   IDP_HTPASSWD_UTILITY: `${RED_HAT_OPENSHIFT_BASE}/secure-identity_provider_creating_htpasswd_file`,
   IDP_LDAP: `${RED_HAT_OPENSHIFT_BASE}/secure-identity_provider_about_ldap`,
@@ -143,12 +143,12 @@ const docLinks = {
   UNDERSTANDING_AUTHENTICATION: `${RED_HAT_OPENSHIFT_BASE}/secure-authentication_overview`,
   UNDERSTANDING_IDENTITY_PROVIDER: `${RED_HAT_OPENSHIFT_BASE}/secure-identity_provider_overview`,
   APPLYING_AUTOSCALING: `${RED_HAT_OPENSHIFT_BASE}/configure-post_install_applying_autoscaling`,
-  APPLYING_AUTOSCALING_API_DETAIL: `${OCP_DOCS_BASE}/autoscale_apis/clusterautoscaler-autoscaling-openshift-io-v1`,
+  APPLYING_AUTOSCALING_API_DETAIL: `${RED_HAT_OPENSHIFT_BASE}/optimize-cluster_autoscaler_cr`,
   AWS_SPOT_INSTANCES: `${RED_HAT_OPENSHIFT_BASE}/optimize-machineset_non_guaranteed_instance__creating_machineset_aws`,
   COSTMGMT_ADDING_OCP: `${COSTMGMT_DOCS_BASE}/integrating_openshift_container_platform_data_into_cost_management/index`,
   UPDATING_CLUSTER: `${RED_HAT_OPENSHIFT_BASE}/upgrade-update_upgrading_web`,
   OCP_INSTALLING_FIPS:
-    'https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/installation_overview/installing-fips',
+    'https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/install-installing_fips_mode_enable_fips_cryptography_for_installation',
 
   // AWS
   AWS_CLI: 'https://aws.amazon.com/cli/',
@@ -213,7 +213,7 @@ const docLinks = {
     'https://docs.redhat.com/en/documentation/openshift_cluster_manager/1-latest/upgrade-con_updating_clusters#upgrading-osd-trial-cluster',
 
   // Telemetry
-  TELEMETRY_INFORMATION: `${OCP_DOCS_BASE}/support/remote-health-monitoring-with-connected-clusters#about-remote-health-monitoring`,
+  TELEMETRY_INFORMATION: `${RED_HAT_OPENSHIFT_BASE}/administer-con_remote_health_monitoring_overview`,
   REMOTE_HEALTH_INSIGHTS: `${RED_HAT_OPENSHIFT_BASE}/administer-insights_operator_advisor_overview`,
 
   // IBM Cloud

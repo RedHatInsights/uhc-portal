@@ -1,6 +1,43 @@
-import { Page, Locator, expect } from '@playwright/test';
-import { BasePage } from './base-page';
+import { expect, Locator, Page } from '@playwright/test';
+
+import installLinks from '../../src/common/installLinks.mjs';
 import supportLinks from '../../src/common/supportLinks.mjs';
+
+import { BasePage } from './base-page';
+
+/** Doc href for "Learn more about automated", keyed by the clusterType passed from the specs. */
+const AUTOMATED_LEARN_MORE: Record<string, string> = {
+  aws: installLinks.INSTALL_AWSIPI_LEARN_MORE,
+  azure: installLinks.INSTALL_AZUREIPI_GETTING_STARTED,
+  azure_stack_hub: installLinks.INSTALL_ASHIPI_GETTING_STARTED,
+  bare_metal: installLinks.INSTALL_BAREMETAL_IPI_LEARN_MORE,
+  gcp: installLinks.INSTALL_GCPIPI_LEARN_MORE,
+  nutanix: installLinks.INSTALL_NUTANIXIPI_GETTING_STARTED,
+  'openstack-installer-custom': installLinks.INSTALL_OSPIPI_GETTING_STARTED,
+  'vsphere-installer-provisioned': installLinks.INSTALL_VSPHEREIPI_GETTING_STARTED,
+};
+
+/** Doc href for "Learn more about full control", keyed by the clusterType passed from the specs. */
+const FULL_CONTROL_LEARN_MORE: Record<string, string> = {
+  aws: installLinks.INSTALL_AWSUPI_GETTING_STARTED,
+  azure: installLinks.INSTALL_AZUREUPI_GETTING_STARTED,
+  azure_stack_hub: installLinks.INSTALL_ASHUPI_GETTING_STARTED,
+  'bare-metal': installLinks.INSTALL_BAREMETAL_UPI_GETTING_STARTED,
+  gcp: installLinks.INSTALL_GCPUPI_GETTING_STARTED,
+  'ibm-power': installLinks.INSTALL_POWER_UPI_GETTING_STARTED,
+  'ibm-z': installLinks.INSTALL_IBMZ_UPI_GETTING_STARTED,
+  'openstack-user': installLinks.INSTALL_OSPUPI_GETTING_STARTED,
+  'platform-agnostic': installLinks.INSTALL_GENERIC_GETTING_STARTED,
+  vsphere: installLinks.INSTALL_VSPHEREUPI_GETTING_STARTED,
+};
+
+const learnMoreHref = (linksByType: Record<string, string>, clusterType: string): string => {
+  const href = linksByType[clusterType];
+  if (href === undefined) {
+    throw new Error(`No Learn more URL mapped for cluster type "${clusterType}"`);
+  }
+  return href;
+};
 
 /**
  * Page object for Cluster Types page functionality
@@ -121,10 +158,9 @@ export class ClusterTypesPage extends BasePage {
       .locator('a')
       .filter({ hasText: 'Learn more about automated' });
     await expect(learnMoreLink).toBeVisible({ timeout: 30000 });
-    const escapedClusterType = clusterType.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     await expect(learnMoreLink).toHaveAttribute(
       'href',
-      new RegExp(`/install.*${escapedClusterType}`),
+      learnMoreHref(AUTOMATED_LEARN_MORE, clusterType),
     );
 
     // Click automated button and verify navigation
@@ -176,10 +212,9 @@ export class ClusterTypesPage extends BasePage {
       .locator('a')
       .filter({ hasText: 'Learn more about full control' });
     await expect(learnMoreLink).toBeVisible({ timeout: 30000 });
-    const escapedClusterType = clusterType.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     await expect(learnMoreLink).toHaveAttribute(
       'href',
-      new RegExp(`/installing.*${escapedClusterType}`),
+      learnMoreHref(FULL_CONTROL_LEARN_MORE, clusterType),
     );
 
     // Click full control button and verify navigation
@@ -221,7 +256,7 @@ export class ClusterTypesPage extends BasePage {
       .locator('a')
       .filter({ hasText: 'Learn more about interactive' });
     await expect(learnMoreLink).toBeVisible({ timeout: 30000 });
-    await expect(learnMoreLink).toHaveAttribute('href', new RegExp('installing-on-prem-assisted'));
+    await expect(learnMoreLink).toHaveAttribute('href', installLinks.INSTALL_ASSISTED_LEARN_MORE);
 
     // Click interactive button and verify navigation
     await this.interactiveButton.scrollIntoViewIfNeeded();
@@ -264,10 +299,7 @@ export class ClusterTypesPage extends BasePage {
       .locator('a')
       .filter({ hasText: 'Learn more about local agent-based' });
     await expect(learnMoreLink).toBeVisible({ timeout: 30000 });
-    await expect(learnMoreLink).toHaveAttribute(
-      'href',
-      new RegExp('preparing-to-install-with-agent-based-installer'),
-    );
+    await expect(learnMoreLink).toHaveAttribute('href', installLinks.INSTALL_AGENT_LEARN_MORE);
 
     // Click agent-based button and verify navigation
     await this.agentBasedButton.click();
