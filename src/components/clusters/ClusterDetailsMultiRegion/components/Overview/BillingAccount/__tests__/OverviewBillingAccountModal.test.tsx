@@ -1,7 +1,7 @@
 import React from 'react';
 
 import { trackEvents } from '~/common/analytics';
-import { useModal } from '~/components/common/Modal/ModalContext';
+import { ModalProvider, useModal } from '~/components/common/Modal/ModalContext';
 import modals from '~/components/common/Modal/modals';
 import { mockedClusterResponse } from '~/queries/__mocks__/queryMockedData';
 import { BILLING_CONTRACT_NOTIFICATION } from '~/queries/featureGates/featureConstants';
@@ -13,13 +13,19 @@ import { OverviewBillingAccountModal } from '../OverviewBillingAccountModal';
 
 const fixtureCluster = fixtures.clusterDetails.cluster as unknown as ClusterFromSubscription;
 
-const OpenedModal = ({ billingAccount }: { billingAccount: string }) => {
+const OpenedModalContent = ({ billingAccount }: { billingAccount: string }) => {
   const { openModal } = useModal();
   React.useEffect(() => {
     openModal(modals.OVERVIEW_BILLING_ACCOUNT, { billingAccount, cluster: fixtureCluster });
   }, [billingAccount, openModal]);
   return <OverviewBillingAccountModal onClose={() => {}} />;
 };
+
+const OpenedModal = ({ billingAccount }: { billingAccount: string }) => (
+  <ModalProvider>
+    <OpenedModalContent billingAccount={billingAccount} />
+  </ModalProvider>
+);
 
 jest.mock('~/queries/ClusterDetailsQueries/useEditCluster', () => ({
   useEditCluster: jest.fn(),
