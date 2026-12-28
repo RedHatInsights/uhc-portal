@@ -15,24 +15,27 @@ describe('fetchGlobalClusters', () => {
     const mockGetClusterServiceForRegion = jest.spyOn(clusterService, 'getClusterServiceForRegion');
     const mockedSearchClusters = jest.fn();
 
-    it('calls getClusterServiceForRegion with undefined if region is global', () => {
+    it('calls getClusterServiceForRegion with undefined if region is global', async () => {
+      mockedSearchClusters.mockResolvedValue({ data: { items: [] } });
       // @ts-ignore
       mockGetClusterServiceForRegion.mockReturnValue({ searchClusters: mockedSearchClusters });
-      fetchManagedClusters([mockedSubscription], 'global');
+      await fetchManagedClusters([mockedSubscription], 'global');
       expect(mockGetClusterServiceForRegion).toHaveBeenCalledWith(undefined);
     });
 
-    it('calls getClusterServiceForRegion with undefined if region is not known', () => {
+    it('calls getClusterServiceForRegion with undefined if region is not known', async () => {
+      mockedSearchClusters.mockResolvedValue({ data: { items: [] } });
       // @ts-ignore
       mockGetClusterServiceForRegion.mockReturnValue({ searchClusters: mockedSearchClusters });
-      fetchManagedClusters([mockedSubscription], undefined);
+      await fetchManagedClusters([mockedSubscription], undefined);
       expect(mockGetClusterServiceForRegion).toHaveBeenCalledWith(undefined);
     });
 
-    it('calls getClusterServiceForRegion with region if region is known', () => {
+    it('calls getClusterServiceForRegion with region if region is known', async () => {
+      mockedSearchClusters.mockResolvedValue({ data: { items: [] } });
       // @ts-ignore
       mockGetClusterServiceForRegion.mockReturnValue({ searchClusters: mockedSearchClusters });
-      fetchManagedClusters([mockedSubscription], 'myRegion');
+      await fetchManagedClusters([mockedSubscription], 'myRegion');
       expect(mockGetClusterServiceForRegion).toHaveBeenCalledWith('myRegion');
     });
 

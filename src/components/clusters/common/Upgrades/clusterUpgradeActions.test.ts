@@ -123,12 +123,20 @@ describe('clusterUpgradeActions', () => {
     });
 
     describe('postSchedule', () => {
-      it('when isHypershift is true', () => {
+      beforeEach(() => {
+        store.clearActions();
+        (getControlPlaneUpgradeSchedules as jest.Mock).mockResolvedValue({ data: { items: [] } });
+        (getUpgradeSchedules as jest.Mock).mockResolvedValue({ data: { items: [] } });
+      });
+
+      it('when isHypershift is true', async () => {
         // Arrange
         (postControlPlaneUpgradeSchedule as jest.Mock).mockResolvedValueOnce('response');
 
         // Act
         postSchedule('clusterID', schedule, true)(store.dispatch);
+        const postAction = store.getActions().find((a) => a.type === 'POST_UPGRADE_SCHEDULE');
+        await postAction?.payload;
 
         // Assert
         expect(postUpgradeSchedule).toHaveBeenCalledTimes(0);
@@ -136,12 +144,14 @@ describe('clusterUpgradeActions', () => {
         expect(postControlPlaneUpgradeSchedule).toHaveBeenCalledWith('clusterID', schedule);
       });
 
-      it('when isHypershift is false', () => {
+      it('when isHypershift is false', async () => {
         // Arrange
         (postUpgradeSchedule as jest.Mock).mockResolvedValueOnce('response');
 
         // Act
         postSchedule('clusterID', schedule, false)(store.dispatch);
+        const postAction = store.getActions().find((a) => a.type === 'POST_UPGRADE_SCHEDULE');
+        await postAction?.payload;
 
         // Assert
         expect(postControlPlaneUpgradeSchedule).toHaveBeenCalledTimes(0);

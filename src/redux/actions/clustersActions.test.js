@@ -11,6 +11,11 @@ jest.mock('../../services/clusterService', () => {
   const mockClusterService = {
     postNewCluster: jest.fn(),
     getInstallableVersions: jest.fn(),
+    postUpgradeSchedule: jest.fn().mockResolvedValue('response'),
+    postControlPlaneUpgradeSchedule: jest.fn().mockResolvedValue('response'),
+    getUpgradeSchedules: jest.fn().mockResolvedValue({ data: { items: [] } }),
+    getControlPlaneUpgradeSchedules: jest.fn().mockResolvedValue({ data: { items: [] } }),
+    getUpgradeScheduleState: jest.fn().mockResolvedValue({ data: 'ready' }),
   };
   return {
     __esModule: true,
@@ -52,7 +57,7 @@ describe('clustersActions', () => {
       expect(clusterService.postNewCluster).toHaveBeenCalledWith(fakeParams);
     });
 
-    it('calls regionalClusterService.postNewCluster when regionalId exists', () => {
+    it('calls regionalClusterService.postNewCluster when regionalId exists', async () => {
       const fakeCluster = { fake: 'params' };
       const fakeUpgradeSchedule = { fake: 'params' };
       const fakeRegionalId = 'aws.ap-southeast-1.stage';
@@ -63,10 +68,19 @@ describe('clustersActions', () => {
       );
       mockGetClusterServiceForRegion.mockReturnValue({
         postNewCluster: mockedPostNewCluster,
+        postUpgradeSchedule: jest.fn().mockResolvedValue('response'),
+        postControlPlaneUpgradeSchedule: jest.fn().mockResolvedValue('response'),
+        getUpgradeSchedules: jest.fn().mockResolvedValue({ data: { items: [] } }),
+        getControlPlaneUpgradeSchedules: jest.fn().mockResolvedValue({ data: { items: [] } }),
+        getUpgradeScheduleState: jest.fn().mockResolvedValue({ data: 'ready' }),
       });
       mockedPostNewCluster.mockResolvedValue({ data: { id: 'cluster-id' } });
 
       clustersActions.createCluster(fakeCluster, fakeUpgradeSchedule, fakeRegionalId)(mockDispatch);
+      const createAction = mockDispatch.mock.calls.find(
+        (call) => call[0].type === clustersConstants.CREATE_CLUSTER,
+      );
+      await createAction?.[0].payload;
 
       expect(mockGetClusterServiceForRegion).toHaveBeenCalledWith(fakeRegionalId);
       expect(mockedPostNewCluster).toHaveBeenCalledWith(fakeCluster);
@@ -74,17 +88,23 @@ describe('clustersActions', () => {
   });
 
   describe('fetchClusterDetails', () => {
-    it('dispatches successfully', () => {
+    beforeEach(() => {
+      accountsService.getSubscription.mockResolvedValue({ data: { status: 'Deprovisioned' } });
+    });
+
+    it('dispatches successfully', async () => {
       const result = clustersActions.fetchClusterDetails();
+      await result.payload;
       expect(result).toEqual({
         type: clustersConstants.GET_CLUSTER_DETAILS,
         payload: expect.anything(),
       });
     });
 
-    it('calls clusterService.getClusterDetails', () => {
+    it('calls clusterService.getClusterDetails', async () => {
       const fakeParams = { fake: 'params' };
-      clustersActions.fetchClusterDetails(fakeParams);
+      const result = clustersActions.fetchClusterDetails(fakeParams);
+      await result.payload;
       expect(accountsService.getSubscription).toHaveBeenCalledWith(fakeParams);
     });
   });
