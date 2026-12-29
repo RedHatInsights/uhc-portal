@@ -1,6 +1,8 @@
 import React from 'react';
 
+import { normalizedProducts } from '~/common/subscriptionTypes';
 import fixtures from '~/components/clusters/ClusterDetailsMultiRegion/__tests__/ClusterDetails.fixtures';
+import { useFetchClusterAutoscaler } from '~/queries/ClusterDetailsQueries/MachinePoolTab/ClusterAutoscaler/useFetchClusterAutoscaler';
 import { screen, withState } from '~/testUtils';
 
 import MachinePools from './MachinePools';
@@ -84,6 +86,10 @@ const cluster = {
   machinePoolsActions: { update: true },
 };
 
+const useFetchClusterAutoscalerMock = useFetchClusterAutoscaler as jest.Mock;
+
+const viewPermissionMessage = 'You do not have permission to view the cluster autoscaler.';
+
 // --- Tests ---
 
 describe('<MachinePools />', () => {
@@ -106,6 +112,76 @@ describe('<MachinePools />', () => {
 
       await user.click(screen.getByRole('button', { name: 'Close modal' }));
       expect(testState.getState().modal.modalName).toBeNull();
+    });
+  });
+
+  describe('cluster autoscaler permissions', () => {
+    const rosaClassicCluster = {
+      ...cluster,
+      product: { id: normalizedProducts.ROSA },
+      hypershift: { enabled: false },
+    };
+
+    const renderMachinePools = (clusterOverrides: Record<string, boolean>) =>
+      withState({}).render(
+        <MachinePools cluster={{ ...rosaClassicCluster, ...clusterOverrides }} />,
+      );
+
+    it('enables Cluster autoscaling settings on ROSA classic when the user can view the autoscaler', async () => {
+      renderMachinePools({
+        canViewClusterAutoscaler: true,
+        canEditClusterAutoscaler: false,
+      });
+
+      const editButton = await screen.findByRole('button', {
+        name: 'Cluster autoscaling settings',
+      });
+      expect(editButton).not.toHaveAttribute('aria-disabled');
+      expect(useFetchClusterAutoscalerMock).toHaveBeenCalledWith(
+        cluster.id,
+        undefined,
+        false,
+        true,
+      );
+    });
+
+    it('disables Cluster autoscaling settings with a tooltip on ROSA classic when the user cannot view the autoscaler', async () => {
+      const { user } = renderMachinePools({
+        canViewClusterAutoscaler: false,
+        canEditClusterAutoscaler: false,
+      });
+
+      const editButton = await screen.findByRole('button', {
+        name: 'Cluster autoscaling settings',
+      });
+      expect(editButton).toHaveAttribute('aria-disabled', 'true');
+      expect(useFetchClusterAutoscalerMock).toHaveBeenCalledWith(
+        cluster.id,
+        undefined,
+        false,
+        false,
+      );
+
+      await user.hover(editButton);
+      expect(await screen.findByRole('tooltip')).toHaveTextContent(viewPermissionMessage);
+    });
+
+    it('hides Cluster autoscaling settings on ROSA HCP', () => {
+      withState({}).render(
+        <MachinePools
+          cluster={{
+            ...cluster,
+            product: { id: normalizedProducts.ROSA },
+            hypershift: { enabled: true },
+            canViewClusterAutoscaler: true,
+            canEditClusterAutoscaler: true,
+          }}
+        />,
+      );
+
+      expect(
+        screen.queryByRole('button', { name: 'Cluster autoscaling settings' }),
+      ).not.toBeInTheDocument();
     });
   });
 });

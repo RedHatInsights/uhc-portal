@@ -1,4 +1,4 @@
-import { test, expect } from '../../fixtures/pages';
+import { expect, test } from '../../fixtures/pages';
 import { CLUSTER_LIST_FULL_PATH } from '../../support/playwright-constants';
 
 const clusterProfiles = require('../../fixtures/osd-aws/osd-ccs-aws-public-advanced-creation.spec.json');
@@ -52,6 +52,16 @@ test.describe.serial(
       }
       await machinePoolsPage.verifyTableContainsValue(Number(day2.Nodes.Compute));
       await machinePoolsPage.verifyTableContainsValue(defaultPool.InstanceType);
+    });
+
+    test('opens cluster autoscaling settings with editing enabled', async ({
+      machinePoolsPage,
+    }) => {
+      await expect(machinePoolsPage.editClusterAutoscalingButton()).toBeEnabled();
+      await machinePoolsPage.openClusterAutoscalingDialog();
+      await expect(machinePoolsPage.autoscaleClusterSwitch()).toBeEnabled();
+      await expect(machinePoolsPage.revertClusterAutoscalingButton()).toBeEnabled();
+      await machinePoolsPage.closeClusterAutoscalingDialog();
     });
 
     test('Verify add machine pool modal default elements', async ({ machinePoolsPage }) => {

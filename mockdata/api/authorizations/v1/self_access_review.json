@@ -52,6 +52,24 @@
     "allowed": false
   },
   {
+    "_meta_": {
+      "match": {
+        "request_body": {
+          "action": "get",
+          "resource_type": "ClusterAutoscaler",
+          "subscription_id": "2XFe5xAHjDK33K7S9EHgdlWBqaB"
+        }
+      }
+    },
+    "account_id": "string",
+    "organization_id": "string",
+    "cluster_id": "string",
+    "subscription_id": "2XFe5xAHjDK33K7S9EHgdlWBqaB",
+    "resource_type": "ClusterAutoscaler",
+    "action": "get",
+    "allowed": false
+  },
+  {
     "account_id": "string",
     "organization_id": "string",
     "cluster_id": "string",

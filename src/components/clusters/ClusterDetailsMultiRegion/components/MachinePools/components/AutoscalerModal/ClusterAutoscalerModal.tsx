@@ -35,12 +35,16 @@ import ErrorBox from '~/components/common/ErrorBox';
 import ExternalLink from '~/components/common/ExternalLink';
 import Modal from '~/components/common/Modal/Modal';
 import { modalActions } from '~/components/common/Modal/ModalActions';
+import WithTooltip from '~/components/common/WithTooltip';
 import useValidateMaxNodesTotal from '~/hooks/useValidateMaxNodesTotal';
 import { useDisableClusterAutoscaler } from '~/queries/ClusterDetailsQueries/MachinePoolTab/ClusterAutoscaler/useDisableClusterAutoscaler';
 import { useEnableClusterAutoscaler } from '~/queries/ClusterDetailsQueries/MachinePoolTab/ClusterAutoscaler/useEnableClusterAutoscaler';
 import { FormattedErrorData } from '~/queries/helpers';
 
 import MachinePoolsAutoScalingWarning from '../../MachinePoolAutoscalingWarning';
+
+const CLUSTER_AUTOSCALER_EDIT_PERMISSION_MESSAGE =
+  'You do not have permission to edit the cluster autoscaler.';
 
 const getValidator = (field: FieldDefinition) => {
   let validator;
@@ -123,6 +127,7 @@ type ClusterAutoscalerDialogProps = {
   maxNodesTotalDefault: number;
   isUpdateAutoscalerFormError: boolean;
   updateAutoscalerFormError: FormattedErrorData;
+  canEditClusterAutoscaler: boolean;
 };
 
 export const ClusterAutoscalerModal = ({
@@ -140,6 +145,7 @@ export const ClusterAutoscalerModal = ({
   maxNodesTotalDefault,
   isUpdateAutoscalerFormError,
   updateAutoscalerFormError,
+  canEditClusterAutoscaler,
 }: ClusterAutoscalerDialogProps) => {
   const {
     mutate: mutateDisableClusterAutoscaler,
@@ -169,28 +175,38 @@ export const ClusterAutoscalerModal = ({
   const hasAutoScalingErrors = Object.keys(autoScalingErrors || {}).length > 0;
   const isScaleDownDisabled = clusterAutoScaling?.scale_down?.enabled === false;
   const isFormDisabled =
-    !hasClusterAutoscaler || isUpdateClusterAutoscalerPending || isClusterAutoscalerRefetching;
+    !canEditClusterAutoscaler ||
+    !hasClusterAutoscaler ||
+    isUpdateClusterAutoscalerPending ||
+    isClusterAutoscalerRefetching;
 
-  const handleReset = () =>
+  const handleReset = () => {
+    if (!canEditClusterAutoscaler) {
+      return;
+    }
     setFieldValue(
       FieldId.ClusterAutoscaling,
       getDefaultClusterAutoScaling(maxNodesTotalDefault),
       true,
     );
+  };
   const toggleClusterAutoScaling = () => {
+    if (!canEditClusterAutoscaler || isSaving) {
+      return;
+    }
     if (!hasClusterAutoscaler) {
       mutateEnableClusterAutoscaler();
-    } else if (hasClusterAutoscaler) {
+    } else {
       mutateDisableClusterAutoscaler();
     }
   };
 
   const handleSubmitForm = () => {
-    if (dirty) {
+    if (canEditClusterAutoscaler && dirty) {
       submitForm();
-    } else {
-      closeScalerModal();
+      return;
     }
+    closeScalerModal();
   };
 
   let primaryButtonProps = {
@@ -198,9 +214,11 @@ export const ClusterAutoscalerModal = ({
     isClose: true,
     isDisabled: hasAutoScalingErrors,
   };
-  if (isUpdateClusterAutoscalerPending || isClusterAutoscalerRefetching) {
+  if (!canEditClusterAutoscaler) {
+    primaryButtonProps = { text: 'Close', isClose: true, isDisabled: false };
+  } else if (isUpdateClusterAutoscalerPending || isClusterAutoscalerRefetching) {
     primaryButtonProps = { text: 'Saving...', isClose: false, isDisabled: true };
-  } else if (dirty && !isUpdateClusterAutoscalerPending && !isClusterAutoscalerRefetching) {
+  } else if (dirty) {
     primaryButtonProps = { text: 'Save', isClose: false, isDisabled: hasAutoScalingErrors };
   }
 
@@ -216,8 +234,11 @@ export const ClusterAutoscalerModal = ({
       onTertiaryClick={closeScalerModal}
       tertiaryText="Cancel"
       onSecondaryClick={handleReset}
-      isPrimaryDisabled={hasAutoScalingErrors || primaryButtonProps.isDisabled}
-      showTertiary={!isWizard}
+      isPrimaryDisabled={
+        canEditClusterAutoscaler && (hasAutoScalingErrors || primaryButtonProps.isDisabled)
+      }
+      isSecondaryDisabled={!canEditClusterAutoscaler}
+      showTertiary={!isWizard && canEditClusterAutoscaler && dirty}
       onClose={closeScalerModal}
     >
       <>
@@ -234,14 +255,21 @@ export const ClusterAutoscalerModal = ({
         </Content>
         {!isWizard && (
           <div className="pf-v6-u-mt-md">
-            <Switch
-              className="pf-v6-u-ml-0 pf-v6-u-mb-md"
-              label="Autoscale cluster"
-              isChecked={hasClusterAutoscaler}
-              hasCheckIcon
-              isDisabled={isSaving}
-              onChange={toggleClusterAutoScaling}
-            />
+            <div className="pf-v6-u-mb-md">
+              <WithTooltip
+                showTooltip={!canEditClusterAutoscaler}
+                content={CLUSTER_AUTOSCALER_EDIT_PERMISSION_MESSAGE}
+              >
+                <Switch
+                  className="pf-v6-u-ml-0"
+                  label="Autoscale cluster"
+                  isChecked={hasClusterAutoscaler}
+                  hasCheckIcon
+                  isDisabled={isSaving || !canEditClusterAutoscaler}
+                  onChange={toggleClusterAutoScaling}
+                />
+              </WithTooltip>
+            </div>
             {isDisableClusterAutoscalerError ||
             isEnableClusterAutoscalerError ||
             isUpdateAutoscalerFormError ? (

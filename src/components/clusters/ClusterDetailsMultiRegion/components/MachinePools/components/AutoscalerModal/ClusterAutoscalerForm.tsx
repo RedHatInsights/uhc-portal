@@ -38,6 +38,7 @@ type ClusterAutoscalerFormProps = {
   clusterAutoscalerData: ClusterAutoscalerResponseType;
   isClusterAutoscalerRefetching: boolean;
   maxNodesTotalDefault: number;
+  canEditClusterAutoscaler: boolean;
 };
 
 export const ClusterAutoscalerForm = ({
@@ -49,6 +50,7 @@ export const ClusterAutoscalerForm = ({
   clusterAutoscalerData,
   isClusterAutoscalerRefetching,
   maxNodesTotalDefault,
+  canEditClusterAutoscaler,
 }: ClusterAutoscalerFormProps) => {
   const isOpen = useGlobalState(
     (state) => state.modal.modalName === modals.EDIT_CLUSTER_AUTOSCALING_V2,
@@ -71,6 +73,9 @@ export const ClusterAutoscalerForm = ({
       }}
       validate={() => {}}
       onSubmit={(values: any) => {
+        if (!canEditClusterAutoscaler) {
+          return;
+        }
         mutateUpdateClusterAutoscaler(
           getClusterAutoScalingSubmitSettings(values.cluster_autoscaling),
         );
@@ -91,6 +96,7 @@ export const ClusterAutoscalerForm = ({
           maxNodesTotalDefault={maxNodesTotalDefault}
           isUpdateAutoscalerFormError={isUpdateAutoscalerFormError}
           updateAutoscalerFormError={updateAutoscalerFormError}
+          canEditClusterAutoscaler={canEditClusterAutoscaler}
         />
       )}
     </Formik>

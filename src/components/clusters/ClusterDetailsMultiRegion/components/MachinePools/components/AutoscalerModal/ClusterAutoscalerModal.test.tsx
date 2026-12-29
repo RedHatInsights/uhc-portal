@@ -50,6 +50,7 @@ const initalPropsWithoutAutoscalingMachinePools = {
     isError: false,
     error: null,
   },
+  canEditClusterAutoscaler: true,
 };
 
 const dirtyForm = {
@@ -99,6 +100,7 @@ describe('Cluster autoscaler modal', () => {
     );
 
     const inputElement = screen.getByRole('textbox', { name: /max-node-provision-time/i });
+    expect(screen.queryByRole('button', { name: 'Cancel' })).not.toBeInTheDocument();
     await userEvent.clear(inputElement);
     await userEvent.type(inputElement, '18m');
 
@@ -109,6 +111,7 @@ describe('Cluster autoscaler modal', () => {
     );
 
     expect(screen.getByRole('button', { name: /save/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Cancel' })).toBeInTheDocument();
   });
 
   it('Switch cluster autoscaler off', async () => {
@@ -221,5 +224,64 @@ describe('Cluster autoscaler modal', () => {
 
     expect(closeSaveBtn).toBeDisabled();
     expect(revertToDefaultsBtn).not.toBeDisabled();
+  });
+
+  it('keeps the switch on and shows a permission tooltip when the autoscaler is enabled and the user cannot edit', async () => {
+    const { user } = render(
+      <Formik initialValues={{}} onSubmit={() => {}}>
+        <ClusterAutoscalerModal
+          {...initalPropsWithoutAutoscalingMachinePools}
+          hasClusterAutoscaler
+          canEditClusterAutoscaler={false}
+        />
+      </Formik>,
+    );
+
+    expect(screen.getByRole('switch', { name: /Autoscale cluster/i })).toBeChecked();
+    expect(screen.getByRole('switch', { name: /Autoscale cluster/i })).toBeDisabled();
+    expect(screen.getByRole('textbox', { name: /max-node-provision-time/i })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /Revert all to defaults/i })).toBeDisabled();
+    expect(screen.queryByRole('button', { name: 'Cancel' })).not.toBeInTheDocument();
+
+    await user.hover(screen.getByText('Autoscale cluster'));
+
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(
+      'You do not have permission to edit the cluster autoscaler.',
+    );
+    expect(
+      screen
+        .getAllByRole('button', { name: /Close/i })
+        .find((button) => button.getAttribute('type') === 'submit'),
+    ).toBeEnabled();
+  });
+
+  it('keeps the switch off and locks editing when the autoscaler is disabled and the user cannot edit', () => {
+    render(
+      <Formik initialValues={{}} onSubmit={() => {}}>
+        <ClusterAutoscalerModal
+          {...initalPropsWithoutAutoscalingMachinePools}
+          hasClusterAutoscaler={false}
+          canEditClusterAutoscaler={false}
+        />
+      </Formik>,
+    );
+
+    expect(screen.getByRole('switch', { name: /Autoscale cluster/i })).not.toBeChecked();
+    expect(screen.getByRole('switch', { name: /Autoscale cluster/i })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /Revert all to defaults/i })).toBeDisabled();
+  });
+
+  it('is accessible when the user can view the autoscaler but cannot edit it', async () => {
+    const { container } = render(
+      <Formik initialValues={{}} onSubmit={() => {}}>
+        <ClusterAutoscalerModal
+          {...initalPropsWithoutAutoscalingMachinePools}
+          hasClusterAutoscaler
+          canEditClusterAutoscaler={false}
+        />
+      </Formik>,
+    );
+
+    await checkAccessibility(container);
   });
 });
