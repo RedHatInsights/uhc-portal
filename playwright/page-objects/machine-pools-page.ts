@@ -738,7 +738,7 @@ export class MachinePoolsPage extends BasePage {
   async closeClusterAutoscalingDialog(): Promise<void> {
     await this.clusterAutoscalingDialog()
       .getByRole('button', { name: 'Close', exact: true })
-      .first()
+      .filter({ hasText: 'Close' })
       .click();
     await expect(this.clusterAutoscalingDialog()).toBeHidden();
   }

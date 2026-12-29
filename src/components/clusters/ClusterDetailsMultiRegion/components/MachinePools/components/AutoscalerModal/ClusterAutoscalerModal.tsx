@@ -180,20 +180,13 @@ export const ClusterAutoscalerModal = ({
     isUpdateClusterAutoscalerPending ||
     isClusterAutoscalerRefetching;
 
-  const handleReset = () => {
-    if (!canEditClusterAutoscaler) {
-      return;
-    }
+  const handleReset = () =>
     setFieldValue(
       FieldId.ClusterAutoscaling,
       getDefaultClusterAutoScaling(maxNodesTotalDefault),
       true,
     );
-  };
   const toggleClusterAutoScaling = () => {
-    if (!canEditClusterAutoscaler || isSaving) {
-      return;
-    }
     if (!hasClusterAutoscaler) {
       mutateEnableClusterAutoscaler();
     } else {

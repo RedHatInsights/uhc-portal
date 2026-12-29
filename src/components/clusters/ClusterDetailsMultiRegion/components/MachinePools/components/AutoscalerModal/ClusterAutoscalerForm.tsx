@@ -73,9 +73,6 @@ export const ClusterAutoscalerForm = ({
       }}
       validate={() => {}}
       onSubmit={(values: any) => {
-        if (!canEditClusterAutoscaler) {
-          return;
-        }
         mutateUpdateClusterAutoscaler(
           getClusterAutoScalingSubmitSettings(values.cluster_autoscaling),
         );
