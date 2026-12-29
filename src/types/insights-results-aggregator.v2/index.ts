@@ -802,7 +802,7 @@ export interface components {
     };
     /**
      * Format: x-rh-insights-request-id
-     * @description request ID
+     * @description Archive upload request ID returned by Ingress. Accepts legacy alphanumeric IDs and UUIDs in 8-4-4-4-12 hexadecimal format. Pass the ID unchanged, including any hyphens.
      * @example 6d2eede257644308a8949c4ec251c5c4
      */
     requestId: string;
