@@ -715,7 +715,32 @@ export class MachinePoolsPage extends BasePage {
   }
 
   editClusterAutoscalingButton(): Locator {
-    return this.page.getByRole('button', { name: 'Edit cluster autoscaling' });
+    return this.page.getByRole('button', { name: 'Cluster autoscaling settings' });
+  }
+
+  clusterAutoscalingDialog(): Locator {
+    return this.page.getByRole('dialog', { name: 'Edit cluster autoscaling settings' });
+  }
+
+  autoscaleClusterSwitch(): Locator {
+    return this.clusterAutoscalingDialog().getByRole('switch', { name: 'Autoscale cluster' });
+  }
+
+  revertClusterAutoscalingButton(): Locator {
+    return this.clusterAutoscalingDialog().getByRole('button', { name: 'Revert all to defaults' });
+  }
+
+  async openClusterAutoscalingDialog(): Promise<void> {
+    await this.editClusterAutoscalingButton().click();
+    await expect(this.clusterAutoscalingDialog()).toBeVisible();
+  }
+
+  async closeClusterAutoscalingDialog(): Promise<void> {
+    await this.clusterAutoscalingDialog()
+      .getByRole('button', { name: 'Close', exact: true })
+      .filter({ hasText: 'Close' })
+      .click();
+    await expect(this.clusterAutoscalingDialog()).toBeHidden();
   }
 
   async verifyTableHeader(header: string): Promise<void> {

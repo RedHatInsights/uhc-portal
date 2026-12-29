@@ -118,7 +118,12 @@ const MachinePools = ({ cluster }) => {
     hasClusterAutoscaler,
     isStale: isClusterAutoscalerStale,
     isRefetching: isClusterAutoscalerRefetching,
-  } = useFetchClusterAutoscaler(clusterID, region, isHypershift);
+  } = useFetchClusterAutoscaler(
+    clusterID,
+    region,
+    isHypershift,
+    !!cluster?.canViewClusterAutoscaler,
+  );
 
   const {
     mutate: deleteMachinePoolMutation,
@@ -242,9 +247,9 @@ const MachinePools = ({ cluster }) => {
     !machinePoolsActions.update &&
     'You do not have permission to add or edit machine pools. Only cluster owners, cluster editors, machine pool editors and Organization Administrators can edit machine pools.';
 
-  const canNotEditAutoscalerReason =
-    (!cluster?.canEditClusterAutoscaler &&
-      'You do not have permission to edit the cluster autoscaler.') ||
+  const canNotViewAutoscalerReason =
+    (!cluster?.canViewClusterAutoscaler &&
+      'You do not have permission to view the cluster autoscaler.') ||
     (hasClusterAutoscaler && isClusterAutoscalerLoading && 'The cluster autoscaler is loading.');
 
   const tableActionsDisabled = !!(readOnlyReason || hibernatingReason || canNotCreateOrEditReason);
@@ -298,12 +303,12 @@ const MachinePools = ({ cluster }) => {
                       <ButtonWithTooltip
                         id="edit-existing-cluster-autoscaling"
                         disableReason={
-                          readOnlyReason || hibernatingReason || canNotEditAutoscalerReason
+                          readOnlyReason || hibernatingReason || canNotViewAutoscalerReason
                         }
                         onClick={() => openAutoScalingModal()}
                         variant={ButtonVariant.secondary}
                       >
-                        Edit cluster autoscaling
+                        Cluster autoscaling settings
                       </ButtonWithTooltip>
                     </ToolbarItem>
                   )}
@@ -389,6 +394,7 @@ const MachinePools = ({ cluster }) => {
           hasAutoscalingMachinePools={hasAutoscalingMachinePools}
           isClusterAutoscalerRefetching={isClusterAutoscalerRefetching}
           maxNodesTotalDefault={maxNodesTotalDefault}
+          canEditClusterAutoscaler={!!cluster?.canEditClusterAutoscaler}
         />
       )}
       {showMachinePoolsConfigModal && (

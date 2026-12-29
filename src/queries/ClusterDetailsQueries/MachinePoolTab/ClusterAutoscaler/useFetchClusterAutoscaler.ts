@@ -16,6 +16,7 @@ export const useFetchClusterAutoscaler = (
   clusterID: string,
   region?: string,
   isHypershift?: boolean,
+  canViewClusterAutoscaler = true,
 ) => {
   const { isLoading, data, isError, error, refetch, isStale, isRefetching } = useQuery({
     queryKey: [queryConstants.FETCH_CLUSTER_DETAILS_QUERY_KEY, 'clusterAutoscaler', clusterID],
@@ -39,7 +40,7 @@ export const useFetchClusterAutoscaler = (
       };
     },
     retry: false,
-    enabled: !!clusterID && !isHypershift,
+    enabled: !!clusterID && !isHypershift && canViewClusterAutoscaler,
   });
   if (isError) {
     return {

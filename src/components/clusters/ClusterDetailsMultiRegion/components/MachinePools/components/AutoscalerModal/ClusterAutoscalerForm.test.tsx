@@ -15,6 +15,7 @@ const initialProps = {
   },
   isClusterAutoscalerRefetching: false,
   maxNodesTotalDefault: 180,
+  canEditClusterAutoscaler: true,
 };
 
 describe('Cluster autoscaler form', () => {

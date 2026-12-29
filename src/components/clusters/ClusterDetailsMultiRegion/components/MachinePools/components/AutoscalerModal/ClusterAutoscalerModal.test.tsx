@@ -50,6 +50,7 @@ const initalPropsWithoutAutoscalingMachinePools = {
     isError: false,
     error: null,
   },
+  canEditClusterAutoscaler: true,
 };
 
 const dirtyForm = {
@@ -92,6 +93,7 @@ describe('Cluster autoscaler modal', () => {
   });
 
   it('Changing default value results in save button', async () => {
+    const submitForm = jest.fn();
     const { rerender } = render(
       <Formik initialValues={{}} onSubmit={() => {}}>
         <ClusterAutoscalerModal {...initalPropsWithoutAutoscalingMachinePools} />
@@ -99,16 +101,40 @@ describe('Cluster autoscaler modal', () => {
     );
 
     const inputElement = screen.getByRole('textbox', { name: /max-node-provision-time/i });
+    expect(screen.queryByRole('button', { name: 'Cancel' })).not.toBeInTheDocument();
     await userEvent.clear(inputElement);
     await userEvent.type(inputElement, '18m');
 
+    mockUseFormState({
+      values: { [FieldId.ClusterAutoscaling]: { ...clusterAutoscalerData } },
+      errors: {},
+    });
+
     rerender(
       <Formik initialValues={{}} onSubmit={() => {}}>
-        <ClusterAutoscalerModal {...dirtyForm} />
+        <ClusterAutoscalerModal {...dirtyForm} submitForm={submitForm} />
       </Formik>,
     );
 
     expect(screen.getByRole('button', { name: /save/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Cancel' })).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: /save/i }));
+    expect(submitForm).toHaveBeenCalled();
+  });
+
+  it('shows a Saving state while the autoscaler update is pending', () => {
+    render(
+      <Formik initialValues={{}} onSubmit={() => {}}>
+        <ClusterAutoscalerModal
+          {...initalPropsWithoutAutoscalingMachinePools}
+          isUpdateClusterAutoscalerPending
+        />
+      </Formik>,
+    );
+
+    expect(screen.getByRole('button', { name: /Saving/i })).toBeDisabled();
+    expect(screen.getByRole('switch', { name: /Autoscale cluster/i })).toBeDisabled();
   });
 
   it('Switch cluster autoscaler off', async () => {
@@ -221,5 +247,53 @@ describe('Cluster autoscaler modal', () => {
 
     expect(closeSaveBtn).toBeDisabled();
     expect(revertToDefaultsBtn).not.toBeDisabled();
+  });
+
+  it('locks editing and closes without saving when the user cannot edit the autoscaler', async () => {
+    const submitForm = jest.fn();
+
+    const { user, container } = render(
+      <Formik initialValues={{}} onSubmit={() => {}}>
+        <ClusterAutoscalerModal
+          {...initalPropsWithoutAutoscalingMachinePools}
+          hasClusterAutoscaler
+          canEditClusterAutoscaler={false}
+          dirty
+          submitForm={submitForm}
+        />
+      </Formik>,
+    );
+
+    expect(screen.getByRole('switch', { name: /Autoscale cluster/i })).toBeChecked();
+    expect(screen.getByRole('switch', { name: /Autoscale cluster/i })).toBeDisabled();
+    expect(screen.getByRole('textbox', { name: /max-node-provision-time/i })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /Revert all to defaults/i })).toBeDisabled();
+    expect(screen.queryByRole('button', { name: 'Cancel' })).not.toBeInTheDocument();
+
+    await user.hover(screen.getByText('Autoscale cluster'));
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(
+      'You do not have permission to edit the cluster autoscaler.',
+    );
+
+    await user.click(screen.getByTestId('btn-primary'));
+    expect(submitForm).not.toHaveBeenCalled();
+
+    await checkAccessibility(container);
+  });
+
+  it('keeps the switch off and locks editing when the autoscaler is disabled and the user cannot edit', () => {
+    render(
+      <Formik initialValues={{}} onSubmit={() => {}}>
+        <ClusterAutoscalerModal
+          {...initalPropsWithoutAutoscalingMachinePools}
+          hasClusterAutoscaler={false}
+          canEditClusterAutoscaler={false}
+        />
+      </Formik>,
+    );
+
+    expect(screen.getByRole('switch', { name: /Autoscale cluster/i })).not.toBeChecked();
+    expect(screen.getByRole('switch', { name: /Autoscale cluster/i })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /Revert all to defaults/i })).toBeDisabled();
   });
 });
