@@ -12,7 +12,7 @@ const getSeaplaneBase = () =>
   config.envOverride === 'mockdata' ? '/mockdata/prod/sso/api/' : '/prod/sso/api/';
 
 // TODO: replace with ARN fetched from the Platform API once ARN association endpoint is available
-const SEAPLANE_CALLER_ARN = 'arn:aws:iam::767438687542:user/egilman-ocm';
+const SEAPLANE_CALLER_ARN = '';
 
 export const useSeaplaneCluster = (id: string) =>
   useQuery({

@@ -37,9 +37,6 @@ module.exports = {
     '/mockdata': {
       host: 'http://localhost:8010',
     },
-    '/prod/sso/': {
-      host: 'https://api.us-east-1.int0.rosa.devshift.org',
-    },
   },
   plugins: [
     new ForkTsCheckerWebpackPlugin(),
