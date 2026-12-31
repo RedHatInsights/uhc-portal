@@ -6,9 +6,11 @@ import {
   Button,
   Content,
   FormGroup,
-  FormSelect,
-  FormSelectOption,
-  FormSelectProps,
+  MenuToggle,
+  MenuToggleElement,
+  Select,
+  SelectList,
+  SelectOption,
 } from '@patternfly/react-core';
 
 import { FormGroupHelperText } from '~/components/common/FormGroupHelperText';
@@ -18,7 +20,7 @@ import ErrorBox from './ErrorBox';
 
 type Props = {
   input: FieldInputProps<string>;
-  meta: Pick<FieldMetaProps<FormSelectProps>, 'error' | 'touched'>;
+  meta: Pick<FieldMetaProps<string>, 'error' | 'touched'>;
   isRequired?: boolean;
   label: string;
   labelIcon?: React.ReactElement;
@@ -59,6 +61,8 @@ const DynamicSelect = ({
   requestStatus,
   items,
 }: Props) => {
+  const [isOpen, setIsOpen] = React.useState(false);
+
   const currentValueIrrelevant = React.useCallback(() => {
     if (!input.value) {
       // Blank/placeholder always legitimate.
@@ -93,65 +97,92 @@ const DynamicSelect = ({
   ]);
 
   const show = matchesDependencies && requestStatus.fulfilled;
+  const hasItems = show && items.length > 0;
+  const isDisabled = !hasItems;
 
   let error = null;
-  let options = null;
-
-  if (show) {
-    if (items.length > 0) {
-      options = (
-        <>
-          <FormSelectOption isDisabled isPlaceholder value="" label={placeholder} />
-          {items.map((item) => (
-            <FormSelectOption key={item} value={item} label={item} />
-          ))}
-        </>
-      );
-    } else {
-      error = (
-        <Alert isInline variant="danger" title={emptyAlertTitle} role="alert">
-          <Content>
-            {emptyAlertBody}
-            {refreshButtonText && (
-              <Content component="p">
-                <Button variant="secondary" onClick={loadData}>
-                  {refreshButtonText}
-                </Button>
-              </Content>
-            )}
-          </Content>
-        </Alert>
-      );
-      options = <FormSelectOption isDisabled isPlaceholder value="" label="" />;
-    }
-  } else if (requestStatus.pending) {
-    options = <FormSelectOption isDisabled value="" label="Loading..." />;
+  if (show && items.length === 0) {
+    error = (
+      <Alert isInline variant="danger" title={emptyAlertTitle} role="alert">
+        <Content>
+          {emptyAlertBody}
+          {refreshButtonText && (
+            <Content component="p">
+              <Button variant="secondary" onClick={loadData}>
+                {refreshButtonText}
+              </Button>
+            </Content>
+          )}
+        </Content>
+      </Alert>
+    );
   } else if (matchesDependencies && requestStatus.error) {
     error = <ErrorBox message={requestErrorTitle} response={requestStatus} />;
-    options = <FormSelectOption isDisabled isPlaceholder value="" label="" />;
-  } else {
-    options = <FormSelectOption isDisabled value="" label={noDependenciesPlaceholder || ''} />;
   }
 
-  // Prevent FormSelect from picking wrong option when valid options changed.
+  // Prevent selecting a stale option when valid options changed.
   // https://github.com/patternfly/patternfly-react/issues/5687
   const value = currentValueIrrelevant() ? '' : input.value;
 
-  const { onChange, ...restInput } = input;
+  const toggleLabel = (() => {
+    if (hasItems) {
+      return value || placeholder;
+    }
+    if (requestStatus.pending) {
+      return 'Loading...';
+    }
+    if (show && items.length === 0) {
+      return '';
+    }
+    if (matchesDependencies && requestStatus.error) {
+      return '';
+    }
+    return noDependenciesPlaceholder || '';
+  })();
+
+  const toggle = (toggleRef: React.Ref<MenuToggleElement>) => (
+    <MenuToggle
+      ref={toggleRef}
+      name={input.name}
+      onBlur={input.onBlur}
+      onClick={() => setIsOpen(!isOpen)}
+      isExpanded={isOpen}
+      isDisabled={isDisabled}
+      isFullWidth
+      aria-label={label}
+      className="form-select-menu-toggle"
+      status={meta.touched && meta.error ? 'danger' : undefined}
+    >
+      {toggleLabel}
+    </MenuToggle>
+  );
 
   return (
     <FormGroup label={label} labelHelp={labelIcon} fieldId={input.name} isRequired={isRequired}>
       {error}
-      <FormSelect
-        aria-label={label}
-        isDisabled={!(show && items.length > 0)}
-        validated={meta.touched && meta.error ? 'error' : 'default'}
-        {...restInput}
-        onChange={(_event, value) => onChange(value)}
-        value={value}
+      <Select
+        isOpen={isOpen}
+        selected={value}
+        onSelect={(_event, selection) => {
+          input.onChange(String(selection));
+          setIsOpen(false);
+        }}
+        onOpenChange={setIsOpen}
+        toggle={toggle}
+        shouldFocusToggleOnSelect
+        isScrollable
+        maxMenuHeight="20em"
       >
-        {options}
-      </FormSelect>
+        <SelectList>
+          {hasItems
+            ? items.map((item) => (
+                <SelectOption key={item} value={item}>
+                  {item}
+                </SelectOption>
+              ))
+            : null}
+        </SelectList>
+      </Select>
 
       <FormGroupHelperText touched={meta.touched} error={meta.error}>
         {helperText}

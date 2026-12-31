@@ -1,31 +1,65 @@
 import React from 'react';
 
-import { FormSelect, FormSelectOption } from '@patternfly/react-core';
+import {
+  MenuToggle,
+  MenuToggleElement,
+  Select,
+  SelectList,
+  SelectOption,
+} from '@patternfly/react-core';
 
 import { allCategories, downloadsCategories } from './downloadsStructure';
 
+type CategoryKey = (typeof allCategories)[number]['key'];
+
 type DownloadsCategoryDropdownProps = {
-  selectedCategory: (typeof allCategories)[number]['key'];
-  setCategory: (
-    event: React.FormEvent<HTMLSelectElement>,
-    selectedCategory: (typeof allCategories)[number]['key'],
-  ) => void;
+  selectedCategory: CategoryKey;
+  setCategory: (selectedCategory: CategoryKey) => void;
 };
 
 const DownloadsCategoryDropdown = ({
   selectedCategory,
   setCategory,
-}: DownloadsCategoryDropdownProps) => (
-  <FormSelect
-    aria-label="Select category"
-    value={selectedCategory}
-    onChange={setCategory}
-    data-testid="downloads-category-dropdown"
-  >
-    {downloadsCategories().map((c) => (
-      <FormSelectOption key={c.key} value={c.key} label={c.title} />
-    ))}
-  </FormSelect>
-);
+}: DownloadsCategoryDropdownProps) => {
+  const [isOpen, setIsOpen] = React.useState(false);
+  const categories = downloadsCategories();
+  const selectedLabel =
+    categories.find((category) => category.key === selectedCategory)?.title ?? selectedCategory;
+
+  const toggle = (toggleRef: React.Ref<MenuToggleElement>) => (
+    <MenuToggle
+      ref={toggleRef}
+      onClick={() => setIsOpen(!isOpen)}
+      isExpanded={isOpen}
+      isFullWidth
+      aria-label="Select category"
+      data-testid="downloads-category-dropdown"
+    >
+      {selectedLabel}
+    </MenuToggle>
+  );
+
+  return (
+    <Select
+      isOpen={isOpen}
+      selected={selectedCategory}
+      onSelect={(_event, selection) => {
+        setCategory(selection as CategoryKey);
+        setIsOpen(false);
+      }}
+      onOpenChange={setIsOpen}
+      toggle={toggle}
+      shouldFocusToggleOnSelect
+    >
+      <SelectList>
+        {categories.map((category) => (
+          <SelectOption key={category.key} value={category.key}>
+            {category.title}
+          </SelectOption>
+        ))}
+      </SelectList>
+    </Select>
+  );
+};
 
 export default DownloadsCategoryDropdown;
