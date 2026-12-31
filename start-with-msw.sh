@@ -108,9 +108,9 @@ else
     HOST_PORT="1337"
 fi
 
-# Stop, remove, and restart container with custom certificates
-$RUNTIME stop "$CONTAINER_NAME"
-$RUNTIME rm "$CONTAINER_NAME"
+# Stop, remove, and restart container with custom certificates.
+$RUNTIME stop "$CONTAINER_NAME" 2>/dev/null || true
+$RUNTIME rm "$CONTAINER_NAME" 2>/dev/null || true
 
 $RUNTIME run -d \
     "${ENV_ARGS[@]}" \

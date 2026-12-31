@@ -23,7 +23,6 @@ jest.mock('@sentry/browser', () => ({
   getCurrentScope: jest.fn(() => ({ setUser: jest.fn() })),
   globalHandlersIntegration: jest.fn(),
 }));
-jest.mock('@sentry/integrations', () => ({ sessionTimingIntegration: jest.fn() }));
 jest.mock('~/queries/featureGates/useFetchFeatureGate', () => ({
   preFetchAllFeatureGates: jest.fn().mockResolvedValue(undefined),
 }));
