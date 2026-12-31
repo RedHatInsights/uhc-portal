@@ -5,8 +5,6 @@
 
 import { combineAndSortLinks } from './linkUtils.mjs';
 
-const ROSA_CLASSIC_DOCS_BASE =
-  'https://docs.redhat.com/en/documentation/red_hat_openshift_service_on_aws_classic_architecture/4/html';
 const OCP_DOCS_BASE =
   'https://docs.redhat.com/en/documentation/openshift_container_platform/latest/html';
 const OSD_DOCS_BASE = 'https://docs.redhat.com/en/documentation/openshift_dedicated/4/html';
@@ -47,7 +45,7 @@ const docLinks = {
   ROSA_CLASSIC_CIDR_HOST: `${ROSA_CLASSIC_CURRENT_BASE}/plan-host_prefix_description`,
   ROSA_CLASSIC_MONITORING: `${ROSA_CLASSIC_CURRENT_BASE}/observe-monitoring_prepare_to_configure_user_workload_monitoring_stack`,
   ROSA_CLASSIC_SECURITY_GROUPS: `${ROSA_CLASSIC_CURRENT_BASE}/get_started-rosa_aws_provisioned#rosa-aws-policy-provisioned__rosa-vpc`,
-  ROSA_CLASSIC_CLUSTER_WIDE_PROXY: `${ROSA_CLASSIC_DOCS_BASE}/ovn-kubernetes_network_plugin/configuring-a-cluster-wide-proxy`,
+  ROSA_CLASSIC_CLUSTER_WIDE_PROXY: `${ROSA_CLASSIC_CURRENT_BASE}/networking-configuring_a_proxy_during_installation_ocm`,
   ROSA_CLASSIC_UPGRADES: `${ROSA_CLASSIC_CURRENT_BASE}/upgrade-rosa_sts_upgrading_a_cluster_with_sts`,
   ROSA_CLASSIC_AWS_ACCOUNT_ASSOCIATION: `${ROSA_CLASSIC_CURRENT_BASE}/install-rosa_classic_prepare_to_create_the_cluster`,
   ROSA_CLASSIC_AWS_LIMITS_SCALE: `${ROSA_CLASSIC_CURRENT_BASE}/install-rosa_classic_prepare_to_create_the_cluster`,
@@ -65,13 +63,13 @@ const docLinks = {
   ROSA_CLUSTER_AUTOSCALING: `${ROSA_CURRENT_BASE}/optimize-understand_cluster_autoscaling_intro`,
   ROSA_MONITORING: `${ROSA_CURRENT_BASE}/observe-monitoring_prepare_to_configure_user_workload_monitoring_stack`,
   ROSA_AUTOSCALING: `${ROSA_CURRENT_BASE}/administer-ocm_enabling_autoscaling_nodes`,
-  ROSA_SECURITY_GROUPS: `${ROSA_DOCS_BASE}/prepare_your_environment/rosa-hcp-prereqs#rosa-security-groups_rosa-hcp-prereqs`,
+  ROSA_SECURITY_GROUPS: `${ROSA_CURRENT_BASE}/install-rosa_hcp_aws_private_security_groups`,
   ROSA_LIFE_CYCLE: `${ROSA_CURRENT_BASE}/discover-rosa_update_life_cycle#life-cycle-overview`,
   ROSA_LIFE_CYCLE_DATES: `${ROSA_CURRENT_BASE}/discover-rosa_update_life_cycle#sd-life-cycle-dates`,
   ROSA_Z_STREAM: `${ROSA_CURRENT_BASE}/discover-rosa_update_life_cycle#patch-versions`,
   ROSA_WORKER_NODE_COUNT: `${ROSA_CURRENT_BASE}/discover-rosa_review_the_service_definition#rosa-sdpolicy-instance-types`,
   ROSA_SERVICE_ETCD_ENCRYPTION: `${ROSA_CURRENT_BASE}/discover-rosa_review_the_service_definition#rosa-sdpolicy-security__rosa-sdpolicy-etcd-encryption`,
-  ROSA_CLUSTER_WIDE_PROXY: `${ROSA_DOCS_BASE}/ovn-kubernetes_network_plugin/configuring-a-cluster-wide-proxy`,
+  ROSA_CLUSTER_WIDE_PROXY: `${ROSA_CURRENT_BASE}/networking-configuring_a_proxy_during_installation_ocm`,
   ROSA_UPGRADES: `${ROSA_CURRENT_BASE}/upgrade-rosa_hcp_upgrade_a_cluster`,
   ROSA_LIMITED_SUPPORT_DEFINITION: `${ROSA_CURRENT_BASE}/discover-rosa_review_the_service_definition#rosa-limited-support`,
   ROSA_SHARED_VPC: `${ROSA_CURRENT_BASE}/install-rosa_hcp_sharing_vpc_cluster_creation`,
@@ -98,8 +96,8 @@ const docLinks = {
 
   // OSD
   OSD_DEDICATED_ADMIN_ROLE: `${OSD_CURRENT_BASE}/secure-manage_administration_roles_and_users`,
-  ROSA_HCP_AUTH_HTPASSWD_CONFIG: `${ROSA_DOCS_BASE}-single/authentication_and_authorization/index#config-htpasswd-idp_sd-configuring-identity-providers`,
-  ROSA_CLASSIC_AUTH_HTPASSWD_CONFIG: `${ROSA_CLASSIC_DOCS_BASE}-single/authentication_and_authorization/index#config-htpasswd-idp_sd-configuring-identity-providers`,
+  ROSA_HCP_AUTH_HTPASSWD_CONFIG: `${ROSA_CURRENT_BASE}/install-rosa_create_dedicated_cluster_admins`,
+  ROSA_CLASSIC_AUTH_HTPASSWD_CONFIG: `${ROSA_CLASSIC_CURRENT_BASE}/get_started-rosa_create_dedicated_cluster_admins`,
   OSD_CCS_AWS_LIMITS: `${OSD_CURRENT_BASE}/install-aws_limits`,
   OSD_CCS_AWS_CUSTOMER_REQ: `${OSD_CURRENT_BASE}/plan-ccs_aws_customer_requirements`,
   OSD_CCS_GCP: `${OSD_CURRENT_BASE}/plan-ccs_gcp_customer_requirements`,
@@ -112,10 +110,10 @@ const docLinks = {
   OSD_ETCD_ENCRYPTION: `${OSD_CURRENT_BASE}/discover-osd_understand_service_definitions#sdpolicy-security__etcd-encryption`,
   OSD_AWS_PRIVATE_CONNECTIONS: `${OSD_CURRENT_BASE}/configure-osd_configure_private_connections_for_aws`,
   OSD_PRIVATE_CLUSTER: `${OSD_CURRENT_BASE}/configure-osd_configure_a_private_cluster`,
-  OSD_CLUSTER_WIDE_PROXY: `${OSD_DOCS_BASE}/ovn-kubernetes_network_plugin/configuring-a-cluster-wide-proxy`,
+  OSD_CLUSTER_WIDE_PROXY: `${OSD_CURRENT_BASE}/networking-configuring_a_proxy_during_installation_ocm`,
   OSD_UPGRADES: `${OSD_CURRENT_BASE}/upgrade-sd_plan_cluster_upgrades`,
   OSD_LIMITED_SUPPORT_DEFINITION: `${OSD_CURRENT_BASE}/discover-osd_understand_service_definitions#limited-support`,
-  OSD_MONITORING_STACK: `${OSD_DOCS_BASE}/monitoring/configuring-user-workload-monitoring#preparing-to-configure-the-monitoring-stack-uwm`,
+  OSD_MONITORING_STACK: `${OSD_CURRENT_BASE}/observe-monitoring_prepare_to_configure_user_workload_monitoring_stack`,
   OSD_CIDR_MACHINE: `${OSD_CURRENT_BASE}/plan-machine_cidr_description`,
   OSD_CIDR_SERVICE: `${OSD_CURRENT_BASE}/plan-service_cidr_description`,
   OSD_CIDR_POD: `${OSD_CURRENT_BASE}/plan-pod_cidr_description`,
